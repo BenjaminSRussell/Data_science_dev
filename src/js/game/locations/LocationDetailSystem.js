@@ -421,6 +421,12 @@ export class LocationDetailSystem {
             case 'boss':
                 reward = { meeting: true, message: 'You meet with your boss' };
                 break;
+            case 'roommate': {
+                // Door copy is "Talk to your roommate"; talk() is what moves relationship.
+                // Returned early: RoommateSystem applies its own effects, so no tier scaling.
+                const talked = this.gameState?.roommateSystem?.interact?.('talk');
+                return talked ?? { message: 'Your roommate is not around' };
+            }
             default:
                 reward = { message: 'You interact with ' + featureId };
                 break;
