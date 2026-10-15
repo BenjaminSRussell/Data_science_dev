@@ -220,9 +220,7 @@ export class MapProgressionSystem {
      * Placement is stored here so the shared NPC catalog is not mutated.
      */
     _carryCompanions(map) {
-        const destination = Array.isArray(map?.locations)
-            ? (map.locations.find(loc => loc && loc.id)?.id || null)
-            : null;
+        const destination = this.followerDestination(map);
         const coming = [];
         for (const entry of this.getNPCsThatFollow()) {
             if (!entry?.willFollow || !entry.npc) continue;
@@ -238,29 +236,73 @@ export class MapProgressionSystem {
         if (worldMap && typeof worldMap === 'object') {
             worldMap.followingNPCs = coming.map(c => ({ ...c }));
         }
+        // Place them where the player is so getNPCsAtLocation sees them (#1705)
+        this._placeCompanions(coming.map(c => c.id), destination);
         return coming.map(c => c.id);
+    }
+
+    /**
+     * Place every companion with willFollow at locationId (#1705).
+     * Used by WorldMap.travelTo; writes through NPCManager.
+     * @returns {string[]} ids that moved
+     */
+    bringFollowingNPCs(locationId) {
+        const moved = [];
+        this.getNPCsThatFollow().forEach(entry => {
+            if (!entry?.willFollow || !entry.npc?.id) return;
+            moved.push(entry.npc.id);
+        });
+        return this._placeCompanions(moved, locationId);
+    }
+
+    /**
+     * @returns {string[]} ids that were set to locationId
+     */
+    _placeCompanions(ids, locationId) {
+        if (typeof locationId !== 'string' || !locationId) return [];
+        const npcManager = this.gameState?.npcManager;
+        if (typeof npcManager?.setNPCLocation !== 'function') return [];
+        return ids.filter(id => npcManager.setNPCLocation(id, locationId));
+    }
+
+    /**
+     * A location on `map` the player can actually meet someone at.
+     * Prefer where the player already is, then the first real world location.
+     */
+    followerDestination(map) {
+        const here = this.gameState?.worldMap?.currentLocation || this.gameState?.currentLocation || null;
+        const ids = (map?.locations || []).map(loc => loc?.id).filter(id => typeof id === 'string');
+        if (here && ids.includes(here)) return here;
+        const known = this.gameState?.worldMap?.getLocation
+            ? ids.find(id => this.gameState.worldMap.getLocation(id))
+            : null;
+        if (known) return known;
+        // end_game pins are not world-map locations; stay with the player
+        if (typeof here === 'string' && here) return here;
+        return ids[0] || null;
     }
 
     /**
      * Get NPCs that can follow player to new map
      */
     getNPCsThatFollow() {
-        const npcManager = this.gameState.npcManager;
-        if (!npcManager) return [];
+        const npcManager = this.gameState?.npcManager;
+        if (!npcManager?.getMetNPCs) return [];
 
-        const metNPCs = npcManager?.getMetNPCs() || [];
+        const metNPCs = npcManager.getMetNPCs() || [];
         const followingNPCs = [];
 
-        metNPCs?.forEach(npc => {
-            const relationship = npcManager?.getRelationship(npc.id) || 0;
-            
-            // NPCs with high relationship might follow
-            if (relationship > 70) {
-                followingNPCs.push({
-                    npc,
-                    relationship,
-                    willFollow: relationship > 85 || npc.type === 'romance'
-                });
+        metNPCs.forEach(npc => {
+            if (!npc?.id) return;
+            const raw = npcManager.getRelationship?.(npc.id);
+            const relationship = Number.isFinite(Number(raw)) ? Number(raw) : (Number(npc.relationship) || 0);
+            const romance = npc.type === 'romance';
+            // Romance partners follow at any relationship. The old `> 70`
+            // gate ran first, so this clause never saw a partner at 70 or
+            // below (#1705). Everyone else follows only above 85.
+            const willFollow = relationship > 85 || romance;
+            if (relationship > 70 || romance) {
+                followingNPCs.push({ npc, relationship, willFollow });
             }
         });
 
