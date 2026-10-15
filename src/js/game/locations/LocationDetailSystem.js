@@ -7,6 +7,7 @@
 
 import { SLOTS_PER_DAY, TIME_SLOTS } from '../TimeManager.js';
 import { LICENSES } from '../LegalSystem.js';
+import { relationshipFeature } from '../settings/GameplaySettings.js';
 
 // Payouts are the historical ones. Costs live in ACTION_COSTS so a debit is
 // never returned until the player can pay it (#2065).
@@ -670,6 +671,9 @@ export class LocationDetailSystem {
             // so this path skips the gate and tier scaling.
             const talked = this.gameState?.roommateSystem?.interact?.('talk');
             return talked ?? { message: 'Your roommate is not around' };
+        }
+        if ((action === 'gossip' || action === 'socialize') && !relationshipFeature(this.gameState, 'social')) {
+            return { message: 'Social interactions are turned off in gameplay settings.' };
         }
         const feature = this._feature(locationId, featureId);
         // Bespoke feature results (#2064) are gated like the generic verbs.
