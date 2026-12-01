@@ -279,25 +279,48 @@ export class LocationView {
         if (this.game.showToast) {
             this.game.showToast(applied.blocked || result.result.message, applied.blocked ? 'error' : 'info');
         }
-        if (!applied.blocked) this.game.uiUpdater?.updateAllUI?.();
+        if (!applied.blocked) {
+            const screen = result.result.openScreen;
+            if (screen) {
+                this.game.screenManager?.showScreen?.(screen);
+                if (screen === 'screen-stock-market') this.game.updateStockMarketScreen?.();
+            }
+            this.game.uiUpdater?.updateAllUI?.();
+        }
         return applied;
     }
 
     /**
-     * Apply a feature's energy/skill/money effects; they used to be read
-     * and thrown away (#2391, #2063, #45). Paid features need the cash.
+     * Apply a feature's energy/skill/money/time effects; they used to be read
+     * and thrown away (#2391, #2063, #45, #2065). Paid features need the cash.
+     * A rejected action (success: false) applies nothing.
      */
     applyFeatureResult(res) {
-        const gs = this.game.gameState || {};
-        const money = Number(res.money) || 0;
-        if (money < 0 && (Number(gs.money) || 0) < -money) {
-            return { blocked: `You need $${-money} for that.` };
+        if (!res || res.success === false || res.blocked) {
+            const reason = typeof res?.blocked === 'string' ? res.blocked : res?.message;
+            return { blocked: reason || 'You cannot do that.' };
         }
+        const gs = this.game.gameState || {};
         const applied = { energy: 0, skill: 0, money: 0 };
-        if (money) {
-            gs.money = (Number(gs.money) || 0) + money;
-            if (money < 0) gs.totalSpent = (gs.totalSpent || 0) - money;
-            applied.money = money;
+        // A City Hall license is filed through LegalSystem, which charges the catalog price once (#2064).
+        let moneyAlreadyApplied = false;
+        if (res.licenseId && typeof gs.legalSystem?.acquireLicense === 'function') {
+            const before = Number(gs.money) || 0;
+            const out = gs.legalSystem.acquireLicense(res.licenseId);
+            if (!out?.success) return { blocked: out?.message || 'The license application was refused.' };
+            applied.money = (Number(gs.money) || 0) - before;
+            moneyAlreadyApplied = true;
+        }
+        const money = Number(res.money) || 0;
+        if (!moneyAlreadyApplied) {
+            if (money < 0 && (Number(gs.money) || 0) < -money) {
+                return { blocked: `You need $${-money} for that.` };
+            }
+            if (money) {
+                gs.money = (Number(gs.money) || 0) + money;
+                if (money < 0) gs.totalSpent = (gs.totalSpent || 0) - money;
+                applied.money = money;
+            }
         }
         const energy = Number(res.energy) || 0;
         const tm = this.game.timeManager || gs.timeManager;
@@ -313,6 +336,21 @@ export class LocationView {
         if (skill > 0 && stats?.addExperience) {
             stats.addExperience(LocationView.SKILL_STAT, skill * LocationView.XP_PER_SKILL_POINT);
             applied.skill = skill;
+        }
+        // Reputation from social rooms and business features (#2064).
+        const reputation = Number(res.reputation) || 0;
+        if (reputation) {
+            gs.reputation = (Number(gs.reputation) || 0) + reputation;
+            applied.reputation = reputation;
+        }
+        const slots = Number(res.timeSlots) || 0;
+        if (slots > 0 && !res.timeConsumed) {
+            if (typeof this.game.handleTimeAdvance === 'function') {
+                this.game.handleTimeAdvance(slots);
+            } else {
+                tm?.advanceTime?.(slots);
+            }
+            applied.timeSlots = slots;
         }
         return applied;
     }

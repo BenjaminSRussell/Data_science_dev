@@ -13,6 +13,7 @@ import { VEHICLES, VEHICLES_MAP } from '../game/WorldMap.js';
 import { TRAINING_ACTIVITIES } from '../game/CharacterStats.js';
 import { WORLD_GRID_SIZE } from '../config/mapGrid.js';
 import { PositioningHelper } from '../utils/PositioningHelper.js';
+import { buyNextHome, collectHousingRent, housingListings } from '../game/Housing.js';
 // WorldMapRenderer imported lazily to avoid circular dependencies
 
 // Cache DOM elements to avoid repeated queries (using DOMUtils cache)
@@ -93,6 +94,8 @@ export function updateMapScreen(game) {
                         if (game.screenManager?.isScreenActive?.('screen-map')) {
                             game.unifiedMapSystem?.handleResize?.();
                         }
+                        // Pixi init clears the container; redraw the route after (#1966)
+                        renderNavigationPath(game);
                     }).catch(err => {
                         console.error('UnifiedMapSystem initialization failed:', err);
                         // Fallback disabled - WorldMapRenderer causes import errors
@@ -126,6 +129,7 @@ export function updateMapScreen(game) {
     updateVehicleDisplay(game);
     updateMapLocationStates(game);
     updatePlayerMarker(game);
+    renderNavigationPath(game);
 
     // Icon/lock-badge decoration only applies to the legacy DOM map renderer's
     // .map-location nodes; skip the DOM sweeps when that renderer isn't live (#1170)
@@ -137,7 +141,7 @@ export function updateMapScreen(game) {
 
 // Locations whose action buttons (#location-actions) live on the map screen,
 // so travel must leave the player there instead of on the office screen (#1165)
-export const MAP_ACTION_LOCATIONS = new Set(['gym', 'library', 'stock_exchange', 'city_hall']);
+export const MAP_ACTION_LOCATIONS = new Set(['gym', 'library', 'stock_exchange', 'city_hall', 'university']);
 
 /** Screen to show after arriving at a location (#1165) */
 export function screenForLocation(locationId) {
@@ -252,6 +256,9 @@ function updateLocationActions(game) {
         );
     } else if (locId === 'city_hall') {
         createCityHallActions(game, domCache.actionsEl); // appends its own buttons
+    } else if (locId === 'university') {
+        // Course list: each button opens the exam, which enrolls on Start (#1965)
+        buttons.push(...createUniversityCourseButtons(game));
     }
 
     // People here: the live way to meet and talk to NPCs (#1467)
@@ -277,6 +284,58 @@ export function createNPCTalkButtons(game, locId) {
             click: () => game.handleVisitNPC(npc.id)
         }
     }));
+}
+
+/**
+ * Course catalog at Tech University. Clicking a course calls handleStartExam,
+ * which charges tuition through EducationSystem.enroll when the exam starts
+ * (#1270, #1426, #1965).
+ */
+function createUniversityCourseButtons(game) {
+    const edu = game.gameState?.educationSystem;
+    const courses = edu?.courses;
+    if (!courses || typeof courses !== 'object') return [];
+
+    const completed = new Set(edu.completedCourses || []);
+    const courseButtons = [];
+    for (const course of Object.values(courses)) {
+        if (!course || typeof course.id !== 'string') continue;
+        const done = completed.has(course.id);
+        const cost = Number(course.cost) || 0;
+        const prereqNames = (Array.isArray(course.prereqs) ? course.prereqs : [])
+            .map(id => courses[id]?.name || id);
+        const btn = DOMUtils.createElement('button', {
+            className: done ? 'btn-cartoon disabled' : 'btn-cartoon',
+            textContent: done
+                ? `${course.name} (completed)`
+                : `${course.name} ($${cost.toLocaleString()})`,
+            attributes: {
+                type: 'button',
+                'data-course': course.id,
+                'data-action': 'start-exam',
+                title: prereqNames.length
+                    ? `Requires ${prereqNames.join(', ')}`
+                    : (course.description || 'Take the exam')
+            },
+            listeners: done ? undefined : {
+                click: () => game.handleStartExam?.(course.id)
+            }
+        });
+        if (done) btn.disabled = true;
+        courseButtons.push(btn);
+    }
+
+    if (courseButtons.length === 0) return [];
+    return [DOMUtils.createElement('div', {
+        className: 'university-courses',
+        children: [
+            DOMUtils.createElement('div', {
+                className: 'location-actions-label',
+                textContent: 'University courses'
+            }),
+            ...courseButtons
+        ]
+    })];
 }
 
 /**
@@ -501,6 +560,12 @@ export function handleLocationAction(game, action) {
 
     if (action === 'sell_car') {
         handleSellCar(game);
+        return;
+    }
+
+    // Property Investments: browse / buy the next home / collect weekly rent (#2009)
+    if (action === 'browse_properties' || action === 'buy_property' || action === 'collect_rent') {
+        handleHousingAction(game, action);
         return;
     }
 
@@ -735,4 +800,87 @@ function handleSellCar(game) {
 export function playerMarkerPercent(game, position) {
     const gridSize = game?.unifiedMapSystem?.gridSize || WORLD_GRID_SIZE;
     return PositioningHelper.gridToPercent(position.x, position.y, gridSize);
+}
+
+/**
+ * Draw the last road route on #world-map, in the same grid space the player
+ * marker uses (UnifiedMapSystem.gridSize, #2017). This overlay sits on the
+ * container it paints into (#1966).
+ */
+export function renderNavigationPath(game) {
+    const container = typeof document !== 'undefined' ? document.getElementById('world-map') : null;
+    if (!container) return;
+    const gridSize = game?.unifiedMapSystem?.gridSize || WORLD_GRID_SIZE;
+    const path = game?.worldMap?.lastRoute?.path;
+    let svg = container.querySelector('svg.map-nav-path');
+    if (!Array.isArray(path) || path.length < 2) {
+        svg?.remove();
+        return;
+    }
+    if (!container.style.position || container.style.position === 'static') {
+        container.style.position = 'relative';
+    }
+    if (!svg) {
+        svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('class', 'map-nav-path');
+        svg.setAttribute('viewBox', '0 0 100 100');
+        svg.setAttribute('preserveAspectRatio', 'none');
+        svg.style.position = 'absolute';
+        svg.style.inset = '0';
+        svg.style.width = '100%';
+        svg.style.height = '100%';
+        svg.style.pointerEvents = 'none';
+        svg.style.zIndex = '4';
+        container.appendChild(svg);
+    }
+    let line = svg.querySelector('polyline');
+    if (!line) {
+        line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+        line.setAttribute('fill', 'none');
+        line.setAttribute('stroke', '#38bdf8');
+        line.setAttribute('stroke-width', '0.7');
+        line.setAttribute('stroke-linejoin', 'round');
+        line.setAttribute('stroke-linecap', 'round');
+        svg.appendChild(line);
+    }
+    line.setAttribute('points', path.map(p =>
+        `${(p.x / gridSize) * 100},${(p.y / gridSize) * 100}`
+    ).join(' '));
+}
+
+/**
+ * Real-estate activities. Buying writes gameState.housingLevel (#2009).
+ */
+function handleHousingAction(game, action) {
+    const gs = game.gameState;
+    if (!gs) {
+        game.showError?.('Real estate office is closed.');
+        return;
+    }
+
+    if (action === 'browse_properties') {
+        game.showToast?.(`Properties:\n\n${housingListings(gs.housingLevel)}`, 'info');
+        return;
+    }
+
+    const result = action === 'buy_property' ? buyNextHome(gs) : collectHousingRent(gs);
+    if (!result.success) {
+        game.showError?.(result.message);
+        return;
+    }
+
+    const locId = game.worldMap?.currentLocation || gs.worldMap?.currentLocation;
+    if (locId === 'home') {
+        const system = game.locationBackgroundSystem || gs.locationBackgroundSystem;
+        const screen = typeof document !== 'undefined' ? document.getElementById('screen-office') : null;
+        if (system && screen) system.applyBackground('home', screen);
+    }
+    if (locId && typeof document !== 'undefined' && document.getElementById('interaction-grid')) {
+        try { game.uiUpdater?.updateLocationLayout?.(locId); } catch { /* partial DOM */ }
+    }
+
+    game.uiUpdater?.updateAllUI?.();
+    updateMapScreen(game);
+    game.showToast?.(result.message, 'success');
+    game.audioManager?.play?.('kaching');
 }

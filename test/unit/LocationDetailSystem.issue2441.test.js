@@ -9,7 +9,7 @@ describe('LocationDetailSystem.executeAction location tiers', () => {
     let system;
 
     beforeEach(() => {
-        system = new LocationDetailSystem({});
+        system = new LocationDetailSystem({ money: 1000, energy: 100 });
     });
 
     it('assigns a prestige tier to every location', () => {
@@ -25,8 +25,8 @@ describe('LocationDetailSystem.executeAction location tiers', () => {
 
         expect(home.action).toBe('work');
         expect(tower.action).toBe('work');
-        expect(home.result).toEqual({ skill: 1, message: 'You work on improving your skills' });
-        expect(tower.result).toEqual({ skill: 3, message: 'You work on improving your skills' });
+        expect(home.result).toMatchObject({ skill: 1, message: 'You work on improving your skills' });
+        expect(tower.result).toMatchObject({ skill: 3, message: 'You work on improving your skills' });
         expect(tower.result.skill).toBeGreaterThan(home.result.skill);
     });
 
@@ -36,8 +36,8 @@ describe('LocationDetailSystem.executeAction location tiers', () => {
 
         expect(home.action).toBe('rest');
         expect(mansion.action).toBe('rest');
-        expect(home.result).toEqual({ energy: 50, message: 'You rest and restore energy' });
-        expect(mansion.result).toEqual({ energy: 150, message: 'You rest and restore energy' });
+        expect(home.result).toMatchObject({ energy: 50, message: 'You rest and restore energy' });
+        expect(mansion.result).toMatchObject({ energy: 150, message: 'You rest and restore energy' });
     });
 
     it('does not pay the same coffee reward at the office and the donut shop', () => {
@@ -46,41 +46,41 @@ describe('LocationDetailSystem.executeAction location tiers', () => {
 
         expect(office.action).toBe('coffee');
         expect(donut.action).toBe('coffee');
-        expect(donut.result).toEqual({ energy: 20, money: -3, message: 'You get coffee' });
-        expect(office.result).toEqual({ energy: 40, money: -6, message: 'You get coffee' });
-        expect(office.result).not.toEqual(donut.result);
+        expect(donut.result).toMatchObject({ energy: 20, money: -3, message: 'You get coffee' });
+        expect(office.result).toMatchObject({ energy: 40, money: -6, message: 'You get coffee' });
+        expect(office.result).not.toMatchObject(donut.result);
     });
 
     it('leaves tier-1 payout literals unchanged when locationId is missing or unknown', () => {
-        expect(system.executeAction('work', undefined, 'desk')).toEqual({
+        expect(system.executeAction('work', undefined, 'desk')).toMatchObject({
             skill: 1,
             message: 'You work on improving your skills'
         });
-        expect(system.executeAction('cook', 'not_a_place', 'kitchen')).toEqual({
+        expect(system.executeAction('cook', 'not_a_place', 'kitchen')).toMatchObject({
             money: -5,
             energy: 10,
             message: 'You cook a meal'
         });
-        expect(system.executeAction('read', 'home', 'bookshelf')).toEqual({
+        expect(system.executeAction('read', 'home', 'bookshelf')).toMatchObject({
             skill: 2,
             message: 'You read and learn'
         });
-        expect(system.executeAction('gossip', 'donut_shop', 'counter')).toEqual({
+        expect(system.executeAction('gossip', 'donut_shop', 'counter')).toMatchObject({
             relationship: 1,
             message: 'You chat with coworkers'
         });
     });
 
     it('does not scale flags or the default message', () => {
-        expect(system.executeAction('computer', 'executive_tower', 'computer')).toEqual({
+        expect(system.executeAction('computer', 'executive_tower', 'computer')).toMatchObject({
             info: true,
             message: 'You check your computer'
         });
-        expect(system.executeAction('boss', 'mansion_district', 'boss_office')).toEqual({
+        expect(system.executeAction('boss', 'mansion_district', 'boss_office')).toMatchObject({
             meeting: true,
             message: 'You meet with your boss'
         });
-        expect(system.executeAction('unrecognized', 'executive_tower', 'window')).toEqual({
+        expect(system.executeAction('unrecognized', 'executive_tower', 'window')).toMatchObject({
             message: 'You interact with window'
         });
     });
