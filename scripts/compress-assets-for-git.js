@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /**
  * Compress Assets for Git
  * Compresses all PNG/JPEG images to reduce size for GitHub
