@@ -1,165 +1,216 @@
-import { describe, it, expect, beforeAll, beforeEach } from 'vitest';
-import MapProgressionSystem from '../../src/systems/MapProgressionSystem';
-import GameState from '../../src/GameState';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { MapProgressionSystem } from '../../src/js/game/MapProgressionSystem.js';
 
-let gameState;
-
-beforeAll(() => {
-    gameState = new GameState();
-});
-
-beforeEach(() => {
-    gameState.reset();
-});
+function makeGameState(overrides = {}) {
+    return {
+        timeManager: { totalDays: 0 },
+        reputation: 0,
+        money: 0,
+        worldMap: null,
+        npcManager: null,
+        ...overrides
+    };
+}
 
 describe('MapProgressionSystem', () => {
+    let gameState;
     let mapProgressionSystem;
 
     beforeEach(() => {
+        gameState = makeGameState();
         mapProgressionSystem = new MapProgressionSystem(gameState);
     });
 
     describe('checkMapUnlocks', () => {
-        it('should return {unlocked: false} when gameState/mapData is missing', () => {
-            gameState.mapData = null;
-            expect(mapProgressionSystem.checkMapUnlocks()).toEqual({ unlocked: false });
+        it('should return {unlocked: false} when there is no gameState', () => {
+            const system = new MapProgressionSystem(null);
+            expect(system.checkMapUnlocks()).toEqual({ unlocked: false });
         });
 
         it('should unlock mid_game when days >= 30 and reputation >= 500', () => {
-            gameState.days = 30;
+            gameState.timeManager.totalDays = 30;
             gameState.reputation = 500;
-            expect(mapProgressionSystem.checkMapUnlocks('mid_game')).toEqual({ unlocked: true });
+            const result = mapProgressionSystem.checkMapUnlocks();
+            expect(result.unlocked).toBe(true);
+            expect(result.map).toBe('mid_game');
+            expect(mapProgressionSystem.unlockedMaps).toContain('mid_game');
         });
 
         it('should not unlock mid_game when days < 30', () => {
-            gameState.days = 29;
+            gameState.timeManager.totalDays = 29;
             gameState.reputation = 500;
-            expect(mapProgressionSystem.checkMapUnlocks('mid_game')).toEqual({ unlocked: false });
+            expect(mapProgressionSystem.checkMapUnlocks()).toEqual({ unlocked: false });
         });
 
         it('should not unlock mid_game when reputation < 500', () => {
-            gameState.days = 30;
+            gameState.timeManager.totalDays = 30;
             gameState.reputation = 499;
-            expect(mapProgressionSystem.checkMapUnlocks('mid_game')).toEqual({ unlocked: false });
+            expect(mapProgressionSystem.checkMapUnlocks()).toEqual({ unlocked: false });
         });
 
         it('should unlock end_game when days >= 90, reputation >= 2000, and money >= 100000', () => {
-            gameState.days = 90;
+            mapProgressionSystem.unlockMap('mid_game');
+            gameState.timeManager.totalDays = 90;
             gameState.reputation = 2000;
             gameState.money = 100000;
-            expect(mapProgressionSystem.checkMapUnlocks('end_game')).toEqual({ unlocked: true });
+            const result = mapProgressionSystem.checkMapUnlocks();
+            expect(result.unlocked).toBe(true);
+            expect(result.map).toBe('end_game');
         });
 
         it('should not unlock end_game when days < 90', () => {
-            gameState.days = 89;
+            mapProgressionSystem.unlockMap('mid_game');
+            gameState.timeManager.totalDays = 89;
             gameState.reputation = 2000;
             gameState.money = 100000;
-            expect(mapProgressionSystem.checkMapUnlocks('end_game')).toEqual({ unlocked: false });
+            expect(mapProgressionSystem.checkMapUnlocks()).toEqual({ unlocked: false });
         });
 
         it('should not unlock end_game when reputation < 2000', () => {
-            gameState.days = 90;
+            mapProgressionSystem.unlockMap('mid_game');
+            gameState.timeManager.totalDays = 90;
             gameState.reputation = 1999;
             gameState.money = 100000;
-            expect(mapProgressionSystem.checkMapUnlocks('end_game')).toEqual({ unlocked: false });
+            expect(mapProgressionSystem.checkMapUnlocks()).toEqual({ unlocked: false });
         });
 
         it('should not unlock end_game when money < 100000', () => {
-            gameState.days = 90;
+            mapProgressionSystem.unlockMap('mid_game');
+            gameState.timeManager.totalDays = 90;
             gameState.reputation = 2000;
             gameState.money = 99999;
-            expect(mapProgressionSystem.checkMapUnlocks('end_game')).toEqual({ unlocked: false });
+            expect(mapProgressionSystem.checkMapUnlocks()).toEqual({ unlocked: false });
         });
 
         it('should not re-unlock an already-unlocked map', () => {
-            gameState.unlockedMaps = ['mid_game'];
-            expect(mapProgressionSystem.checkMapUnlocks('mid_game')).toEqual({ unlocked: false });
+            mapProgressionSystem.unlockMap('mid_game');
+            gameState.timeManager.totalDays = 30;
+            gameState.reputation = 500;
+            expect(mapProgressionSystem.checkMapUnlocks()).toEqual({ unlocked: false });
         });
     });
 
     describe('switchMap', () => {
-        it('should fail with "Map not unlocked yet." for not-unlocked map', () => {
-            expect(() => mapProgressionSystem.switchMap('mid_game')).toThrow('Map not unlocked yet.');
+        it('should fail with "Map not unlocked yet." for a locked map', () => {
+            expect(mapProgressionSystem.switchMap('mid_game')).toEqual({
+                success: false,
+                message: 'Map not unlocked yet.'
+            });
         });
 
-        it('should fail with "Map not found." for unlocked-but-nonexistent map', () => {
-            gameState.unlockedMaps = ['mid_game'];
-            expect(() => mapProgressionSystem.switchMap('nonexistent_map')).toThrow('Map not found.');
+        it('should fail with "Map not found." for an unlocked but nonexistent map', () => {
+            mapProgressionSystem.unlockMap('nonexistent_map');
+            expect(mapProgressionSystem.switchMap('nonexistent_map')).toEqual({
+                success: false,
+                message: 'Map not found.'
+            });
         });
 
-        it('should succeed and call updateWorldMapLocations when worldMap is truthy', () => {
-            const updateWorldMapLocationsSpy = jest.spyOn(mapProgressionSystem, 'updateWorldMapLocations');
-            gameState.unlockedMaps = ['mid_game'];
-            gameState.worldMap = true;
-            mapProgressionSystem.switchMap('mid_game');
-            expect(updateWorldMapLocationsSpy).toHaveBeenCalled();
+        it('should switch maps without a world map', () => {
+            mapProgressionSystem.unlockMap('mid_game');
+            const result = mapProgressionSystem.switchMap('mid_game');
+            expect(result.success).toBe(true);
+            expect(mapProgressionSystem.currentMap).toBe('mid_game');
+        });
+
+        it('should call updateWorldMapLocations when a world map is present', () => {
+            const spy = vi.spyOn(mapProgressionSystem, 'updateWorldMapLocations');
+            gameState.worldMap = { locations: [] };
+            mapProgressionSystem.unlockMap('mid_game');
+            const result = mapProgressionSystem.switchMap('mid_game');
+            expect(spy).toHaveBeenCalledTimes(1);
+            expect(result.success).toBe(true);
+        });
+    });
+
+    describe('updateWorldMapLocations', () => {
+        it('should merge every location of the map into a plain world map', () => {
+            const worldMap = { locations: [] };
+            gameState.worldMap = worldMap;
+            const merged = mapProgressionSystem.updateWorldMapLocations(mapProgressionSystem.mapData.mid_game);
+            expect(merged).toBe(true);
+            expect(worldMap.locations.map(l => l.id)).toEqual(
+                mapProgressionSystem.mapData.mid_game.locations.map(l => l.id)
+            );
+        });
+
+        it('should return false when there is no world map', () => {
+            expect(mapProgressionSystem.updateWorldMapLocations(mapProgressionSystem.mapData.mid_game)).toBe(false);
         });
     });
 
     describe('getNPCsThatFollow', () => {
         it('should return [] when npcManager is missing', () => {
-            gameState.npcManager = null;
             expect(mapProgressionSystem.getNPCsThatFollow()).toEqual([]);
         });
 
-        it('should filter NPCs with relationship > 70', () => {
+        function withNPCs(npcs, relationships) {
             gameState.npcManager = {
-                npcs: [
-                    { relationship: 71, willFollow: false },
-                    { relationship: 69, willFollow: false }
-                ]
+                getMetNPCs: () => npcs,
+                getRelationship: (id) => relationships[id]
             };
-            expect(mapProgressionSystem.getNPCsThatFollow()).toEqual([{ relationship: 71, willFollow: false }]);
+        }
+
+        it('should only include NPCs with relationship > 70', () => {
+            const high = { id: 'high', type: 'friend' };
+            const low = { id: 'low', type: 'friend' };
+            withNPCs([high, low], { high: 71, low: 69 });
+            const result = mapProgressionSystem.getNPCsThatFollow();
+            expect(result).toEqual([{ npc: high, relationship: 71, willFollow: false }]);
         });
 
         it('should set willFollow to true when relationship > 85', () => {
-            gameState.npcManager = {
-                npcs: [
-                    { relationship: 86, willFollow: false }
-                ]
-            };
-            mapProgressionSystem.getNPCsThatFollow();
-            expect(gameState.npcManager.npcs[0].willFollow).toBe(true);
+            withNPCs([{ id: 'close', type: 'friend' }], { close: 86 });
+            const [entry] = mapProgressionSystem.getNPCsThatFollow();
+            expect(entry.willFollow).toBe(true);
         });
 
         it('should set willFollow to true for romance NPCs with relationship > 70', () => {
-            gameState.npcManager = {
-                npcs: [
-                    { relationship: 71, type: 'romance', willFollow: false }
-                ]
-            };
-            mapProgressionSystem.getNPCsThatFollow();
-            expect(gameState.npcManager.npcs[0].willFollow).toBe(true);
+            withNPCs([{ id: 'date', type: 'romance' }], { date: 71 });
+            const [entry] = mapProgressionSystem.getNPCsThatFollow();
+            expect(entry.willFollow).toBe(true);
         });
     });
 
     describe('getCurrentMap and getUnlockedMaps', () => {
-        it('should reflect state and filter missing mapData entries', () => {
-            gameState.unlockedMaps = ['mid_game', 'nonexistent_map'];
-            gameState.mapData = {
-                mid_game: { name: 'Mid Game' }
-            };
-            expect(mapProgressionSystem.getUnlockedMaps()).toEqual([{ name: 'Mid Game', id: 'mid_game' }]);
-            expect(mapProgressionSystem.getCurrentMap()).toEqual({ name: 'Mid Game', id: 'mid_game' });
+        it('should start on the early game map with only that map unlocked', () => {
+            expect(mapProgressionSystem.getCurrentMap().id).toBe('early_game');
+            expect(mapProgressionSystem.getUnlockedMaps().map(m => m.id)).toEqual(['early_game']);
+        });
+
+        it('should list unlocked maps in unlock order', () => {
+            mapProgressionSystem.unlockMap('mid_game');
+            expect(mapProgressionSystem.getUnlockedMaps().map(m => m.id)).toEqual(['early_game', 'mid_game']);
         });
     });
 
     describe('toJSON and fromJSON', () => {
-        it('should round-trip', () => {
-            const originalState = mapProgressionSystem.toJSON();
-            const newState = new MapProgressionSystem(gameState);
-            newState.fromJSON(originalState);
-            expect(newState.toJSON()).toEqual(originalState);
+        it('should round-trip progress', () => {
+            mapProgressionSystem.unlockMap('mid_game');
+            mapProgressionSystem.switchMap('mid_game');
+            const saved = mapProgressionSystem.toJSON();
+
+            const restored = new MapProgressionSystem(makeGameState());
+            restored.fromJSON(saved);
+            expect(restored.toJSON()).toEqual(saved);
+            expect(restored.currentMap).toBe('mid_game');
+        });
+
+        it('should fall back to early_game for an unknown saved map', () => {
+            mapProgressionSystem.fromJSON({ currentMap: 'bogus', unlockedMaps: ['bogus'] });
+            expect(mapProgressionSystem.currentMap).toBe('early_game');
+            expect(mapProgressionSystem.unlockedMaps).toEqual(['early_game']);
         });
 
         it('should be safe with fromJSON(null)', () => {
             mapProgressionSystem.fromJSON(null);
             expect(mapProgressionSystem).toBeInstanceOf(MapProgressionSystem);
+            expect(mapProgressionSystem.currentMap).toBe('early_game');
         });
 
         it('should default with fromJSON({})', () => {
             mapProgressionSystem.fromJSON({});
-            expect(mapProgressionSystem).toBeInstanceOf(MapProgressionSystem);
+            expect(mapProgressionSystem.unlockedMaps).toEqual(['early_game']);
         });
     });
 });
