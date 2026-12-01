@@ -134,6 +134,8 @@ export class MapRoadSystem {
      * Find all intersections (where roads cross)
      */
     findIntersections() {
+        // Rebuild from scratch so repeated calls don't stack duplicates
+        this.intersections = [];
         const horizontalRoads = this.roads.filter(r => r.direction === 'horizontal');
         const verticalRoads = this.roads.filter(r => r.direction === 'vertical');
         
@@ -166,12 +168,13 @@ export class MapRoadSystem {
      */
     getIntersectionType(hRoad, vRoad) {
         // Horizontal road runs along Y=hy spanning [hx0,hx1]; vertical along X=vx spanning [vy0,vy1].
-        const hx0 = Math.min(hRoad.start.x, hRoad.end.x);
-        const hx1 = Math.max(hRoad.start.x, hRoad.end.x);
-        const hy = hRoad.start.y;
-        const vx = vRoad.start.x;
-        const vy0 = Math.min(vRoad.start.y, vRoad.end.y);
-        const vy1 = Math.max(vRoad.start.y, vRoad.end.y);
+        // Road records store start/end as plain numbers along their own axis.
+        const hx0 = Math.min(hRoad.start, hRoad.end);
+        const hx1 = Math.max(hRoad.start, hRoad.end);
+        const hy = hRoad.position;
+        const vx = vRoad.position;
+        const vy0 = Math.min(vRoad.start, vRoad.end);
+        const vy1 = Math.max(vRoad.start, vRoad.end);
         let arms = 0;
         if (hx0 < vx) arms++;
         if (hx1 > vx) arms++;

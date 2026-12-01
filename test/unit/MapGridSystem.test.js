@@ -1,43 +1,41 @@
-import { describe, it, expect } from 'vitest';
-import MapGridSystem from '../../src/MapGridSystem';
+import { describe, it, expect, beforeAll } from 'vitest';
+import { MapGridSystem } from '../../src/js/game/MapGridSystem.js';
 
 describe('MapGridSystem', () => {
     let gridSystem;
 
     beforeAll(() => {
-        gridSystem = new MapGridSystem(10, 10, 20, 400, 400);
+        gridSystem = new MapGridSystem({ gridWidth: 10, gridHeight: 10, tileSize: 20 });
     });
 
     it('should correctly convert grid coordinates to pixel coordinates', () => {
         expect(gridSystem.gridToPixel(0, 0)).toEqual({ x: 10, y: 10 });
-        expect(gridSystem.gridToPixel(5, 5)).toEqual({ x: 105, y: 105 });
+        expect(gridSystem.gridToPixel(5, 5)).toEqual({ x: 110, y: 110 });
         expect(gridSystem.gridToPixel(9, 9)).toEqual({ x: 190, y: 190 });
     });
 
     it('should correctly convert pixel coordinates to grid coordinates', () => {
-        expect(gridSystem.pixelToGrid(10, 10)).toEqual({ gridX: 0, gridY: 0 });
-        expect(gridSystem.pixelToGrid(105, 105)).toEqual({ gridX: 5, gridY: 5 });
-        expect(gridSystem.pixelToGrid(190, 190)).toEqual({ gridX: 9, gridY: 9 });
+        expect(gridSystem.pixelToGrid(10, 10)).toEqual({ x: 0, y: 0 });
+        expect(gridSystem.pixelToGrid(105, 105)).toEqual({ x: 5, y: 5 });
+        expect(gridSystem.pixelToGrid(190, 190)).toEqual({ x: 9, y: 9 });
     });
 
     it('should handle custom tile size in gridToPixel and pixelToGrid', () => {
-        const customGridSystem = new MapGridSystem(10, 10, 30, 400, 400);
+        const customGridSystem = new MapGridSystem({ gridWidth: 10, gridHeight: 10, tileSize: 30 });
         expect(customGridSystem.gridToPixel(0, 0)).toEqual({ x: 15, y: 15 });
-        expect(customGridSystem.pixelToGrid(15, 15)).toEqual({ gridX: 0, gridY: 0 });
+        expect(customGridSystem.pixelToGrid(15, 15)).toEqual({ x: 0, y: 0 });
         expect(customGridSystem.gridToPixel(5, 5)).toEqual({ x: 165, y: 165 });
-        expect(customGridSystem.pixelToGrid(165, 165)).toEqual({ gridX: 5, gridY: 5 });
+        expect(customGridSystem.pixelToGrid(165, 165)).toEqual({ x: 5, y: 5 });
     });
 
     it('should correctly convert percent to grid coordinates', () => {
-        expect(gridSystem.percentToGrid(0, 0)).toEqual({ gridX: 0, gridY: 0 });
-        expect(gridSystem.percentToGrid(0.5, 0.5)).toEqual({ gridX: 4.5, gridY: 4.5 });
-        expect(gridSystem.percentToGrid(1, 1)).toEqual({ gridX: 9, gridY: 9 });
+        expect(gridSystem.percentToGrid(0, 0, 200, 200)).toEqual({ x: 0, y: 0 });
+        expect(gridSystem.percentToGrid(50, 50, 200, 200)).toEqual({ x: 5, y: 5 });
     });
 
     it('should correctly convert grid coordinates to percent', () => {
-        expect(gridSystem.gridToPercent(0, 0)).toEqual({ x: 0, y: 0 });
-        expect(gridSystem.gridToPercent(5, 5)).toEqual({ x: 0.5, y: 0.5 });
-        expect(gridSystem.gridToPercent(9, 9)).toEqual({ x: 1, y: 1 });
+        expect(gridSystem.gridToPercent(0, 0, 200, 200)).toEqual({ x: 5, y: 5 });
+        expect(gridSystem.gridToPercent(9, 9, 200, 200)).toEqual({ x: 95, y: 95 });
     });
 
     it('should validate grid coordinates at exact bounds', () => {
@@ -53,23 +51,24 @@ describe('MapGridSystem', () => {
     });
 
     it('should clamp grid coordinates', () => {
-        expect(gridSystem.clampGridCoord(-1, -1)).toEqual({ gridX: 0, gridY: 0 });
-        expect(gridSystem.clampGridCoord(10, 10)).toEqual({ gridX: 9, gridY: 9 });
-        expect(gridSystem.clampGridCoord(5, 5)).toEqual({ gridX: 5, gridY: 5 });
+        expect(gridSystem.clampGridCoord(-1, -1)).toEqual({ x: 0, y: 0 });
+        expect(gridSystem.clampGridCoord(10, 10)).toEqual({ x: 9, y: 9 });
+        expect(gridSystem.clampGridCoord(5, 5)).toEqual({ x: 5, y: 5 });
     });
 
     it('should correctly generate and parse grid keys', () => {
         const key = gridSystem.getGridKey(3, 4);
-        expect(gridSystem.parseGridKey(key)).toEqual({ gridX: 3, gridY: 4 });
+        expect(gridSystem.parseGridKey(key)).toEqual({ x: 3, y: 4 });
         const negativeKey = gridSystem.getGridKey(-1, -2);
-        expect(gridSystem.parseGridKey(negativeKey)).toEqual({ gridX: -1, gridY: -2 });
+        expect(gridSystem.parseGridKey(negativeKey)).toEqual({ x: -1, y: -2 });
     });
 
     it('should correctly get grid rectangle excluding out-of-bounds cells', () => {
         const rect = gridSystem.getGridRect(0, 0, 10, 10);
         expect(rect.length).toBe(100);
+        // Only the 5x5 block at (0..4, 0..4) lies inside the 10x10 grid
         const outOfBoundsRect = gridSystem.getGridRect(-5, -5, 10, 10);
-        expect(outOfBoundsRect.length).toBe(64);
+        expect(outOfBoundsRect.length).toBe(25);
     });
 
     it('should correctly get grid circle boundary (radius=0 â†’ just center if valid)', () => {

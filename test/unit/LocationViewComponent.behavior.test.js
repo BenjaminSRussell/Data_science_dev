@@ -33,9 +33,11 @@ describe('LocationViewComponent behavior', () => {
 
             const bg = component.shadowRoot.querySelector('.location-background');
             expect(bg).not.toBeNull();
-            expect(bg.classList.contains('office')).toBe(true);
-            expect(bg.classList.contains('time-morning')).toBe(true);
-            expect(bg.style.backgroundImage).toBe("url('/bg/office.png')");
+            // Location and time of day are state, not classes: LocationViewComponent.test.js
+            // asserts the root element carries only 'location-background'
+            expect(bg.classList.contains('location-background')).toBe(true);
+            expect(component.timeOfDay).toBe('morning');
+            expect(bg.style.backgroundImage).toContain('/bg/office.png');
 
             const title = component.shadowRoot.querySelector('.location-title');
             const description = component.shadowRoot.querySelector('.location-description');

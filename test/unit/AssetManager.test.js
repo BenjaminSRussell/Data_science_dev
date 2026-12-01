@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'jest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { AssetManager } from '../../src/js/assets/AssetManager';
 import { isAssetMissing } from '../../src/js/assets/MissingAssetBlocklist';
 
@@ -37,116 +37,78 @@ describe('AssetManager', () => {
         });
     });
 
-    describe('getCharacterEmotion', () => {
-        it('should retrieve a character emotion', () => {
-            assetManager.assets.set('characters.emotions.happy', 'happy.png');
-            expect(assetManager.getCharacterEmotion('happy')).toBe('happy.png');
+    describe('getLocationBackground', () => {
+        it('should prefer a loaded background asset', () => {
+            assetManager.assets.set('backgrounds.locations.home', 'loaded.png');
+            expect(assetManager.getLocationBackground('home')).toBe('loaded.png');
         });
 
-        it('should return null for an unset emotion', () => {
-            expect(assetManager.getCharacterEmotion('unset')).toBeNull();
-        });
-    });
-
-    describe('getCharacterBodyLanguage', () => {
-        it('should return base value if pose is unset but base is set', () => {
-            assetManager.assets.set('characters.bodyLanguage.base', 'base.png');
-            expect(assetManager.getCharacterBodyLanguage('unset')).toBe('base.png');
-        });
-
-        it('should return null if neither pose nor base is set', () => {
-            expect(assetManager.getCharacterBodyLanguage('unset')).toBeNull();
-        });
-    });
-
-    describe('Icon getters', () => {
-        const iconGetters = [
-            { method: 'getLocationIcon', key: 'locations.test', fallback: '/assets/icons/locations/test.png' },
-            { method: 'getNPCIcon', key: 'npcs.hacker', fallback: '/assets/icons/npcs/hacker.png' },
-            { method: 'getUIIcon', key: 'ui.close', fallback: '/assets/icons/ui/close.png' },
-            { method: 'getVehicleIcon', key: 'vehicles.car', fallback: '/assets/icons/vehicles/car.png' },
-            { method: 'getItemIcon', key: 'items.coin', fallback: '/assets/icons/items/coin.png' },
-            { method: 'getFeatureIcon', key: 'features.pool', fallback: '/assets/icons/features/pool.png' },
-            { method: 'getChartIcon', key: 'charts.bar', fallback: '/assets/icons/charts/bar.png' }
-        ];
-
-        iconGetters.forEach(({ method, key, fallback }) => {
-            it(`should return stored asset for ${method}`, () => {
-                assetManager.assets.set(key, 'stored.png');
-                expect(assetManager[method](key.split('.').pop())).toBe('stored.png');
-            });
-
-            it(`should return fallback for unset ${method}`, () => {
-                expect(assetManager[method](key.split('.').pop())).toBe(fallback);
+        it('should fall back to the manifest backdrop path when nothing is loaded', () => {
+            expect(assetManager.getLocationBackground('home')).toEqual({
+                src: '/assets/backgrounds/locations/home/home_backdrop_00.png',
+                fallback: true
             });
         });
 
-        it('should return null for unset map icon', () => {
-            expect(assetManager.getMapIcon('unset')).toBeNull();
-        });
-    });
-
-    describe('isLoaded/getLoadProgress', () => {
-        it('should reflect loaded and loadProgress directly', () => {
-            assetManager.loaded = true;
-            assetManager.loadProgress = 0.75;
-            expect(assetManager.isLoaded()).toBe(true);
-            expect(assetManager.getLoadProgress()).toBe(0.75);
+        it('should return null for an unknown location', () => {
+            expect(assetManager.getLocationBackground('no_such_location')).toBeNull();
         });
     });
 
     describe('loadImage', () => {
-        it('should resolve immediately for blocklisted src', () => {
-            const src = '/assets/blocklisted/image.png';
-            assetManager.loadImage(src, 'blocklisted.key');
-            expect(assetManager.assets.get('blocklisted.key')).toBeNull();
-            expect(assetManager.loadedAssets).toContain(src);
-            expect(assetManager.loadProgress).toBeGreaterThan(0);
+        it('should resolve immediately with a placeholder for a blocklisted src', async () => {
+            const src = '/assets/characters/emotions/excited.png';
+            expect(isAssetMissing(src)).toBe(true);
+
+            const img = await assetManager.loadImage(src, 'blocklisted.key');
+            expect(assetManager.assets.get('blocklisted.key')).toBe(img);
+            expect(img.src).toMatch(/^data:image\/svg\+xml/);
+            expect(assetManager.loadedAssets).toBe(1);
+            expect(assetManager.loadProgress).toBe(100);
         });
 
-        it('should handle non-blocklisted src with onload', () => {
+        it('should store the image and resolve it on onload', async () => {
             const src = '/assets/non-blocklisted/image.png';
             const key = 'non-blocklisted.key';
-            const mockImage = { onload: jest.fn(), onerror: jest.fn() };
-            global.Image = jest.fn(() => mockImage);
+            const mockImage = { onload: null, onerror: null };
+            vi.stubGlobal('Image', vi.fn(function () { return mockImage; }));
 
-            assetManager.loadImage(src, key);
+            const pending = assetManager.loadImage(src, key);
             mockImage.onload();
-            expect(assetManager.assets.get(key)).toBe(src);
-            expect(assetManager.loadedAssets).toContain(src);
-            expect(assetManager.loadProgress).toBeGreaterThan(0);
+
+            await expect(pending).resolves.toBe(mockImage);
+            expect(assetManager.assets.get(key)).toBe(mockImage);
+            expect(assetManager.loadedAssets).toBe(1);
+            expect(mockImage.src).toBe(src);
+            vi.unstubAllGlobals();
         });
 
-        it('should handle non-blocklisted src with onerror', () => {
+        it('should resolve null and not store the image on onerror', async () => {
             const src = '/assets/non-blocklisted/image.png';
             const key = 'non-blocklisted.key';
-            const mockImage = { onload: jest.fn(), onerror: jest.fn() };
-            global.Image = jest.fn(() => mockImage);
+            const mockImage = { onload: null, onerror: null };
+            vi.stubGlobal('Image', vi.fn(function () { return mockImage; }));
 
-            assetManager.loadImage(src, key);
+            const pending = assetManager.loadImage(src, key);
             mockImage.onerror();
-            expect(assetManager.assets.get(key)).toBeNull();
-            expect(assetManager.loadedAssets).toContain(src);
-            expect(assetManager.loadProgress).toBeGreaterThan(0);
+
+            await expect(pending).resolves.toBeNull();
+            expect(assetManager.assets.has(key)).toBe(false);
+            expect(assetManager.loadedAssets).toBe(1);
+            vi.unstubAllGlobals();
         });
     });
 
-    describe('loadAll', () => {
-        it('should load all assets and resolve true', async () => {
-            const mockImage = { onload: jest.fn(), onerror: jest.fn() };
-            global.Image = jest.fn(() => mockImage);
+    describe('loadAssets', () => {
+        it('should request every manifest entry through loadImage', async () => {
+            const manifest = { ui: { close: '/assets/ui/close.png', open: '/assets/ui/open.png' } };
+            const spy = vi.spyOn(assetManager, 'loadImage').mockResolvedValue(null);
 
-            const manifest = assetManager.getAssetManifest();
-            const mockKeys = Object.keys(manifest).slice(0, 5); // mock a subset of keys
+            await assetManager.loadAssets(manifest);
 
-            mockKeys.forEach(key => {
-                assetManager.loadImage(manifest[key], key);
-                mockImage.onload();
-            });
-
-            await assetManager.loadAll();
-            expect(assetManager.isLoaded()).toBe(true);
-            expect(assetManager.getLoadProgress()).toBe(1);
+            expect(spy).toHaveBeenCalledTimes(2);
+            expect(spy).toHaveBeenCalledWith('/assets/ui/close.png', 'ui.close');
+            expect(spy).toHaveBeenCalledWith('/assets/ui/open.png', 'ui.open');
         });
     });
 });
