@@ -1,164 +1,167 @@
-import { handleStartProject, handleWorkOnProject, startWorkingSession, finishWorkingSession, simulateWorkTick } from '../../src/js/helpers/ProjectHelpers';
-import { game } from '../../src/js/Game';
-import { jsdom } from 'jsdom';
-import { characterStats } from '../../src/js/CharacterStats';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import {
+  handleStartProject,
+  handleWorkOnProject,
+  startWorkingSession,
+  finishWorkingSession,
+  simulateWorkTick
+} from '../../src/js/helpers/ProjectHelpers';
 
-const { window } = jsdom(`
-  <div id="working-overlay">
+const WORK_DOM = `
+  <div id="working-overlay" class="hidden">
     <button id="btn-stop-work">Stop Work</button>
     <div id="work-progress-fill"></div>
     <div id="work-progress-text"></div>
     <div id="work-time-passed"></div>
   </div>
-`);
-
-global.window = window;
-global.document = window.document;
-global.Math.random = jest.fn();
+`;
 
 describe('ProjectHelpers', () => {
-  let showToast, showError, handleTimeAdvance, audioManager, projectSystem, timeManager, uiUpdater;
+  let game;
 
   beforeEach(() => {
-    showToast = jest.fn();
-    showError = jest.fn();
-    handleTimeAdvance = jest.fn();
-    audioManager = { play: jest.fn() };
-    projectSystem = {
-      startProject: jest.fn(),
-      activeProject: { name: 'Test Project' },
-      workOnProject: jest.fn(),
-      checkProgress: jest.fn()
+    document.body.innerHTML = WORK_DOM;
+    game = {
+      projectSystem: {
+        activeProject: { title: 'Test Project' },
+        startProject: vi.fn(),
+        workOnProject: vi.fn(),
+        checkProgress: vi.fn()
+      },
+      timeManager: {
+        hasEnergy: vi.fn(() => true),
+        useEnergy: vi.fn()
+      },
+      uiUpdater: {
+        updateCareerScreen: vi.fn(),
+        updateAllUI: vi.fn()
+      },
+      audioManager: { play: vi.fn() },
+      characterStats: {
+        getStat: vi.fn(() => 10),
+        getTotalBonuses: vi.fn(() => ({ taskSpeed: 0 }))
+      },
+      showToast: vi.fn(),
+      showError: vi.fn(),
+      handleTimeAdvance: vi.fn()
     };
-    timeManager = {
-      hasEnergy: jest.fn(),
-      useEnergy: jest.fn()
-    };
-    uiUpdater = {
-      updateCareerScreen: jest.fn(),
-      updateAllUI: jest.fn()
-    };
-    characterStats.getStat = jest.fn().mockReturnValue(10);
-
-    game.projectSystem = projectSystem;
-    game.timeManager = timeManager;
-    game.uiUpdater = uiUpdater;
-    game.audioManager = audioManager;
-    game.showToast = showToast;
-    game.showError = showError;
-    game.handleTimeAdvance = handleTimeAdvance;
-  });
-
-  afterEach(() => {
-    jest.clearAllMocks();
   });
 
   describe('handleStartProject', () => {
     it('should show success toast and update career screen on success', () => {
-      projectSystem.startProject.mockResolvedValue(true);
+      game.projectSystem.startProject.mockReturnValue({ success: true, project: { title: 'Test Project' } });
 
-      return handleStartProject().then(() => {
-        expect(showToast).toHaveBeenCalledWith('Test Project', 'success');
-        expect(uiUpdater.updateCareerScreen).toHaveBeenCalled();
-      });
+      handleStartProject(game, 'c1');
+
+      expect(game.projectSystem.startProject).toHaveBeenCalledWith('c1');
+      expect(game.showToast).toHaveBeenCalledWith('Accepted Contract: Test Project', 'success');
+      expect(game.uiUpdater.updateCareerScreen).toHaveBeenCalled();
     });
 
-    it('should show error on failure', () => {
-      projectSystem.startProject.mockResolvedValue(false);
+    it('should show the failure reason and leave the career screen alone on failure', () => {
+      game.projectSystem.startProject.mockReturnValue({ success: false, reason: 'Not qualified' });
 
-      return handleStartProject().catch(() => {
-        expect(showError).toHaveBeenCalled();
-        expect(uiUpdater.updateCareerScreen).not.toHaveBeenCalled();
-      });
+      handleStartProject(game, 'c1');
+
+      expect(game.showError).toHaveBeenCalledWith('Not qualified');
+      expect(game.uiUpdater.updateCareerScreen).not.toHaveBeenCalled();
     });
   });
 
   describe('handleWorkOnProject', () => {
-    it('should show error if not enough energy', () => {
-      timeManager.hasEnergy.mockReturnValue(false);
+    it('should show error and not spend energy if not enough energy', () => {
+      game.timeManager.hasEnergy.mockReturnValue(false);
 
-      return handleWorkOnProject().catch(() => {
-        expect(showError).toHaveBeenCalled();
-        expect(timeManager.useEnergy).not.toHaveBeenCalled();
-      });
+      handleWorkOnProject(game);
+
+      expect(game.showError).toHaveBeenCalledWith('You are too exhausted to code. Go sleep!');
+      expect(game.timeManager.useEnergy).not.toHaveBeenCalled();
+      expect(game.workSession).toBeUndefined();
     });
 
-    it('should use energy and start session if enough energy', () => {
-      timeManager.hasEnergy.mockReturnValue(true);
+    it('should use 15 energy and start a 3-hour session if enough energy', () => {
+      handleWorkOnProject(game);
 
-      return handleWorkOnProject().then(() => {
-        expect(timeManager.useEnergy).toHaveBeenCalledWith(15);
-        expect(game.workSession.active).toBe(true);
-        expect(game.workSession.totalTicks).toBe(30);
-      });
+      expect(game.timeManager.hasEnergy).toHaveBeenCalledWith(15);
+      expect(game.timeManager.useEnergy).toHaveBeenCalledWith(15);
+      expect(game.workSession.active).toBe(true);
+      expect(game.workSession.totalTicks).toBe(30);
     });
   });
 
   describe('simulateWorkTick', () => {
     it('should call workOnProject with intelligence boost', () => {
-      simulateWorkTick();
-      expect(projectSystem.workOnProject).toHaveBeenCalledWith(1.0);
+      simulateWorkTick(game);
+      expect(game.projectSystem.workOnProject).toHaveBeenCalledWith(1.0, Math.random);
     });
 
-    it('should call workOnProject without intelligence boost if no stats', () => {
-      characterStats.getStat.mockReturnValue(undefined);
-      simulateWorkTick();
-      expect(projectSystem.workOnProject).toHaveBeenCalledWith(0.5);
+    it('should call workOnProject with base power if no stats', () => {
+      game.characterStats = undefined;
+      simulateWorkTick(game);
+      expect(game.projectSystem.workOnProject).toHaveBeenCalledWith(0.5, Math.random);
     });
   });
 
   describe('startWorkingSession', () => {
     it('should create advance button if it does not exist', () => {
-      document.getElementById('btn-advance-work').remove();
+      expect(document.getElementById('btn-advance-work')).toBeNull();
 
-      startWorkingSession();
-      const btnAdvanceWork = document.getElementById('btn-advance-work');
-      expect(btnAdvanceWork).toBeInTheDocument();
+      startWorkingSession(game, 3);
+
+      expect(document.getElementById('btn-advance-work')).not.toBeNull();
     });
 
-    it('should not create advance button if it already exists', () => {
-      startWorkingSession();
-      const btnAdvanceWork = document.getElementById('btn-advance-work');
-      expect(btnAdvanceWork).toBeInTheDocument();
-    });
-  });
+    it('should reuse an existing advance button', () => {
+      document.getElementById('working-overlay').insertAdjacentHTML(
+        'beforeend', '<button id="btn-advance-work"></button>'
+      );
+      const existing = document.getElementById('btn-advance-work');
 
-  describe('advance button click handler', () => {
-    it('should increment currentTick, advance time, and update progress', () => {
-      startWorkingSession();
-      const btnAdvanceWork = document.getElementById('btn-advance-work');
-      btnAdvanceWork.click();
+      startWorkingSession(game, 3);
+
+      expect(document.getElementById('btn-advance-work')).toBe(existing);
+    });
+
+    it('should increment currentTick and update progress on click', () => {
+      startWorkingSession(game, 3);
+      document.getElementById('btn-advance-work').click();
 
       expect(game.workSession.currentTick).toBe(1);
-      expect(handleTimeAdvance).toHaveBeenCalledWith(0.1);
+      expect(game.projectSystem.workOnProject).toHaveBeenCalled();
+      // Time only advances once per 3 in-game hours (30 ticks)
+      expect(game.handleTimeAdvance).not.toHaveBeenCalled();
       expect(document.getElementById('work-progress-fill').style.width).toBe('3.3333333333333335%');
     });
 
-    it('should finish session after enough clicks', () => {
-      startWorkingSession();
-      const btnAdvanceWork = document.getElementById('btn-advance-work');
+    it('should advance time once per 3 hours and end the session after all ticks', () => {
+      startWorkingSession(game, 3);
+      const btn = document.getElementById('btn-advance-work');
       for (let i = 0; i < 30; i++) {
-        btnAdvanceWork.click();
+        btn.click();
       }
 
-      expect(finishWorkingSession).toHaveBeenCalledWith(game, 30, 30);
+      expect(game.handleTimeAdvance).toHaveBeenCalledWith(1);
+      expect(game.workSession.active).toBe(false);
+      expect(document.getElementById('working-overlay').classList.contains('hidden')).toBe(true);
     });
   });
 
   describe('finishWorkingSession', () => {
     it('should show success toast and play kaching sound on project complete', () => {
-      projectSystem.checkProgress.mockResolvedValue({ status: 'project_complete', reward: 500 });
+      game.projectSystem.checkProgress.mockReturnValue({ status: 'project_complete', reward: 500 });
 
       finishWorkingSession(game, 30, 30);
-      expect(showToast).toHaveBeenCalledWith('Congratulations!', 'You completed Test Project and earned $500!');
-      expect(audioManager.play).toHaveBeenCalledWith('kaching');
+
+      expect(game.showToast).toHaveBeenCalledWith('PROJECT COMPLETE! Earned $500', 'success');
+      expect(game.audioManager.play).toHaveBeenCalledWith('kaching');
     });
 
     it('should show info toast on stage complete', () => {
-      projectSystem.checkProgress.mockResolvedValue({ status: 'stage_complete', nextStage: { name: 'Next Stage' } });
+      game.projectSystem.checkProgress.mockReturnValue({ status: 'stage_complete', nextStage: { name: 'Next Stage' } });
 
       finishWorkingSession(game, 30, 30);
-      expect(showToast).toHaveBeenCalledWith('Next Stage Unlocked!', 'Congratulations on completing the current stage!');
+
+      expect(game.showToast).toHaveBeenCalledWith('Stage Complete! Next: Next Stage', 'info');
     });
   });
 });
