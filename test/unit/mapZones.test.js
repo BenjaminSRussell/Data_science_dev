@@ -1,3 +1,4 @@
+import { describe, it, expect } from 'vitest';
 import { ZONE_TYPES, ZONE_DEFINITIONS, getZoneById, getZonesByType, getZoneAt, getAllZones } from '../../src/js/data/mapZones.js';
 
 describe('mapZones', () => {

@@ -75,7 +75,7 @@ describe('DevTools', () => {
 
   describe('init', () => {
     it('does nothing when not in dev mode', () => {
-      const tools = new DevTools(game);
+      new DevTools(game);
       expect(mockClasses.DevMenu).not.toHaveBeenCalled();
       expect(mockClasses.DialogueTester).not.toHaveBeenCalled();
       expect(mockClasses.OptionTester).not.toHaveBeenCalled();
