@@ -4,8 +4,6 @@
  * Dozens of interactive features per location
  */
 
-// AssetResolver not currently used - using direct SVG paths
-// import { AssetResolver } from '../../utils/AssetResolver.js';
 
 import { SLOTS_PER_DAY, TIME_SLOTS } from '../TimeManager.js';
 import { LICENSES } from '../LegalSystem.js';
