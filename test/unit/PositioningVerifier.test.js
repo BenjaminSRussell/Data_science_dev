@@ -108,6 +108,8 @@ describe('PositioningVerifier', () => {
             const el = document.createElement('div');
             el.id = 'abs-div';
             el.style.position = 'absolute';
+            // Give it a z-index so only the centering warning is under test
+            el.style.zIndex = '100';
 
             const issues = verifier.verifyElementPositioning(el, 'grid', { x: 1, y: 1 });
 
@@ -143,7 +145,8 @@ describe('PositioningVerifier', () => {
                 'Image missing object-position'
             ]);
             issues.forEach(i => {
-                expect(i.element).toBe('assets/test.png');
+                // img.src is the resolved absolute URL in the DOM
+                expect(i.element).toBe(img.src);
                 expect(i.severity).toBe('warning');
             });
         });
