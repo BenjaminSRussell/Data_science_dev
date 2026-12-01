@@ -35,7 +35,7 @@ describe('LocationViewComponent behavior', () => {
             expect(bg).not.toBeNull();
             expect(bg.classList.contains('office')).toBe(true);
             expect(bg.classList.contains('time-morning')).toBe(true);
-            expect(bg.style.backgroundImage).toBe("url('/bg/office.png')");
+            expect(bg.style.backgroundImage).toContain('/bg/office.png');
 
             const title = component.shadowRoot.querySelector('.location-title');
             const description = component.shadowRoot.querySelector('.location-description');

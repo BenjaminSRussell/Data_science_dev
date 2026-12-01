@@ -108,7 +108,7 @@ export class LocationViewComponent extends BaseComponent {
             : '';
 
         return html`
-            <div class="location-background"
+            <div class="location-background ${this.locationId} time-${this.timeOfDay}"
                  style="${backgroundStyle}">
                 <div class="location-content">
                     <h2 class="location-title">${this.locationDetails.name}</h2>
