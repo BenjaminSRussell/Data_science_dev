@@ -23,7 +23,7 @@ describe('PixiAssetManager', () => {
           },
         },
       };
-      const result = assetManager.convertManifestToAssets(manifest, 'path/to/manifest.json');
+      const result = assetManager.convertManifestToAssets(manifest);
       expect(result).toEqual([
         { alias: 'characters.base', src: 'a.png' },
         { alias: 'characters.emotions.happy', src: 'h.png' },
@@ -53,16 +53,16 @@ describe('PixiAssetManager', () => {
   describe('getCharacterEmotion', () => {
     it('delegates to getAsset with expected alias', () => {
       Assets.get.mockReturnValue('emotionAsset');
-      expect(assetManager.getCharacterEmotion('character', 'happy')).toBe('emotionAsset');
-      expect(Assets.get).toHaveBeenCalledWith('characters.character.emotions.happy');
+      expect(assetManager.getCharacterEmotion('happy')).toBe('emotionAsset');
+      expect(Assets.get).toHaveBeenCalledWith('characters.emotions.happy');
     });
   });
 
   describe('getCharacterBodyLanguage', () => {
     it('delegates to getAsset with expected alias', () => {
       Assets.get.mockReturnValue('bodyLanguageAsset');
-      expect(assetManager.getCharacterBodyLanguage('character', 'wave')).toBe('bodyLanguageAsset');
-      expect(Assets.get).toHaveBeenCalledWith('characters.character.bodyLanguages.wave');
+      expect(assetManager.getCharacterBodyLanguage('wave')).toBe('bodyLanguageAsset');
+      expect(Assets.get).toHaveBeenCalledWith('characters.bodyLanguage.wave');
     });
   });
 
@@ -70,7 +70,7 @@ describe('PixiAssetManager', () => {
     it('delegates to getAsset with expected alias', () => {
       Assets.get.mockReturnValue('backgroundAsset');
       expect(assetManager.getLocationBackground('location')).toBe('backgroundAsset');
-      expect(Assets.get).toHaveBeenCalledWith('locations.location.background');
+      expect(Assets.get).toHaveBeenCalledWith('locations.location');
     });
   });
 
@@ -95,8 +95,10 @@ describe('PixiAssetManager', () => {
         { baseTexture: { url: 'texture1.png' } },
         { baseTexture: { url: 'texture2.png' } },
       ];
-      Assets.load.mockResolvedValueOnce(textures[0]).mockResolvedValueOnce(textures[1]);
+      // Pixi's Assets.load(array) resolves with the array of textures in one call
+      Assets.load.mockResolvedValue(textures);
       const result = await assetManager.loadAssets(['src/a.png', 'src/b.png']);
+      expect(Assets.load).toHaveBeenCalledWith(['src/a.png', 'src/b.png']);
       expect(result).toEqual(textures);
     });
 
