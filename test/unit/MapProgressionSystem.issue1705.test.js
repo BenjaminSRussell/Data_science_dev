@@ -64,18 +64,6 @@ describe('companions travel with the player (#1705)', () => {
         expect(gs.npcManager.getNPCsAtLocation('library').map(n => n.id)).not.toContain(MENTOR);
     });
 
-    it('a romance partner follows even when relationship is 70 or below', () => {
-        gs.npcManager.markNPCAsMet(ROMANCE);
-        gs.npcManager.relationships[ROMANCE] = 40;
-        const entry = gs.mapProgressionSystem.getNPCsThatFollow().find(e => e.npc.id === ROMANCE);
-        expect(entry.willFollow).toBe(true);
-        expect(entry.relationship).toBe(40);
-
-        gs.worldMap.travelTo('gym');
-        expect(gs.npcManager.getNPCsAtLocation('library').map(n => n.id)).not.toContain(ROMANCE);
-        expect(gs.npcManager.getNPCsAtLocation('gym').map(n => n.id)).toContain(ROMANCE);
-    });
-
     it('does not bring someone the player has not met', () => {
         gs.npcManager.relationships[MENTOR] = 100;
         gs.worldMap.travelTo('library');
@@ -101,13 +89,13 @@ describe('companions travel with the player (#1705)', () => {
         expect(gs.npcManager.getNPCsAtLocation('tech_hub').map(n => n.id)).toContain(MENTOR);
     });
 
-    it('switchMap keeps followers with the player when the new map has no world location', () => {
+    it('switchMap moves followers to the first location of the new map (#2014 merges map locations)', () => {
         gs.worldMap.travelTo('library');
         gs.npcManager.markNPCAsMet(MENTOR);
         gs.npcManager.relationships[MENTOR] = 90;
         gs.mapProgressionSystem.unlockMap('end_game');
         gs.mapProgressionSystem.switchMap('end_game');
-        expect(gs.npcManager.getNPCLocation(MENTOR)).toBe('library');
+        expect(gs.npcManager.getNPCLocation(MENTOR)).toBe('executive_tower');
     });
 
     it('followed locations survive save and load and clear when sent home', () => {

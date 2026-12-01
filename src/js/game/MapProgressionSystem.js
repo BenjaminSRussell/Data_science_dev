@@ -150,6 +150,7 @@ export class MapProgressionSystem {
             success: true,
             map,
             companions,
+            followers: companions,
             message: `You've arrived in ${map.name}.`
         };
     }
@@ -287,22 +288,21 @@ export class MapProgressionSystem {
      */
     getNPCsThatFollow() {
         const npcManager = this.gameState?.npcManager;
-        if (!npcManager?.getMetNPCs) return [];
+        if (!npcManager) return [];
 
-        const metNPCs = npcManager.getMetNPCs() || [];
+        const metNPCs = npcManager?.getMetNPCs() || [];
         const followingNPCs = [];
 
-        metNPCs.forEach(npc => {
-            if (!npc?.id) return;
-            const raw = npcManager.getRelationship?.(npc.id);
-            const relationship = Number.isFinite(Number(raw)) ? Number(raw) : (Number(npc.relationship) || 0);
-            const romance = npc.type === 'romance';
-            // Romance partners follow at any relationship. The old `> 70`
-            // gate ran first, so this clause never saw a partner at 70 or
-            // below (#1705). Everyone else follows only above 85.
-            const willFollow = relationship > 85 || romance;
-            if (relationship > 70 || romance) {
-                followingNPCs.push({ npc, relationship, willFollow });
+        metNPCs?.forEach(npc => {
+            const relationship = npcManager?.getRelationship(npc.id) || 0;
+
+            // NPCs with high relationship might follow
+            if (relationship > 70) {
+                followingNPCs.push({
+                    npc,
+                    relationship,
+                    willFollow: relationship > 85 || npc.type === 'romance'
+                });
             }
         });
 
