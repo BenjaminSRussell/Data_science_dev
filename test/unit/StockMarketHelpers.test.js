@@ -1,16 +1,11 @@
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { handleArrest, handleServeJailTime, handleBribeGuard } from '../../src/js/helpers/StockMarketHelpers';
-import { JSDOM } from 'jsdom';
-
-const dom = new JSDOM(`
-  <div id="toast-container"></div>
-  <div id="game-screen"></div>
-`);
-global.document = dom.window.document;
 
 describe('StockMarketHelpers', () => {
   let game;
 
   beforeEach(() => {
+    document.body.innerHTML = '<span id="jail-time-left"></span>';
     game = {
       gameState: {
         jailSentence: 0,
@@ -18,12 +13,18 @@ describe('StockMarketHelpers', () => {
         money: 0
       },
       characterStats: {
-        modifyEthics: jest.fn()
+        modifyEthics: vi.fn()
       },
-      switchScreen: jest.fn(),
-      showSnackbar: jest.fn(),
-      handleTimeAdvance: jest.fn()
+      screenManager: { showScreen: vi.fn() },
+      audioManager: { play: vi.fn() },
+      uiUpdater: { updateAllUI: vi.fn(), updateHeatMeter: vi.fn() },
+      showToast: vi.fn(),
+      handleTimeAdvance: vi.fn()
     };
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   describe('handleArrest', () => {
@@ -36,9 +37,11 @@ describe('StockMarketHelpers', () => {
       expect(game.gameState.jailSentence).toBe(30);
       expect(game.gameState.reputation).toBe(3);
       expect(game.gameState.money).toBe(5000);
+      expect(game.screenManager.showScreen).toHaveBeenCalledWith('screen-jail');
+      expect(document.getElementById('jail-time-left').textContent).toBe('30 days');
     });
 
-    it('should handle money below 5000 correctly', () => {
+    it('should cap the fine at the money the player has', () => {
       game.gameState.reputation = 7;
       game.gameState.money = 4000;
 
@@ -46,7 +49,7 @@ describe('StockMarketHelpers', () => {
 
       expect(game.gameState.jailSentence).toBe(30);
       expect(game.gameState.reputation).toBe(3);
-      expect(game.gameState.money).toBe(-1000);
+      expect(game.gameState.money).toBe(0);
     });
   });
 
@@ -57,8 +60,8 @@ describe('StockMarketHelpers', () => {
       handleServeJailTime(game);
 
       expect(game.gameState.jailSentence).toBe(0);
-      expect(game.switchScreen).toHaveBeenCalledWith('main-menu');
-      expect(game.showSnackbar).toHaveBeenCalledWith('You are free to go!');
+      expect(game.screenManager.showScreen).toHaveBeenCalledWith('screen-game');
+      expect(game.showToast).toHaveBeenCalledWith('You are free to go!', 'success');
       expect(game.handleTimeAdvance).not.toHaveBeenCalled();
     });
 
@@ -68,8 +71,9 @@ describe('StockMarketHelpers', () => {
       handleServeJailTime(game);
 
       expect(game.gameState.jailSentence).toBe(0);
-      expect(game.showSnackbar).toHaveBeenCalledWith('You have served your time!');
-      expect(game.handleTimeAdvance).toHaveBeenCalled();
+      expect(game.showToast).toHaveBeenCalledWith('You served your time.', 'info');
+      expect(game.screenManager.showScreen).toHaveBeenCalledWith('screen-game');
+      expect(game.handleTimeAdvance).toHaveBeenCalledWith(6);
     });
 
     it('should decrement jailSentence by 1 and not show completion message if jailSentence is greater than 1', () => {
@@ -78,43 +82,59 @@ describe('StockMarketHelpers', () => {
       handleServeJailTime(game);
 
       expect(game.gameState.jailSentence).toBe(4);
-      expect(game.showSnackbar).not.toHaveBeenCalled();
-      expect(game.handleTimeAdvance).toHaveBeenCalled();
+      expect(game.showToast).not.toHaveBeenCalled();
+      expect(game.handleTimeAdvance).toHaveBeenCalledWith(6);
     });
   });
 
   describe('handleBribeGuard', () => {
+    beforeEach(() => {
+      game.gameState.jailSentence = 30;
+    });
+
+    it('should show info message if the player is not in jail', () => {
+      game.gameState.jailSentence = 0;
+      game.gameState.money = 10000;
+
+      handleBribeGuard(game);
+
+      expect(game.showToast).toHaveBeenCalledWith("You're not in jail!", 'info');
+      expect(game.gameState.money).toBe(10000);
+    });
+
     it('should show error message if money is less than 5000', () => {
       game.gameState.money = 4000;
 
       handleBribeGuard(game);
 
-      expect(game.showSnackbar).toHaveBeenCalledWith('You do not have enough money to bribe the guard!');
-      expect(game.gameState.jailSentence).toBe(0);
+      expect(game.showToast).toHaveBeenCalledWith('Not enough money!', 'error');
+      expect(game.gameState.jailSentence).toBe(30);
       expect(game.gameState.money).toBe(4000);
       expect(game.characterStats.modifyEthics).not.toHaveBeenCalled();
     });
 
     it('should successfully bribe guard and reset jailSentence', () => {
       game.gameState.money = 10000;
-      jest.spyOn(Math, 'random').mockReturnValue(0.3);
+      vi.spyOn(Math, 'random').mockReturnValue(0.7);
 
       handleBribeGuard(game);
 
       expect(game.gameState.jailSentence).toBe(0);
       expect(game.gameState.money).toBe(5000);
       expect(game.characterStats.modifyEthics).toHaveBeenCalledWith(-10);
+      expect(game.screenManager.showScreen).toHaveBeenCalledWith('screen-game');
     });
 
     it('should fail to bribe guard and increase jailSentence by 7', () => {
       game.gameState.money = 10000;
-      jest.spyOn(Math, 'random').mockReturnValue(0.7);
+      vi.spyOn(Math, 'random').mockReturnValue(0.3);
 
       handleBribeGuard(game);
 
-      expect(game.gameState.jailSentence).toBe(7);
+      expect(game.gameState.jailSentence).toBe(37);
       expect(game.gameState.money).toBe(5000);
       expect(game.characterStats.modifyEthics).not.toHaveBeenCalled();
+      expect(game.showToast).toHaveBeenCalledWith('Bribe failed! Sentence extended.', 'error');
     });
   });
 });
