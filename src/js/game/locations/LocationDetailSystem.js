@@ -8,6 +8,7 @@
 // import { AssetResolver } from '../../utils/AssetResolver.js';
 
 import { SLOTS_PER_DAY, TIME_SLOTS } from '../TimeManager.js';
+import { LICENSES } from '../LegalSystem.js';
 
 // Payouts are the historical ones. Costs live in ACTION_COSTS so a debit is
 // never returned until the player can pay it (#2065).
@@ -76,6 +77,95 @@ function slotIndex(value) {
     }
     const n = finiteNumber(value);
     return n === null ? null : Math.floor(n);
+}
+
+
+/**
+ * Next City Hall license the player does not already hold.
+ * Catalog prices stay in LegalSystem; this only picks which one to file.
+ */
+function nextCityLicense(system) {
+    const legal = system.gameState?.legalSystem;
+    return LICENSES.find(license => !legal?.hasLicense?.(license.id)) || null;
+}
+
+function cityHallLicense(system) {
+    const next = nextCityLicense(system);
+    if (!next) {
+        return { info: true, message: 'You already hold every license City Hall offers.' };
+    }
+    if (typeof system.gameState?.legalSystem?.acquireLicense !== 'function') {
+        return { info: true, message: `The license clerk is out. A ${next.name} would cost $${next.cost}.` };
+    }
+    return {
+        licenseId: next.id,
+        message: `You apply for a ${next.name} ($${next.cost}).`
+    };
+}
+
+/**
+ * Feature results for locations whose actions never matched the generic
+ * rest/work/computer/cook/read/coffee/gossip/boss switch (#2064).
+ * Keyed by feature id so shared verbs (buy, browse, talk, meet, eat)
+ * stay specific to the room the player clicked.
+ */
+const LOCATION_FEATURE_ACTIONS = {
+    flower_store: {
+        counter: { money: -12, reputation: 1, message: 'You buy a bouquet at the flower shop' },
+        display: { info: true, message: 'You browse the seasonal flower display' },
+        plants: { money: -20, message: 'You buy a potted plant' },
+        vases: { money: -8, message: 'You buy a vase' }
+    },
+    networking_bar: {
+        bar: { money: -6, energy: 10, message: 'You order a drink at the Data Lounge' },
+        booth: { energy: 5, message: 'You take a booth and catch your breath' },
+        networking_area: { reputation: 2, skill: 1, message: 'You trade contacts with other professionals' },
+        bartender: { reputation: 1, message: 'You chat with the bartender about who is hiring' }
+    },
+    stock_exchange: {
+        trading_floor: { skill: 1, message: 'You watch the trading floor' },
+        terminal: { skill: 1, openScreen: 'screen-stock-market', message: 'You step up to a trading terminal' },
+        analyst_desk: { skill: 2, message: 'You go over the analyst notes' },
+        meeting_room: { reputation: 1, message: 'You sit in on a market meeting' }
+    },
+    city_hall: {
+        reception: { info: true, message: 'You check in at City Hall reception' },
+        license_office: cityHallLicense,
+        waiting_room: { energy: -5, message: 'You wait for your number to be called' },
+        records: { skill: 1, message: 'You pull public records and take notes' }
+    },
+    mall: {
+        clothing_store: { money: -22, reputation: 1, message: 'You buy clothes at the mall' },
+        electronics: { money: -35, skill: 1, message: 'You buy electronics at the mall' },
+        food_court: { money: -8, energy: 15, message: 'You eat at the food court' },
+        gift_shop: { money: -14, message: 'You buy a gift' }
+    },
+    car_dealership: {
+        showroom: { info: true, message: 'You browse the cars on the lot' },
+        sales_office: { reputation: 1, message: 'You talk through options with a salesperson' },
+        finance: { skill: 1, message: 'You go over financing terms' },
+        test_drive: { energy: -10, skill: 1, message: 'You take a car for a test drive' }
+    },
+    downtown: {
+        office_tower: { skill: 1, message: 'You look through a premium downtown office' },
+        restaurant: { money: -28, energy: 20, message: 'You eat at a downtown restaurant' },
+        meeting_space: { reputation: 2, message: 'You hold a business meeting downtown' },
+        parking: { money: -4, message: 'You park in the downtown garage' }
+    },
+    venture_capital: {
+        investment_desk: { money: -50, skill: 1, message: 'You review a seed-round opportunity' },
+        pitch_room: { reputation: 1, skill: 1, message: 'You hear a startup pitch' },
+        portfolio_room: { skill: 1, message: 'You go through the portfolio' },
+        partner_office: { reputation: 2, message: 'You meet with a venture partner' },
+        deal_room: { money: -25, skill: 1, reputation: 2, message: 'You work through a term sheet' }
+    }
+};
+
+function resolveBespokeAction(system, locationId, featureId) {
+    const spec = LOCATION_FEATURE_ACTIONS[locationId]?.[featureId];
+    if (!spec) return null;
+    if (typeof spec === 'function') return spec(system);
+    return { ...spec };
 }
 
 export class LocationDetailSystem {
@@ -500,17 +590,15 @@ export class LocationDetailSystem {
         return this.getLocationFeatures(locationId).find(f => f.id === featureId) || null;
     }
 
-    _cost(action, feature, locationId) {
+    _cost(action, feature, locationId, effect) {
         const base = ACTION_COSTS[action] || DEFAULT_COST;
-        const effect = ACTION_EFFECTS[action] || null;
-        // Scale the effect's money the same way the payout is scaled, so the gate checks what is actually debited.
-        const scaledEffectMoney = effect?.money !== undefined
-            ? LocationDetailSystem.scaleRewardForLocation({ money: effect.money }, locationId).money
-            : undefined;
+        // Scale the effect the same way the payout is scaled, so the gate checks what is actually debited.
+        const scaled = LocationDetailSystem.scaleRewardForLocation({ money: effect?.money, energy: effect?.energy }, locationId);
+        const energyDrain = typeof scaled.energy === 'number' && scaled.energy < 0 ? -scaled.energy : 0;
         return {
             timeSlots: slotsAtLeastOne(feature?.timeSlots ?? feature?.time, base.timeSlots),
-            energyCost: energyCostOf(feature?.energyCost, base.energyCost),
-            money: moneyDebit(feature, scaledEffectMoney)
+            energyCost: Math.max(energyCostOf(feature?.energyCost, base.energyCost), energyDrain),
+            money: moneyDebit(feature, scaled.money)
         };
     }
 
@@ -540,13 +628,13 @@ export class LocationDetailSystem {
         return { ok: true };
     }
 
-    _effectResult(action, featureId, cost, locationId) {
-        const effect = ACTION_EFFECTS[action];
+    _effectResult(featureId, cost, locationId, effect) {
         // Numeric payouts scale with the location tier (#2441). Money was scaled in _cost.
         const payout = LocationDetailSystem.scaleRewardForLocation({
             energy: effect?.energy,
             skill: effect?.skill,
-            relationship: effect?.relationship
+            relationship: effect?.relationship,
+            reputation: effect?.reputation
         }, locationId);
         const result = {
             success: true,
@@ -559,7 +647,10 @@ export class LocationDetailSystem {
         if (payout.skill) result.skill = payout.skill;
         if (effect?.info) result.info = true;
         if (payout.relationship) result.relationship = payout.relationship;
+        if (payout.reputation) result.reputation = payout.reputation;
         if (effect?.meeting) result.meeting = true;
+        if (effect?.openScreen) result.openScreen = effect.openScreen;
+        if (effect?.licenseId) result.licenseId = effect.licenseId;
         return result;
     }
     
@@ -583,15 +674,19 @@ export class LocationDetailSystem {
             return talked ?? { message: 'Your roommate is not around' };
         }
         const feature = this._feature(locationId, featureId);
-        const cost = this._cost(action, feature, locationId);
+        // Bespoke feature results (#2064) are gated like the generic verbs.
+        const bespoke = resolveBespokeAction(this, locationId, featureId);
+        const effect = bespoke || ACTION_EFFECTS[action] || null;
+        const cost = this._cost(action, feature, locationId, effect);
         const player = this._resources(resources);
-        const key = this._useKey(locationId, action);
+        // Bespoke features key on the feature, so two rooms with the same verb do not block each other.
+        const key = this._useKey(locationId, bespoke ? 'feature:' + featureId : action);
         const prev = this.usedActions.get(key);
         if (prev && prev.day === player.day && prev.slot === player.timeSlot) {
             return this._reject('You already did that. Time has to pass first.');
         }
         if (cost.money < 0 && player.money < -cost.money) {
-            return this._reject('Not enough money');
+            return this._reject(`You need $${-cost.money} for that.`);
         }
         if (cost.energyCost > 0 && (player.energy === null || player.energy < cost.energyCost)) {
             return this._reject('Not enough energy');
@@ -599,7 +694,7 @@ export class LocationDetailSystem {
         const time = this._timeOk(cost.timeSlots, player);
         if (!time.ok) return this._reject(time.reason);
         this.usedActions.set(key, { day: player.day, slot: player.timeSlot });
-        return this._effectResult(action, featureId, cost, locationId);
+        return this._effectResult(featureId, cost, locationId, effect);
     }
 
     /**
