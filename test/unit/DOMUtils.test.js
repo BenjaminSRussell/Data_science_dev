@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { DOMUtils } from '../../src/js/utils/DOMUtils.js';
 
 describe('DOMUtils', () => {
@@ -19,32 +19,40 @@ describe('DOMUtils', () => {
             expect(element.textContent).toBe('');
             expect(element.innerHTML).toBe('');
             expect(element.style.cssText).toBe('');
-            expect(element.dataset).toEqual({});
-            expect(element.hasEventListeners('click')).toBe(false);
+            expect({ ...element.dataset }).toEqual({});
         });
 
-        it('should set className, id, textContent, innerHTML, attributes, style, and dataset', () => {
+        it('should set className, id, textContent, attributes, style, dataset and listeners', () => {
+            const onClick = vi.fn();
             const options = {
                 className: 'test-class',
                 id: 'test-id',
                 textContent: 'Hello',
-                innerHTML: '<span>World</span>',
                 attributes: { 'data-test': 'value' },
                 style: { color: 'red', fontSize: '16px' },
                 dataset: { key: 'value' },
-                listeners: { click: () => {} }
+                listeners: { click: onClick }
             };
             const element = DOMUtils.createElement('div', options);
 
             expect(element.className).toBe('test-class');
             expect(element.id).toBe('test-id');
             expect(element.textContent).toBe('Hello');
-            expect(element.innerHTML).toBe('<span>World</span>');
             expect(element.getAttribute('data-test')).toBe('value');
             expect(element.style.color).toBe('red');
             expect(element.style.fontSize).toBe('16px');
             expect(element.dataset.key).toBe('value');
-            expect(element.hasEventListeners('click')).toBe(true);
+            element.click();
+            expect(onClick).toHaveBeenCalledTimes(1);
+        });
+
+        it('should set innerHTML (applied after textContent, so it replaces it)', () => {
+            const element = DOMUtils.createElement('div', {
+                textContent: 'Hello',
+                innerHTML: '<span>World</span>'
+            });
+            expect(element.innerHTML).toBe('<span>World</span>');
+            expect(element.textContent).toBe('World');
         });
     });
 
@@ -68,7 +76,7 @@ describe('DOMUtils', () => {
         });
 
         it('should skip falsy children', () => {
-            const container = DOMUtils.createContainer({}, 'Hello', null, undefined, false, 'World');
+            const container = DOMUtils.createContainer({}, 'Hello', null, undefined, false, ' ', 'World');
             expect(container.tagName).toBe('DIV');
             expect(container.textContent).toBe('Hello World');
         });

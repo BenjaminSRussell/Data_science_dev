@@ -75,7 +75,7 @@ describe('DevTools', () => {
 
   describe('init', () => {
     it('does nothing when not in dev mode', () => {
-      const tools = new DevTools(game);
+      new DevTools(game);
       expect(mockClasses.DevMenu).not.toHaveBeenCalled();
       expect(mockClasses.DialogueTester).not.toHaveBeenCalled();
       expect(mockClasses.OptionTester).not.toHaveBeenCalled();
@@ -89,6 +89,7 @@ describe('DevTools', () => {
     });
 
     it('constructs all 8 sub-tools and sets globals when in dev mode', () => {
+      setLocation({ hostname: 'localhost' });
       const tools = new DevTools(game);
       for (const C of Object.values(mockClasses)) {
         expect(C).toHaveBeenCalledTimes(1);
@@ -116,13 +117,14 @@ describe('DevTools', () => {
   });
 
   describe('runAllTests', () => {
-    it('aggregates results from all 5 sub-tools', async () => {
+    it('aggregates results from all 6 sub-tools', async () => {
       const tools = new DevTools(game);
       tools.dialogueTester = { testAll: () => Promise.resolve({ d: 1 }) };
       tools.optionTester = { testAll: () => Promise.resolve({ o: 2 }) };
       tools.assetValidator = { validateAll: () => Promise.resolve({ a: 3 }) };
       tools.graphValidator = { validateAll: () => Promise.resolve({ g: 4 }) };
       tools.workValidator = { validateAll: () => Promise.resolve({ w: 5 }) };
+      tools.locationTester = { testAll: () => Promise.resolve({ l: 6 }) };
 
       const results = await tools.runAllTests();
       expect(results).toEqual({
@@ -131,6 +133,7 @@ describe('DevTools', () => {
         assets: { a: 3 },
         graphs: { g: 4 },
         work: { w: 5 },
+        locations: { l: 6 },
       });
     });
 

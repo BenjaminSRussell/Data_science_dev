@@ -1,15 +1,20 @@
-const EventSystem = require('../../src/js/game/events/EventSystem');
-const GameState = require('../../src/js/game/GameState');
-const sinon = require('sinon');
+import { describe, it, expect, beforeEach } from 'vitest';
+import { EventSystem } from '../../src/js/game/events/EventSystem.js';
+import { GameState } from '../../src/js/game/GameState.js';
 
 describe('EventSystem', () => {
     let eventSystem;
     let gameState;
 
+    const setDay = (day, totalDays = day) => {
+        gameState.timeManager = { day, month: 0, year: 1, totalDays };
+    };
+
     beforeEach(() => {
         gameState = new GameState();
+        setDay(1);
         eventSystem = new EventSystem(gameState);
-        eventSystem.events = [
+        eventSystem.upcomingEvents = [
             { id: 'event1', name: 'Event 1', day: 1 },
             { id: 'event2', name: 'Event 2' },
             { id: 'networkingEvent', name: 'Networking Event', day: 15 }
@@ -17,64 +22,49 @@ describe('EventSystem', () => {
     });
 
     describe('triggerEvent(eventId)', () => {
-        it('should trigger a known event', () => {
-            const stub = sinon.stub(eventSystem, 'handleEvent');
+        it('should trigger a known event and record it as active', () => {
             eventSystem.triggerEvent('event1');
-            sinon.assert.calledWith(stub, eventSystem.events[0]);
-            stub.restore();
+            expect(eventSystem.activeEvents.map(e => e.id)).toEqual(['event1']);
         });
 
         it('should do nothing for an unknown event', () => {
-            const stub = sinon.stub(eventSystem, 'handleEvent');
-            eventSystem.triggerEvent('unknownEvent');
-            sinon.assert.notCalled(stub);
-            stub.restore();
+            expect(eventSystem.triggerEvent('unknownEvent')).toBeNull();
+            expect(eventSystem.activeEvents).toHaveLength(0);
         });
     });
 
-    describe('triggering the same event twice in a row', () => {
-        it('should trigger the event again if not deduplicated', () => {
-            const stub = sinon.stub(eventSystem, 'handleEvent');
+    describe('triggering the same event twice in one day', () => {
+        it('should only trigger it once', () => {
             eventSystem.triggerEvent('event1');
+            expect(eventSystem.triggerEvent('event1')).toBeNull();
+            expect(eventSystem.activeEvents).toHaveLength(1);
+        });
+
+        it('should trigger it again on a later day', () => {
             eventSystem.triggerEvent('event1');
-            sinon.assert.calledTwice(stub);
-            stub.restore();
+            setDay(2, 2);
+            eventSystem.triggerEvent('event1');
+            expect(eventSystem.activeEvents.filter(e => e.id === 'event1')).toHaveLength(2);
         });
     });
 
-    describe('bi-weekly networking-event day-matching logic', () => {
-        it('should match on the correct day', () => {
-            gameState.day = 15;
-            const stub = sinon.stub(eventSystem, 'handleEvent');
-            eventSystem.checkTodayEvents();
-            sinon.assert.calledWith(stub, eventSystem.events[2]);
-            stub.restore();
+    describe('checkTodayEvents() day matching', () => {
+        it('returns nothing when there is no time manager', () => {
+            gameState.timeManager = undefined;
+            expect(eventSystem.checkTodayEvents()).toEqual([]);
         });
 
-        it('should not match on the wrong day', () => {
-            gameState.day = 16;
-            const stub = sinon.stub(eventSystem, 'handleEvent');
-            eventSystem.checkTodayEvents();
-            sinon.assert.notCalled(stub);
-            stub.restore();
-        });
-    });
-
-    describe('checkTodayEvents() filtering logic', () => {
-        it('should check every day for an event with no day constraint', () => {
-            gameState.day = 10;
-            const stub = sinon.stub(eventSystem, 'handleEvent');
-            eventSystem.checkTodayEvents();
-            sinon.assert.calledWith(stub, eventSystem.events[1]);
-            stub.restore();
+        it('matches events with no day constraint on any day', () => {
+            setDay(10);
+            expect(eventSystem.checkTodayEvents().map(e => e.id)).toEqual(['event2']);
         });
 
-        it('should only match on the exact day for an event with a day constraint', () => {
-            gameState.day = 1;
-            const stub = sinon.stub(eventSystem, 'handleEvent');
-            eventSystem.checkTodayEvents();
-            sinon.assert.calledWith(stub, eventSystem.events[0]);
-            stub.restore();
+        it('matches day-constrained events only on their exact day', () => {
+            setDay(1);
+            expect(eventSystem.checkTodayEvents().map(e => e.id)).toEqual(['event1', 'event2']);
+
+            setDay(15, 15);
+            expect(eventSystem.checkTodayEvents().map(e => e.id)).toEqual(['event2', 'networkingEvent']);
         });
     });
 });

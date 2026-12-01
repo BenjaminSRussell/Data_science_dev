@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /**
  * Check file sizes (#2322, #1882)
  * Lists tracked and untracked-but-not-ignored files (git ls-files, so

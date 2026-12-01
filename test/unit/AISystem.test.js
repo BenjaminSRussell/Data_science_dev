@@ -1,22 +1,15 @@
-const { AISystem } = require('../../src/js/game/AISystem');
+import { describe, test, expect, beforeEach, afterEach, vi } from 'vitest';
+import { AISystem } from '../../src/js/game/AISystem.js';
 
 describe('AISystem', () => {
     let aiSystem;
-    let mockGameState;
 
     beforeEach(() => {
-        mockGameState = {
-            ai: {
-                hardware: [],
-                slots: 5,
-                intelligence: 1,
-                level: 1,
-                xp: 0,
-                xpToNextLevel: 50,
-                processingPower: 1.5
-            }
-        };
-        aiSystem = new AISystem(mockGameState);
+        aiSystem = new AISystem({});
+    });
+
+    afterEach(() => {
+        vi.restoreAllMocks();
     });
 
     test('should initialize with default values', () => {
@@ -24,7 +17,7 @@ describe('AISystem', () => {
         expect(aiSystem.intelligenceRating).toBe(1.5);
         expect(aiSystem.level).toBe(1);
         expect(aiSystem.xp).toBe(0);
-        expect(aiSystem.xpToNextLevel).toBe(50);
+        expect(aiSystem.xpToNextLevel).toBe(100);
     });
 
     test('should update processingPower with hardware', () => {
@@ -44,7 +37,8 @@ describe('AISystem', () => {
     });
 
     test('should level up correctly', () => {
-        jest.spyOn(Math, 'random').mockReturnValue(0.3);
+        vi.spyOn(Math, 'random').mockReturnValue(0.3);
+        aiSystem.xpToNextLevel = 50;
         aiSystem.xp = 50;
         expect(aiSystem.checkLevelUp()).toBe(true);
         expect(aiSystem.level).toBe(2);
@@ -52,7 +46,7 @@ describe('AISystem', () => {
     });
 
     test('should fail to install hardware if no empty slots', () => {
-        mockGameState.ai.slots = 0;
+        aiSystem.slots = 0;
         const result = aiSystem.installHardware({ multiplier: 1.0 });
         expect(result.success).toBe(false);
         expect(result.reason).toBe('No empty server slots!');
@@ -66,12 +60,12 @@ describe('AISystem', () => {
 
     test('should expand slots correctly', () => {
         aiSystem.expandSlots();
-        expect(aiSystem.slots).toBe(6);
+        expect(aiSystem.slots).toBe(2);
     });
 
     test('should serialize and deserialize correctly', () => {
         const serialized = aiSystem.toJSON();
-        const newAiSystem = new AISystem();
+        const newAiSystem = new AISystem({});
         newAiSystem.fromJSON(serialized);
         expect(newAiSystem.processingPower).toBe(aiSystem.processingPower);
         expect(newAiSystem.intelligenceRating).toBe(aiSystem.intelligenceRating);

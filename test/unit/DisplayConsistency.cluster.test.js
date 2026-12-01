@@ -25,7 +25,8 @@ describe('money format is the same on every screen (#142)', () => {
         mgr.game = game;
         mgr.updateTopBarFallback();
         expect(document.getElementById('money-value').textContent).toBe('$1,250.50');
-        const src = readFileSync('src/js/helpers/StockMarketHelpers.js', 'utf8');
+        // Normalise CRLF checkouts so the newline-anchored function-end search works on Windows
+        const src = readFileSync('src/js/helpers/StockMarketHelpers.js', 'utf8').replace(/\r\n/g, '\n');
         const start = src.indexOf('function updatePortfolioSummary');
         const fn = src.slice(start, src.indexOf('\n}\n', start));
         expect(fn).toContain('CommonUtils.formatMoney(game.gameState.money)');

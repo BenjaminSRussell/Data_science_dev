@@ -1,7 +1,5 @@
-const AssetValidator = require('src/js/dev/AssetValidator');
-const { expect } = require('chai');
-const sinon = require('sinon');
-const vi = require('vitest');
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { AssetValidator } from '../../src/js/dev/AssetValidator.js';
 
 describe('AssetValidator', () => {
   let mockGame;
@@ -10,146 +8,136 @@ describe('AssetValidator', () => {
   beforeEach(() => {
     mockGame = {
       assetManager: {
-        getAssetManifest: sinon.stub(),
+        getAssetManifest: vi.fn(() => ({})),
       },
     };
     assetValidator = new AssetValidator(mockGame);
   });
 
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+
   describe('getSpritePaths', () => {
-    it('returns hardcoded paths when no manifest is present', () => {
-      const paths = assetValidator.getSpritePaths();
-      expect(paths).to.have.lengthOf(2);
-      expect(paths).to.include('path/to/sprite1.png');
-      expect(paths).to.include('path/to/sprite2.png');
+    it('returns no paths when the manifest has no character sprites', () => {
+      expect(assetValidator.getSpritePaths()).toEqual([]);
     });
 
-    it('returns unique paths when manifest contains spriteSheets', () => {
-      mockGame.assetManager.getAssetManifest.returns({
+    it('returns unique sprite sheet and base/walk/idle paths from the manifest', () => {
+      mockGame.assetManager.getAssetManifest.mockReturnValue({
         characters: {
-          spriteSheets: ['path/to/sprite1.png', 'path/to/sprite2.png'],
+          spriteSheets: {
+            a: { url: 'path/to/sprite1.png' },
+            b: { url: 'path/to/sprite2.png' },
+          },
+          base: 'path/to/sprite1.png',
         },
       });
       const paths = assetValidator.getSpritePaths();
-      expect(paths).to.have.lengthOf(2);
-      expect(paths).to.include('path/to/sprite1.png');
-      expect(paths).to.include('path/to/sprite2.png');
+      expect(paths).toHaveLength(2);
+      expect(paths).toContain('path/to/sprite1.png');
+      expect(paths).toContain('path/to/sprite2.png');
     });
   });
 
   describe('getImagePaths', () => {
-    it('returns truncated paths when more than 20 backgrounds are present', () => {
-      const manifest = {
-        backgrounds: Array(25).fill('background_url'),
-      };
-      mockGame.assetManager.getAssetManifest.returns(manifest);
-      const paths = assetValidator.getImagePaths();
-      expect(paths).to.have.lengthOf(20);
-      paths.forEach(path => expect(path).to.equal('background_url'));
+    it('honours the limit when more images are present', () => {
+      mockGame.assetManager.getAssetManifest.mockReturnValue({
+        backgrounds: Array.from({ length: 25 }, (_, i) => `background_${i}.png`),
+      });
+      const paths = assetValidator.getImagePaths(20);
+      expect(paths).toHaveLength(20);
     });
 
     it('returns paths from backgrounds objects', () => {
-      const manifest = {
-        backgrounds: [{ url: 'background_url_1' }, { url: 'background_url_2' }],
-      };
-      mockGame.assetManager.getAssetManifest.returns(manifest);
+      mockGame.assetManager.getAssetManifest.mockReturnValue({
+        backgrounds: [{ url: 'background_url_1.png' }, { url: 'background_url_2.png' }],
+      });
       const paths = assetValidator.getImagePaths();
-      expect(paths).to.have.lengthOf(2);
-      expect(paths).to.include('background_url_1');
-      expect(paths).to.include('background_url_2');
+      expect(paths).toHaveLength(2);
+      expect(paths).toContain('background_url_1.png');
+      expect(paths).toContain('background_url_2.png');
     });
   });
 
   describe('getAudioPaths', () => {
-    it('returns empty array when audioManager is undefined', () => {
-      expect(assetValidator.getAudioPaths()).to.be.an('array').that.is.empty;
+    it('returns an empty array when audioManager is undefined', () => {
+      expect(assetValidator.getAudioPaths()).toEqual([]);
     });
 
-    it('returns urls from audioManager sounds', () => {
+    it('returns track urls from the audioManager', () => {
       mockGame.audioManager = {
-        sounds: [{ url: 'sound_url_1' }, { url: 'sound_url_2' }],
+        getTrackUrls: vi.fn(() => ['sound_url_1', 'sound_url_2']),
       };
       const paths = assetValidator.getAudioPaths();
-      expect(paths).to.have.lengthOf(2);
-      expect(paths).to.include('sound_url_1');
-      expect(paths).to.include('sound_url_2');
+      expect(paths).toHaveLength(2);
+      expect(paths).toContain('sound_url_1');
+      expect(paths).toContain('sound_url_2');
     });
   });
 
   describe('validateAll', () => {
-    it('validates sprites, images, and audio and sums results', () => {
-      const validateSpritesSpy = sinon.spy(assetValidator, 'validateSprites');
-      const validateImagesSpy = sinon.spy(assetValidator, 'validateImages');
-      const validateAudioSpy = sinon.spy(assetValidator, 'validateAudio');
+    it('validates sprites, images, and audio and sums results', async () => {
+      const validateSpritesSpy = vi.spyOn(assetValidator, 'validateSprites')
+        .mockResolvedValue({ total: 10, loaded: 8, failed: 2 });
+      const validateImagesSpy = vi.spyOn(assetValidator, 'validateImages')
+        .mockResolvedValue({ total: 5, loaded: 3, failed: 2 });
+      const validateAudioSpy = vi.spyOn(assetValidator, 'validateAudio')
+        .mockResolvedValue({ total: 7, loaded: 5, failed: 2 });
 
-      validateSpritesSpy.returns({ total: 10, loaded: 8, failed: 2 });
-      validateImagesSpy.returns({ total: 5, loaded: 3, failed: 2 });
-      validateAudioSpy.returns({ total: 7, loaded: 5, failed: 2 });
+      const results = await assetValidator.validateAll();
+      expect(results.total).toBe(22);
+      expect(results.loaded).toBe(16);
+      expect(results.failed).toBe(6);
 
-      const results = assetValidator.validateAll();
-      expect(results.total).to.equal(22);
-      expect(results.loaded).to.equal(16);
-      expect(results.failed).to.equal(6);
-
-      expect(validateSpritesSpy.calledOnce).to.be.true;
-      expect(validateImagesSpy.calledOnce).to.be.true;
-      expect(validateAudioSpy.calledOnce).to.be.true;
+      expect(validateSpritesSpy).toHaveBeenCalledTimes(1);
+      expect(validateImagesSpy).toHaveBeenCalledTimes(1);
+      expect(validateAudioSpy).toHaveBeenCalledTimes(1);
     });
   });
 
   describe('validateImage', () => {
-    let image;
-    let onLoadSpy;
-    let onErrorSpy;
-
-    beforeEach(() => {
-      image = {
-        loaded: false,
-        width: 0,
-        height: 0,
-        onload: null,
-        onerror: null,
+    // Minimal Image stand-in: `outcome` decides how the src assignment settles.
+    function makeImageClass(outcome) {
+      return class FakeImage {
+        constructor() {
+          this.width = 0;
+          this.height = 0;
+          this.onload = null;
+          this.onerror = null;
+        }
+        set src(_value) {
+          if (outcome === 'load') {
+            this.width = 100;
+            this.height = 200;
+            this.onload();
+          } else if (outcome === 'error') {
+            this.onerror();
+          }
+        }
       };
-      onLoadSpy = sinon.spy();
-      onErrorSpy = sinon.spy();
+    }
+
+    it('resolves with loaded=true, width, and height on successful load', async () => {
+      vi.stubGlobal('Image', makeImageClass('load'));
+      const result = await assetValidator.validateImage('ok.png');
+      expect(result).toEqual({ loaded: true, width: 100, height: 200 });
     });
 
-    it('resolves with loaded=true, width, and height on successful load', () => {
-      image.onload = onLoadSpy;
-      image.width = 100;
-      image.height = 200;
-
-      const validatePromise = assetValidator.validateImage(image);
-      vi.runAllTimers();
-
-      expect(validatePromise).to.be.fulfilled;
-      expect(validatePromise).to.eventually.deep.equal({ loaded: true, width: 100, height: 200 });
-      expect(onLoadSpy.calledOnce).to.be.true;
-      expect(onErrorSpy.notCalled).to.be.true;
+    it('resolves with loaded=false and error on load failure', async () => {
+      vi.stubGlobal('Image', makeImageClass('error'));
+      const result = await assetValidator.validateImage('bad.png');
+      expect(result).toEqual({ loaded: false, error: 'Load failed' });
     });
 
-    it('resolves with loaded=false and error on load failure', () => {
-      image.onerror = onErrorSpy;
-      image.width = 0;
-      image.height = 0;
-
-      const validatePromise = assetValidator.validateImage(image);
-      vi.runAllTimers();
-
-      expect(validatePromise).to.be.fulfilled;
-      expect(validatePromise).to.eventually.deep.equal({ loaded: false, error: 'Load failed' });
-      expect(onLoadSpy.notCalled).to.be.true;
-      expect(onErrorSpy.calledOnce).to.be.true;
-    });
-
-    it('resolves with loaded=false and error on timeout', () => {
-      const validatePromise = assetValidator.validateImage(image);
+    it('resolves with loaded=false and error on timeout', async () => {
+      vi.useFakeTimers();
+      vi.stubGlobal('Image', makeImageClass('never'));
+      const pending = assetValidator.validateImage('slow.png');
       vi.advanceTimersByTime(5000);
-
-      expect(validatePromise).to.be.fulfilled;
-      expect(validatePromise).to.eventually.deep.equal({ loaded: false, error: 'Timeout' });
-      expect(onLoadSpy.notCalled).to.be.true;
-      expect(onErrorSpy.notCalled).to.be.true;
+      await expect(pending).resolves.toEqual({ loaded: false, error: 'Timeout' });
     });
   });
 });

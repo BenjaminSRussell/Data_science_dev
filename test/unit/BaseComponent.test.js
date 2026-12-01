@@ -36,18 +36,18 @@ describe('BaseComponent', () => {
 
     it('should dispatch game event correctly', () => {
         let eventFired = false;
-        let eventDetail;
+        let received;
 
         component.addEventListener('probe-event', (event) => {
             eventFired = true;
-            eventDetail = event.detail;
+            received = event;
         });
 
         component.dispatchGameEvent('probe-event', { value: 42 });
 
         expect(eventFired).to.be.true;
-        expect(eventDetail.value).to.equal(42);
-        expect(event.bubbles).to.be.true;
-        expect(event.composed).to.be.true;
+        expect(received.detail.value).to.equal(42);
+        expect(received.bubbles).to.be.true;
+        expect(received.composed).to.be.true;
     });
 });

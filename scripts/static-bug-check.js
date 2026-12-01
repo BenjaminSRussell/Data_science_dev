@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /**
  * Static Bug Checker
  * Runs basic static analysis on JS files to find common bugs

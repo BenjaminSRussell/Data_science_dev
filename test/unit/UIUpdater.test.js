@@ -1,5 +1,4 @@
-import { expect } from 'chai';
-import { stub } from 'sinon';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { UIUpdater } from '../../src/js/ui/UIUpdater.js';
 
 describe('UIUpdater', () => {
@@ -7,8 +6,6 @@ describe('UIUpdater', () => {
     let mockGame;
     let mockGameState;
     let mockBank;
-    let mockReputation;
-    let mockMoney;
     let mockElements;
 
     beforeEach(() => {
@@ -21,89 +18,77 @@ describe('UIUpdater', () => {
             gameState: mockGameState
         };
         mockBank = {
-            creditScore: 500,
-            creditMultiplier: 1
+            creditScore: 500
         };
-        mockReputation = 10;
-        mockMoney = 100;
-        mockElements = {
-            'bank-savings-balance': document.createElement('div'),
-            'bank-loan-balance': document.createElement('div'),
-            'bank-credit-score': document.createElement('div'),
-            'bank-loan-limit': document.createElement('div'),
-            'bank-net-worth': document.createElement('div')
-        };
+        mockGameState.reputation = 10;
+        mockGameState.money = 100;
 
-        Object.keys(mockElements).forEach(key => {
-            document.body.appendChild(mockElements[key]);
-        });
+        // updateBankScreen looks these up by id, so each mock needs its id set
+        mockElements = {};
+        ['bank-savings-balance', 'bank-loan-balance', 'bank-credit-score', 'bank-loan-limit', 'bank-net-worth']
+            .forEach(key => {
+                const el = document.createElement('div');
+                el.id = key;
+                mockElements[key] = el;
+                document.body.appendChild(el);
+            });
 
         uiUpdater = new UIUpdater(mockGame);
     });
 
     afterEach(() => {
         Object.keys(mockElements).forEach(key => {
-            document.body.removeChild(mockElements[key]);
+            mockElements[key].remove();
         });
     });
 
     it('should return immediately if no gameState.bank', () => {
         mockGameState.bank = undefined;
         uiUpdater.updateBankScreen();
-        expect(mockElements['bank-loan-limit'].textContent).to.equal('');
-        expect(mockElements['bank-net-worth'].textContent).to.equal('');
+        expect(mockElements['bank-loan-limit'].textContent).toBe('');
+        expect(mockElements['bank-net-worth'].textContent).toBe('');
     });
 
     it('should default creditScore to 500 if missing', () => {
         delete mockGameState.bank.creditScore;
-        mockGameState.bank.creditMultiplier = 2;
-        mockGameState.reputation = 10;
-        mockGameState.money = 100;
         mockGameState.bank.savings = 50;
         mockGameState.bank.loan = 200;
 
         uiUpdater.updateBankScreen();
-        const maxLoan = Math.floor((500 + 1000) * 2);
-        expect(mockElements['bank-loan-limit'].textContent).to.equal(maxLoan.toLocaleString());
-        const netWorth = mockGameState.money + mockGameState.bank.savings - mockGameState.bank.loan;
-        expect(mockElements['bank-net-worth'].textContent).to.equal(netWorth.toLocaleString());
+        expect(mockElements['bank-credit-score'].textContent).toBe('500');
+        // limit = 1000 + reputation(10) * 100 = 2000, scaled by 500/500, less the loan
+        expect(mockElements['bank-loan-limit'].textContent).toBe('$1,800');
+        // money(100) + savings(50) - loan(200)
+        expect(mockElements['bank-net-worth'].textContent).toBe('$-50');
     });
 
-    it('should calculate maxLoan with creditMultiplier exactly 1', () => {
+    it('should compute remaining credit from reputation and credit score', () => {
         mockGameState.bank = mockBank;
-        mockGameState.reputation = 10;
-        mockGameState.money = 100;
         mockGameState.bank.savings = 50;
         mockGameState.bank.loan = 200;
 
         uiUpdater.updateBankScreen();
-        const maxLoan = Math.floor((mockBank.creditScore + mockBank.creditScore) * 1);
-        expect(mockElements['bank-loan-limit'].textContent).to.equal(maxLoan.toLocaleString());
-        const netWorth = mockGameState.money + mockGameState.bank.savings - mockGameState.bank.loan;
-        expect(mockElements['bank-net-worth'].textContent).to.equal(netWorth.toLocaleString());
+        expect(mockElements['bank-loan-limit'].textContent).toBe('$1,800');
+        expect(mockElements['bank-net-worth'].textContent).toBe('$-50');
     });
 
-    it('should handle negative netWorth', () => {
+    it('should show a negative net worth when loans exceed cash and savings', () => {
         mockGameState.bank = mockBank;
-        mockGameState.reputation = 10;
-        mockGameState.money = 100;
+        mockGameState.money = 0;
         mockGameState.bank.savings = 0;
         mockGameState.bank.loan = 50;
 
         uiUpdater.updateBankScreen();
-        const netWorth = mockGameState.money + mockGameState.bank.savings - mockGameState.bank.loan;
-        expect(mockElements['bank-net-worth'].textContent).to.equal(netWorth.toLocaleString());
+        expect(mockElements['bank-net-worth'].textContent).toBe('$-50');
     });
 
     it('should render bank savings and loan as $0 when both are 0', () => {
         mockGameState.bank = mockBank;
-        mockGameState.reputation = 10;
-        mockGameState.money = 100;
         mockGameState.bank.savings = 0;
         mockGameState.bank.loan = 0;
 
         uiUpdater.updateBankScreen();
-        expect(mockElements['bank-savings-balance'].textContent).to.equal('$0');
-        expect(mockElements['bank-loan-balance'].textContent).to.equal('$0');
+        expect(mockElements['bank-savings-balance'].textContent).toBe('$0');
+        expect(mockElements['bank-loan-balance'].textContent).toBe('$0');
     });
 });

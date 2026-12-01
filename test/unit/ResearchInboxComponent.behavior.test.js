@@ -1,6 +1,6 @@
-import { describe, it, expect, beforeAll } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, afterEach, vi } from 'vitest';
 import { html, render } from 'lit';
-import { ResearchInboxComponent } from '../src/js/ui/components/ResearchInboxComponent.js';
+import { ResearchInboxComponent } from '../../src/js/ui/components/ResearchInboxComponent.js';
 
 describe('ResearchInboxComponent Behavior', () => {
     let component;
@@ -10,12 +10,16 @@ describe('ResearchInboxComponent Behavior', () => {
         document.body.appendChild(component);
     });
 
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
     afterAll(() => {
         document.body.removeChild(component);
     });
 
     it('should open the inbox and set state correctly', () => {
-        const papers = [{ id: 1, notification: { title: 'Paper 1' } }];
+        const papers = [{ id: 1, read: false, isBreakthrough: false, paper: { title: 'Paper 1', description: '', keywords: [] } }];
         const unreadCount = 1;
 
         component.open(papers, unreadCount);
@@ -27,7 +31,7 @@ describe('ResearchInboxComponent Behavior', () => {
     });
 
     it('should close the inbox without altering papers or unreadCount', () => {
-        const papers = [{ id: 1, notification: { title: 'Paper 1' } }];
+        const papers = [{ id: 1, read: false, isBreakthrough: false, paper: { title: 'Paper 1', description: '', keywords: [] } }];
         const unreadCount = 1;
 
         component.open(papers, unreadCount);
@@ -39,7 +43,7 @@ describe('ResearchInboxComponent Behavior', () => {
     });
 
     it('should update papers and unreadCount correctly', () => {
-        const papers = [{ id: 1, notification: { title: 'Paper 1' } }];
+        const papers = [{ id: 1, read: false, isBreakthrough: false, paper: { title: 'Paper 1', description: '', keywords: [] } }];
         const unreadCount = 1;
 
         component.updatePapers(papers, unreadCount);
@@ -55,32 +59,31 @@ describe('ResearchInboxComponent Behavior', () => {
         expect(component.unreadCount).toBe(0);
     });
 
-    it('should dispatch paper-click event with reference-equal notification on paper card click', () => {
-        const papers = [{ id: 1, notification: { title: 'Paper 1' } }];
+    it('should dispatch paper-click carrying the same notification object on paper card click', async () => {
+        const papers = [{ id: 1, read: false, isBreakthrough: false, paper: { title: 'Paper 1', description: '', keywords: [] } }];
         component.open(papers);
+        await component.updateComplete;
+        const dispatchSpy = vi.spyOn(component, 'dispatchEvent');
 
         const paperCard = component.shadowRoot.querySelector('.paper-card');
-        const mockEvent = new MouseEvent('click');
-        paperCard.dispatchEvent(mockEvent);
+        paperCard.dispatchEvent(new MouseEvent('click'));
 
-        expect(component.dispatchEvent).toHaveBeenCalledWith(
-            new CustomEvent('paper-click', {
-                detail: papers[0].notification
-            })
-        );
+        expect(dispatchSpy).toHaveBeenCalledTimes(1);
+        const event = dispatchSpy.mock.calls[0][0];
+        expect(event.type).toBe('paper-click');
+        expect(event.detail.notification).toBe(papers[0]);
     });
 
-    it('should dispatch inbox-close event with empty detail on close button click', () => {
-        component.open([{ id: 1, notification: { title: 'Paper 1' } }]);
+    it('should dispatch inbox-close with empty detail on close button click', () => {
+        component.open([{ id: 1, read: false, isBreakthrough: false, paper: { title: 'Paper 1', description: '', keywords: [] } }]);
+        const dispatchSpy = vi.spyOn(component, 'dispatchEvent');
 
         const closeButton = component.shadowRoot.querySelector('.inbox-close-btn');
-        const mockEvent = new MouseEvent('click');
-        closeButton.dispatchEvent(mockEvent);
+        closeButton.dispatchEvent(new MouseEvent('click'));
 
-        expect(component.dispatchEvent).toHaveBeenCalledWith(
-            new CustomEvent('inbox-close', {
-                detail: {}
-            })
-        );
+        expect(dispatchSpy).toHaveBeenCalledTimes(1);
+        const event = dispatchSpy.mock.calls[0][0];
+        expect(event.type).toBe('inbox-close');
+        expect(event.detail).toEqual({});
     });
 });

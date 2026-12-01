@@ -1,5 +1,5 @@
-import { ZONE_TYPES, ZONE_DEFINITIONS } from '../../js/data/zones.js';
-import { getZoneById, getZonesByType, getZoneAt, getAllZones } from '../../js/data/mapZones.js';
+import { describe, it, expect } from 'vitest';
+import { ZONE_TYPES, ZONE_DEFINITIONS, getZoneById, getZonesByType, getZoneAt, getAllZones } from '../../src/js/data/mapZones.js';
 
 describe('mapZones', () => {
     describe('getZoneById', () => {
@@ -41,19 +41,19 @@ describe('mapZones', () => {
         });
 
         it('should confirm inclusive comparison for boundary points', () => {
-            const zone = getZoneAt(50, 0); // minX
+            const zone = getZoneAt(10, 18); // minX, minY
             expect(zone).toBeDefined();
             expect(zone.id).toBe('residential_central');
 
-            const zone2 = getZoneAt(60, 0); // maxX
+            const zone2 = getZoneAt(19, 18); // maxX
             expect(zone2).toBeDefined();
             expect(zone2.id).toBe('residential_central');
 
-            const zone3 = getZoneAt(55, 25); // minY
+            const zone3 = getZoneAt(10, 29); // maxY
             expect(zone3).toBeDefined();
             expect(zone3.id).toBe('residential_central');
 
-            const zone4 = getZoneAt(55, 35); // maxY
+            const zone4 = getZoneAt(19, 29); // maxX, maxY
             expect(zone4).toBeDefined();
             expect(zone4.id).toBe('residential_central');
         });

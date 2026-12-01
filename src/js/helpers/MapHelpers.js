@@ -12,7 +12,6 @@ import { logger } from '../utils/Logger.js';
 import { VEHICLES, VEHICLES_MAP } from '../game/WorldMap.js';
 import { TRAINING_ACTIVITIES } from '../game/CharacterStats.js';
 import { WORLD_GRID_SIZE } from '../config/mapGrid.js';
-import { PositioningHelper } from '../utils/PositioningHelper.js';
 import { buyNextHome, collectHousingRent, housingListings } from '../game/Housing.js';
 // WorldMapRenderer imported lazily to avoid circular dependencies
 
@@ -799,7 +798,10 @@ function handleSellCar(game) {
  */
 export function playerMarkerPercent(game, position) {
     const gridSize = game?.unifiedMapSystem?.gridSize || WORLD_GRID_SIZE;
-    return PositioningHelper.gridToPercent(position.x, position.y, gridSize);
+    return {
+        x: (position.x / gridSize) * 100,
+        y: (position.y / gridSize) * 100
+    };
 }
 
 /**
