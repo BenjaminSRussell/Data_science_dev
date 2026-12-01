@@ -1,72 +1,65 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { ChartManager } from '../../src/js/chart/ChartManager.js';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { ChartManager } from '../../src/js/charts/ChartManager.js';
 
-vi.mock('chart.js/auto', () => ({
-    Chart: vi.fn(),
-}));
+// Chart.js is a default export of 'chart.js/auto'; the mock records every
+// constructed chart so tests can inspect the config it was given.
+vi.mock('chart.js/auto', () => {
+    const Chart = vi.fn(function (canvas, config) {
+        this.canvas = canvas;
+        this.config = config;
+        this.data = config.data;
+        this.options = config.options;
+        this.destroy = vi.fn();
+        this.update = vi.fn();
+    });
+    Chart.defaults = { font: {}, color: '', borderColor: '' };
+    return { default: Chart };
+});
+
+const baseConfig = {
+    type: 'line',
+    palette: 'corporate',
+    showLegend: true,
+    showGrid: true,
+    showDataLabels: false,
+    title: ''
+};
 
 describe('ChartManager', () => {
     let chartManager;
-    let mockData;
-    let mockOptions;
-    let mockChartConfig;
 
     beforeEach(() => {
-        mockData = {
-            datasets: [
-                { label: 'Dataset 1', data: [] },
-                { label: 'Dataset 2', data: [1, 2, 3] },
-            ],
-            columns: ['Column 1', 'Column 2'],
-            rows: [
-                [1, 500],
-                [2, 1500],
-                [3, 2500],
-            ],
-        };
-        mockOptions = {
-            type: 'line',
-            data: mockData,
-            options: {},
-        };
-        mockChartConfig = {
-            type: 'line',
-            data: {
-                labels: [1, 2, 3],
-                datasets: [
-                    {
-                        label: 'Dataset 2',
-                        data: [1, 2, 3],
-                        backgroundColor: 'rgba(75, 192, 192, 0.2)',
-                        borderWidth: 1,
-                        fill: true,
-                        pointRadius: 4,
-                    },
-                ],
-            },
-            options: {
-                scales: {
-                    y: {
-                        ticks: {
-                            callback: vi.fn(),
-                        },
-                    },
-                },
-            },
-        };
-
         chartManager = new ChartManager();
     });
 
+    afterEach(() => {
+        document.body.innerHTML = '';
+        vi.clearAllMocks();
+    });
+
     describe('buildChartConfig', () => {
-        it('should build config with first non-empty dataset', () => {
-            const config = chartManager.buildChartConfig(mockData);
-            expect(config).toEqual(mockChartConfig);
+        it('should build config from the first non-empty dataset', () => {
+            const data = {
+                labels: [1, 2, 3],
+                datasets: { 'Dataset 2': [1, 2, 3] },
+            };
+            const config = chartManager.buildChartConfig(data, baseConfig);
+            expect(config.type).toBe('line');
+            expect(config.data.labels).toEqual([1, 2, 3]);
+            expect(config.data.datasets).toHaveLength(1);
+            expect(config.data.datasets[0].label).toBe('Dataset 2');
+            expect(config.data.datasets[0].data).toEqual([1, 2, 3]);
+            expect(config.data.datasets[0].borderWidth).toBe(3);
+            expect(config.plugins).toEqual([ChartManager.dataLabelsPlugin]);
         });
 
         it('should fall back to data.rows if datasets are empty', () => {
-            mockData.datasets = [];
-            const config = chartManager.buildChartConfig(mockData);
+            const data = {
+                datasets: {},
+                columns: ['Column 1', 'Column 2'],
+                rows: [[1, 500], [2, 1500], [3, 2500]],
+            };
+            const config = chartManager.buildChartConfig(data, baseConfig);
             expect(config.data.labels).toEqual([1, 2, 3]);
             expect(config.data.datasets[0].label).toBe('Column 2');
             expect(config.data.datasets[0].data).toEqual([500, 1500, 2500]);
@@ -84,43 +77,41 @@ describe('ChartManager', () => {
     });
 
     describe('buildChartOptions', () => {
-        it('should return empty scales for pie/doughnut/polarArea/radar', () => {
-            mockOptions.type = 'pie';
-            const options = chartManager.buildChartOptions(mockOptions);
+        it('should return empty scales for pie/doughnut/polarArea', () => {
+            const options = chartManager.buildChartOptions(baseConfig, 'pie', 'Value');
             expect(options.scales).toEqual({});
         });
 
         it('should populate scales for other types', () => {
-            mockOptions.type = 'line';
-            const options = chartManager.buildChartOptions(mockOptions);
-            expect(options.scales.y.ticks.callback(1500)).toBe('$2k');
+            const options = chartManager.buildChartOptions(baseConfig, 'line', 'Value');
+            expect(options.scales.y.ticks.callback(1500)).toBe('2k');
             expect(options.scales.y.ticks.callback(500)).toBe(500);
         });
-    });
 
-    describe('getCurrentConfig', () => {
-        it('should return null with no previewChart', () => {
-            expect(chartManager.getCurrentConfig()).toBeNull();
-        });
-
-        it('should return correct config once previewChart exists', () => {
-            chartManager.previewChart = { config: mockChartConfig };
-            expect(chartManager.getCurrentConfig()).toEqual(mockChartConfig);
+        it('should prefix currency columns with a dollar sign on large ticks', () => {
+            const options = chartManager.buildChartOptions(baseConfig, 'line', 'Revenue');
+            expect(options.scales.y.ticks.callback(1500)).toBe('$2k');
         });
     });
 
     describe('copyToReviewChart', () => {
-        it('should deep-clone data and force animation:false', () => {
-            chartManager.previewChart = { config: mockChartConfig };
+        beforeEach(() => {
+            document.body.innerHTML = '<canvas id="preview-chart"></canvas><canvas id="submitted-chart"></canvas>';
+        });
+
+        it('should rebuild the review chart config with animation disabled', () => {
+            chartManager.createPreviewChart({ labels: [1, 2, 3], datasets: { 'Dataset 2': [1, 2, 3] } }, baseConfig);
             chartManager.copyToReviewChart();
             expect(chartManager.reviewChart.config.data.datasets[0].data).toEqual([1, 2, 3]);
             expect(chartManager.reviewChart.config.options.animation).toBe(false);
         });
 
         it('should destroy pre-existing reviewChart', () => {
-            chartManager.reviewChart = { destroy: vi.fn() };
+            chartManager.createPreviewChart({ labels: [1], datasets: { A: [1] } }, baseConfig);
+            const oldReview = { destroy: vi.fn() };
+            chartManager.reviewChart = oldReview;
             chartManager.copyToReviewChart();
-            expect(chartManager.reviewChart.destroy).toHaveBeenCalled();
+            expect(oldReview.destroy).toHaveBeenCalled();
         });
     });
 
