@@ -12,7 +12,7 @@ describe('EconomySystem daily finances', () => {
     beforeEach(() => {
         mockGameState = {
             money: 1000,
-            currentLocation: 'apartment',
+            currentLocation: 'home', // the game's start location; 'home' gets the $15 food base
             worldMap: null
         };
         economy = new EconomySystem(mockGameState);
@@ -30,7 +30,7 @@ describe('EconomySystem daily finances', () => {
             const result = economy.processDailyFinances();
 
             // Hand-computed from getDailyExpenses() with Math.random() === 0.5:
-            // food: base 15 (apartment) + floor(0.5 * 30) = 15 + 15 = 30
+            // food: base 15 (home) + floor(0.5 * 30) = 15 + 15 = 30
             // utilities: 5 + floor(0.5 * 10) = 5 + 5 = 10
             // transportation: no worldMap -> 0
             // total: 30 + 10 + 0 = 40
