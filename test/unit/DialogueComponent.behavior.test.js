@@ -37,17 +37,18 @@ describe('DialogueComponent behavior', () => {
     });
 
     describe('open(npc, currentNode)', () => {
-        it('immediately sets isOpen, npc, typingText and isTyping BEFORE advancing timers', () => {
+        it('immediately sets isOpen, npc, currentNode and typing state BEFORE advancing timers', () => {
             const npc = { name: 'Alice', title: 'Manager' };
             const node = { text: 'Hi' };
 
             el.open(npc, node);
 
-            // Assert synchronously, before any timer has fired.
+            // Assert synchronously, before any timer has fired. The first
+            // character is typed synchronously; the rest follow on timer ticks.
             expect(el.isOpen).toBe(true);
             expect(el.npc).toBe(npc);
             expect(el.currentNode).toBe(node);
-            expect(el.typingText).toBe('');
+            expect(el.typingText).toBe('H');
             expect(el.isTyping).toBe(true);
         });
 
@@ -71,9 +72,13 @@ describe('DialogueComponent behavior', () => {
             el.open(npc, node);
 
             // First tick fires immediately inside typeText(); advance one more
-            // tick to append the second character.
+            // tick to append the second character. The typewriter clears
+            // isTyping on the tick after the last character.
             vi.advanceTimersByTime(30);
             expect(el.typingText).toBe('Hi');
+            expect(el.isTyping).toBe(true);
+
+            vi.advanceTimersByTime(30);
             expect(el.isTyping).toBe(false);
         });
     });
@@ -90,7 +95,7 @@ describe('DialogueComponent behavior', () => {
             await vi.runAllTimersAsync();
             await el.updateComplete;
 
-            const buttons = el.querySelectorAll('.dialogue-choice');
+            const buttons = el.shadowRoot.querySelectorAll('.dialogue-choice');
             expect(buttons.length).toBe(2);
             expect(buttons[0].textContent.trim()).toBe('Yes');
             expect(buttons[1].textContent.trim()).toBe('No');
@@ -115,7 +120,7 @@ describe('DialogueComponent behavior', () => {
             await vi.runAllTimersAsync();
             await el.updateComplete;
 
-            const buttons = el.querySelectorAll('.dialogue-choice');
+            const buttons = el.shadowRoot.querySelectorAll('.dialogue-choice');
             expect(buttons.length).toBe(1);
             expect(buttons[0].textContent.trim()).toBe('Goodbye');
 
@@ -138,7 +143,7 @@ describe('DialogueComponent behavior', () => {
             await vi.runAllTimersAsync();
             await el.updateComplete;
 
-            const closeBtn = el.querySelector('.dialogue-close');
+            const closeBtn = el.shadowRoot.querySelector('.dialogue-close');
             expect(closeBtn).not.toBeNull();
 
             const handler = vi.fn();
@@ -160,7 +165,7 @@ describe('DialogueComponent behavior', () => {
             await vi.runAllTimersAsync();
             await el.updateComplete;
 
-            expect(el.querySelector('.dialogue-container')).not.toBeNull();
+            expect(el.shadowRoot.querySelector('.dialogue-container')).not.toBeNull();
 
             el.close();
 
@@ -170,7 +175,7 @@ describe('DialogueComponent behavior', () => {
             expect(el.typingText).toBe('');
 
             await el.updateComplete;
-            expect(el.querySelector('.dialogue-container')).toBeNull();
+            expect(el.shadowRoot.querySelector('.dialogue-container')).toBeNull();
         });
     });
 

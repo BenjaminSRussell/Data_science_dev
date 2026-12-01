@@ -1,10 +1,17 @@
-const ComprehensiveSpriteSystem = require('src/js/assets/ComprehensiveSpriteSystem');
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { ComprehensiveSpriteSystem } from '../../src/js/assets/ComprehensiveSpriteSystem.js';
+import { emotionSpriteMapper } from '../../src/js/characters/EmotionSpriteMapper.js';
+import { bodyLanguageMapper } from '../../src/js/characters/BodyLanguageMapper.js';
 
 describe('ComprehensiveSpriteSystem', () => {
   let spriteSystem;
 
   beforeEach(() => {
     spriteSystem = new ComprehensiveSpriteSystem();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   describe('getSprite(key)', () => {
@@ -21,11 +28,10 @@ describe('ComprehensiveSpriteSystem', () => {
   });
 
   describe('getEmotionSprite(emotion)', () => {
-    it('returns sprite if emotion is loaded', () => {
-      const emotion = 'happy';
+    it('returns sprite stored under the emotion key', () => {
       const sprite = { img: {} };
-      spriteSystem.loadedSprites.set(emotion, sprite);
-      expect(spriteSystem.getEmotionSprite(emotion)).toBe(sprite);
+      spriteSystem.loadedSprites.set('emotion_happy', sprite);
+      expect(spriteSystem.getEmotionSprite('happy')).toBe(sprite);
     });
 
     it('returns null if emotion is not loaded', () => {
@@ -34,11 +40,10 @@ describe('ComprehensiveSpriteSystem', () => {
   });
 
   describe('getBodyLanguageSprite(pose)', () => {
-    it('returns sprite if pose is loaded', () => {
-      const pose = 'standing';
+    it('returns sprite stored under the pose key', () => {
       const sprite = { img: {} };
-      spriteSystem.loadedSprites.set(pose, sprite);
-      expect(spriteSystem.getBodyLanguageSprite(pose)).toBe(sprite);
+      spriteSystem.loadedSprites.set('pose_standing', sprite);
+      expect(spriteSystem.getBodyLanguageSprite('standing')).toBe(sprite);
     });
 
     it('returns null if pose is not loaded', () => {
@@ -58,62 +63,65 @@ describe('ComprehensiveSpriteSystem', () => {
     });
   });
 
-  describe('getAllEmotions()', () => {
-    it('returns fixed emotions', () => {
-      const expectedEmotions = ['happy', 'sad', 'angry', 'surprised', 'neutral'];
-      expect(spriteSystem.getAllEmotions()).toEqual(expectedEmotions);
-    });
-  });
-
-  describe('getAllPoses()', () => {
-    it('returns fixed poses', () => {
-      const expectedPoses = ['standing', 'sitting', 'lying'];
-      expect(spriteSystem.getAllPoses()).toEqual(expectedPoses);
+  describe('getAllEmotions() / getAllPoses()', () => {
+    it('delegates to the emotion and body language mappers', () => {
+      expect(spriteSystem.getAllEmotions()).toEqual(emotionSpriteMapper.getAllEmotions());
+      expect(spriteSystem.getAllPoses()).toEqual(bodyLanguageMapper.getAllPoses());
     });
   });
 
   describe('getLoadProgress()', () => {
+    const total = emotionSpriteMapper.getAllEmotions().length + bodyLanguageMapper.getAllPoses().length;
+
     it('returns 0 when no sprites are loaded', () => {
       expect(spriteSystem.getLoadProgress()).toBe(0);
     });
 
-    it('returns correct progress when some sprites are loaded', () => {
-      spriteSystem.loadedSprites.set('sprite1', { img: {} });
-      spriteSystem.loadedSprites.set('sprite2', { img: {} });
-      expect(spriteSystem.getLoadProgress()).toBe(25);
+    it('returns the loaded share of all emotions and poses', () => {
+      spriteSystem.loadedSprites.set('emotion_happy', { img: {} });
+      spriteSystem.loadedSprites.set('pose_standing', { img: {} });
+      expect(spriteSystem.getLoadProgress()).toBeCloseTo((2 / total) * 100);
     });
   });
 
   describe('getCombinedSprite(emotion, pose)', () => {
     it('returns null if emotion sprite is not loaded', () => {
+      spriteSystem.loadedSprites.set('pose_standing', { img: {} });
       expect(spriteSystem.getCombinedSprite('nonExistentEmotion', 'standing')).toBeNull();
     });
 
     it('returns null if pose sprite is not loaded', () => {
+      spriteSystem.loadedSprites.set('emotion_happy', { img: {} });
       expect(spriteSystem.getCombinedSprite('happy', 'nonExistentPose')).toBeNull();
     });
 
-    it('combines sprites and caches result', () => {
-      const emotion = 'happy';
-      const pose = 'standing';
-      const emotionSprite = { img: {} };
-      const poseSprite = { img: {} };
-      spriteSystem.loadedSprites.set(emotion, emotionSprite);
-      spriteSystem.loadedSprites.set(pose, poseSprite);
+    it('combines sprites into a canvas and caches the result', () => {
+      spriteSystem.loadedSprites.set('emotion_happy', { img: {} });
+      spriteSystem.loadedSprites.set('pose_standing', { img: {} });
 
-      const canvas = document.createElement('canvas');
-      const ctx = canvas.getContext('2d');
-      jest.spyOn(ctx, 'drawImage');
+      const ctx = { drawImage: vi.fn(), globalAlpha: 1 };
+      vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx);
 
-      const combinedSprite = spriteSystem.getCombinedSprite(emotion, pose);
+      const combinedSprite = spriteSystem.getCombinedSprite('happy', 'standing');
       expect(ctx.drawImage).toHaveBeenCalledTimes(2);
-      expect(combinedSprite).toBe(spriteSystem.spriteCache.get(`${emotion}-${pose}`));
+      expect(combinedSprite).toBeInstanceOf(HTMLCanvasElement);
+      expect(combinedSprite).toBe(spriteSystem.spriteCache.get('happy_standing'));
+
+      // A second request is served from the cache without drawing again
+      expect(spriteSystem.getCombinedSprite('happy', 'standing')).toBe(combinedSprite);
+      expect(ctx.drawImage).toHaveBeenCalledTimes(2);
     });
   });
 
   describe('initialize()', () => {
-    it('resolves without throwing', async () => {
-      await expect(spriteSystem.initialize()).resolves.not.toThrow();
+    it('loads emotions, poses and sprite sheets and resolves', async () => {
+      const emotions = vi.spyOn(spriteSystem, 'loadEmotionSprites').mockResolvedValue();
+      const poses = vi.spyOn(spriteSystem, 'loadBodyLanguageSprites').mockResolvedValue();
+      const sheets = vi.spyOn(spriteSystem, 'registerSpriteSheets').mockResolvedValue();
+      await expect(spriteSystem.initialize()).resolves.toBeUndefined();
+      expect(emotions).toHaveBeenCalled();
+      expect(poses).toHaveBeenCalled();
+      expect(sheets).toHaveBeenCalled();
     });
   });
 });
