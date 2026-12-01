@@ -11,6 +11,33 @@ import path from 'path';
 const projectRoot = path.resolve(__dirname, '../../');
 const generatorScript = path.join(projectRoot, 'scripts/generators/generate_more_low_poly.py');
 
+/**
+ * Python string literal for a filesystem path. Windows backslashes would be
+ * read as escapes (C:\Users -> \U), so use forward slashes, which Python accepts
+ * on every platform.
+ */
+function pyPath(p) {
+    return JSON.stringify(p.replace(/\\/g, '/'));
+}
+
+/**
+ * Interpreter for the generator: the first of python3 / python that can import
+ * Pillow (scripts/requirements.txt). On Windows python3 can be a shim that lacks
+ * the project's packages while python has them.
+ */
+function findPython() {
+    for (const cmd of ['python3', 'python']) {
+        try {
+            execSync(`${cmd} -c "import PIL"`, { stdio: 'ignore' });
+            return cmd;
+        } catch {
+            // Missing interpreter or Pillow; try the next name
+        }
+    }
+    return 'python3';
+}
+const python = findPython();
+
 describe('LowPolyGenerator', () => {
     let testOutputDir = '';
 
@@ -89,10 +116,10 @@ describe('LowPolyGenerator', () => {
         // Create a test script that fills vehicles category
         const testScript = `
 import sys
-sys.path.insert(0, '${projectRoot}')
+sys.path.insert(0, ${pyPath(projectRoot)})
 from scripts.generators.generate_more_low_poly import LowPolyGenerator
 
-gen = LowPolyGenerator('${testOutputDir}')
+gen = LowPolyGenerator(${pyPath(testOutputDir)})
 result = gen.fill_category('vehicles/sprites', 3, 0)
 print(f'Generated {result} vehicle assets')
 `;
@@ -101,7 +128,7 @@ print(f'Generated {result} vehicle assets')
         fs.writeFileSync(scriptPath, testScript);
 
         try {
-            const output = execSync(`python3 "${scriptPath}"`, {
+            const output = execSync(`${python} "${scriptPath}"`, {
                 cwd: projectRoot,
                 encoding: 'utf8',
                 stdio: ['pipe', 'pipe', 'pipe']
@@ -123,10 +150,10 @@ print(f'Generated {result} vehicle assets')
         // Create a test script that fills map category
         const testScript = `
 import sys
-sys.path.insert(0, '${projectRoot}')
+sys.path.insert(0, ${pyPath(projectRoot)})
 from scripts.generators.generate_more_low_poly import LowPolyGenerator
 
-gen = LowPolyGenerator('${testOutputDir}')
+gen = LowPolyGenerator(${pyPath(testOutputDir)})
 result = gen.fill_category('map/assets', 3, 0)
 print(f'Generated {result} map assets')
 `;
@@ -135,7 +162,7 @@ print(f'Generated {result} map assets')
         fs.writeFileSync(scriptPath, testScript);
 
         try {
-            const output = execSync(`python3 "${scriptPath}"`, {
+            const output = execSync(`${python} "${scriptPath}"`, {
                 cwd: projectRoot,
                 encoding: 'utf8',
                 stdio: ['pipe', 'pipe', 'pipe']

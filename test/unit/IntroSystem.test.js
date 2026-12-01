@@ -9,12 +9,15 @@ import { CharacterStats } from '../../src/js/game/CharacterStats.js';
 describe('IntroSystem', () => {
     let introSystem;
     let mockGameState;
+    let mockGame;
 
     beforeEach(() => {
         mockGameState = {
             currentJob: null
         };
-        introSystem = new IntroSystem({ gameState: mockGameState });
+        // IntroSystem receives the game object and calls game.finishGameStart()
+        mockGame = { gameState: mockGameState, finishGameStart: vi.fn() };
+        introSystem = new IntroSystem(mockGame);
 
         // Mock DOM
         document.body.innerHTML = `
@@ -94,16 +97,18 @@ describe('IntroSystem', () => {
     describe('startGame', () => {
         it('should remove #intro-screen, remove welcomeOverlay, call finishGameStart()', () => {
             const introScreen = document.getElementById('intro-screen');
+            // The overlay is tracked on the instance (set by the welcome screen)
             const welcomeOverlay = document.createElement('div');
             welcomeOverlay.id = 'welcomeOverlay';
             document.body.appendChild(welcomeOverlay);
+            introSystem.welcomeOverlay = welcomeOverlay;
 
-            const finishGameStartSpy = vi.spyOn(introSystem, 'finishGameStart');
             introSystem.startGame();
 
-            expect(introScreen.style.display).toBe('none');
-            expect(document.getElementById('welcomeOverlay')).toBeNull();
-            expect(finishGameStartSpy).toHaveBeenCalled();
+            expect(introScreen.isConnected).toBe(false);
+            expect(welcomeOverlay.isConnected).toBe(false);
+            expect(introSystem.welcomeOverlay).toBeNull();
+            expect(mockGame.finishGameStart).toHaveBeenCalledTimes(1);
         });
     });
 

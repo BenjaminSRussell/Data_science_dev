@@ -1,63 +1,76 @@
-import { describe, it, expect, beforeAll, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { PerformanceManager } from '../../src/js/performance/PerformanceManager';
+
+/** Stub the WebGL context detectHardware reads from a canvas (jsdom has none). */
+function stubGPU(renderer) {
+    const ctx = renderer === undefined ? null : {
+        getExtension: () => ({ UNMASKED_RENDERER_WEBGL: 'UNMASKED_RENDERER' }),
+        getParameter: () => renderer
+    };
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx);
+}
+
+/** Stub the CPU/RAM values detectHardware reads from navigator. */
+function stubHost({ cores, memory }) {
+    Object.defineProperty(navigator, 'hardwareConcurrency', { value: cores, configurable: true });
+    Object.defineProperty(navigator, 'deviceMemory', { value: memory, configurable: true });
+}
 
 describe('PerformanceManager', () => {
     let manager;
-
-    beforeAll(() => {
-        // Mock WebGL context and navigator properties
-        globalThis.WebGLRenderingContext = {
-            getExtension: () => ({
-                UNMASKED_RENDERER_WEBGL: 'NVIDIA GeForce GTX'
-            })
-        };
-        globalThis.navigator = {
-            hardwareConcurrency: 8,
-            deviceMemory: 8
-        };
-    });
 
     beforeEach(() => {
         manager = new PerformanceManager();
     });
 
+    afterEach(() => {
+        vi.restoreAllMocks();
+        delete navigator.hardwareConcurrency;
+        delete navigator.deviceMemory;
+    });
+
     describe('detectHardware', () => {
-        it('should detect high tier with NVIDIA renderer', () => {
-            // jsdom has no WebGL, so the renderer is classified directly; plenty
-            // of RAM/cores only lifts a weak GPU one step (#2091)
+        it('should detect high tier with NVIDIA renderer on a strong host', () => {
             expect(PerformanceManager.classifyRenderer('NVIDIA GeForce GTX')).toBe('high');
+            stubGPU('NVIDIA GeForce GTX');
+            stubHost({ cores: 8, memory: 8 });
+            expect(manager.detectHardware()).toBe('high');
+            expect(manager.hardwareTier).toBe('high');
+        });
+
+        it('should detect high tier with Intel Iris renderer (#1444)', () => {
+            stubGPU('Intel Iris Xe');
+            stubHost({ cores: 2, memory: 4 });
+            manager.detectHardware();
+            expect(manager.hardwareTier).toBe('high');
+        });
+
+        it('should detect medium tier with plain Intel renderer', () => {
+            stubGPU('Intel HD Graphics 620');
+            stubHost({ cores: 2, memory: 4 });
             manager.detectHardware();
             expect(manager.hardwareTier).toBe('medium');
         });
 
-        it('should detect medium tier with Intel Iris renderer', () => {
-            globalThis.WebGLRenderingContext.getExtension().UNMASKED_RENDERER_WEBGL = 'Intel Iris';
+        it('should detect low tier with no WebGL support on a weak host', () => {
+            stubGPU(undefined);
+            stubHost({ cores: 2, memory: 4 });
+            manager.detectHardware();
+            expect(manager.hardwareTier).toBe('low');
+        });
+
+        it('should lift no-WebGL to medium by one step on a strong host', () => {
+            stubGPU(undefined);
+            stubHost({ cores: 8, memory: 8 });
             manager.detectHardware();
             expect(manager.hardwareTier).toBe('medium');
         });
 
-        it('should detect low tier with plain Intel renderer', () => {
-            globalThis.WebGLRenderingContext.getExtension().UNMASKED_RENDERER_WEBGL = 'Intel';
+        it('should hold a strong GPU back to medium when memory is under 4GB', () => {
+            stubGPU('NVIDIA GeForce GTX');
+            stubHost({ cores: 8, memory: 2 });
             manager.detectHardware();
-            expect(manager.hardwareTier).toBe('low');
-        });
-
-        it('should detect low tier with no WebGL support', () => {
-            globalThis.WebGLRenderingContext = null;
-            manager.detectHardware();
-            expect(manager.hardwareTier).toBe('low');
-        });
-
-        it('should override tier based on hardwareConcurrency and deviceMemory', () => {
-            globalThis.navigator.hardwareConcurrency = 4;
-            globalThis.navigator.deviceMemory = 4;
-            manager.detectHardware();
-            expect(manager.hardwareTier).toBe('high'); // High due to hardwareConcurrency
-
-            globalThis.navigator.hardwareConcurrency = 4;
-            globalThis.navigator.deviceMemory = 2;
-            manager.detectHardware();
-            expect(manager.hardwareTier).toBe('medium'); // Medium due to deviceMemory
+            expect(manager.hardwareTier).toBe('medium');
         });
     });
 
@@ -89,9 +102,10 @@ describe('PerformanceManager', () => {
     describe('monitor', () => {
         it('should cap fpsHistory at 60 entries', () => {
             for (let i = 0; i < 70; i++) {
-                manager.fpsHistory.push(i);
+                manager.recordSample(i);
             }
             expect(manager.fpsHistory.length).toBe(60);
+            expect(manager.fpsHistory[0]).toBe(10);
         });
 
         it('should calculate average FPS correctly', () => {
@@ -105,10 +119,11 @@ describe('PerformanceManager', () => {
 
     describe('setQuality', () => {
         it('should reject unknown quality level', () => {
-            const dispatch = jest.fn();
-            manager = new PerformanceManager(dispatch);
+            const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+            const before = manager.quality;
             manager.setQuality('unknown');
-            expect(dispatch).not.toHaveBeenCalled();
+            expect(warn).toHaveBeenCalled();
+            expect(manager.quality).toBe(before);
         });
     });
 

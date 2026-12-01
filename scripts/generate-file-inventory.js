@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 /**
  * Generate File Inventory
  * Creates a comprehensive document listing every file in a folder
