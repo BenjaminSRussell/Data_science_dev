@@ -1,0 +1,12 @@
+[package]
+name = "data_science_core"
+version = "0.1.0"
+edition = "2021"
+description = "Rust port of the scorer and economy core from src/cpp (Data Science Tycoon)"
+license = "UNLICENSED"
+publish = false
+
+[dependencies]
+rand = { version = "0.8", features = ["small_rng"] }
+
+[dev-dependencies]
