@@ -286,3 +286,41 @@ test('crimes, heat and investigations run through the Rust/WASM crime rules', as
     expect(r.days).toEqual([{}, {}, {}]);
     expect(r.unknown).toEqual({ success: false, message: 'Unknown crime.' });
 });
+
+test('courses, exams and degrees run through the Rust/WASM education rules', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+    await page.evaluate(async () => { await window.game.startNewGame(); });
+    await page.waitForFunction(() => window.game.gameState?.educationSystem, null, { timeout: 30_000 });
+    const r = await page.evaluate(() => {
+        const gs = window.game.gameState;
+        const edu = gs.educationSystem;
+        const EducationSystem = edu.constructor;
+        edu.fromJSON({ completedCourses: [], degrees: {} });
+        gs.money = 1200;
+        const rep0 = Number(gs.reputation) || 0;
+        const blocked = edu.canEnroll('ml_intro');
+        const first = edu.enroll('python_101');
+        edu.completeCourse('python_101');
+        const second = edu.enroll('sql_101');
+        edu.completeCourse('sql_101');
+        return {
+            blocked, first, second,
+            money: gs.money,
+            repGained: (Number(gs.reputation) || 0) - rep0,
+            bootcamp: edu.hasDegree('bootcamp'),
+            questions: edu.courses.python_101.questions.length,
+            passMark: EducationSystem.requiredCorrect(3)
+        };
+    });
+    expect(r.blocked).toEqual({ success: false, message: 'Prerequisites not met: Python 101, SQL Fundamentals.' });
+    expect(r.first).toEqual({ success: true, message: 'Enrolled in Python 101. Good luck!' });
+    expect(r.second.success).toBe(true);
+    // 1200 - 500 + 100 - 500 + 100 (tuition, then each course's reward)
+    expect(r.money).toBe(400);
+    // 10 + 10 per course, 25 for the bootcamp degree
+    expect(r.repGained).toBe(45);
+    expect(r.bootcamp).toBe(true);
+    expect(r.questions).toBe(3);
+    expect(r.passMark).toBe(2);
+});
