@@ -1,0 +1,32 @@
+# Rust conversion (game logic → Rust/WASM)
+
+The game's logic moves from `src/js` into the Rust crate `crates/ds-core`,
+compiled to WASM with `wasm-bindgen` (`npm run build:rust`, run automatically
+before `dev`, `build` and `test`). The browser keeps a thin JS/HTML/CSS shell:
+rendering (Pixi/Three/Chart.js), DOM UI and browser APIs stay in JS.
+
+## How a module is ported (one stacked PR each)
+
+1. Copy the original JS into `test/parity/reference/` (frozen, never edited).
+2. Port the logic to a pure Rust module in `crates/ds-core/src/`, with Rust unit tests.
+3. Export it in `crates/ds-core/src/wasm.rs`; re-export from `src/js/wasm/core.js`.
+4. Replace the JS module body with a thin wrapper (JS argument coercion only).
+5. Add `test/parity/<module>.parity.test.js`: thousands of seeded inputs through
+   the reference JS and the Rust/WASM version, compared exactly.
+6. Extend `test/e2e/smoke.spec.js` so the built game exercises the port in Chromium.
+
+CI (`.github/workflows/build.yml`): `cargo fmt/clippy -D warnings/test/audit`,
+lint, production build, Playwright smoke test, full vitest suite with parity.
+
+## Module map and status
+
+| Area | Size | Plan | Status |
+|---|---|---|---|
+| `utils/dataFormat.js` | 50 lines | Rust `data_format` | **Ported** (PR 1) |
+| `utils/` (CommonUtils, ValidationUtils, StateSerializer, Positioning*) | ~1.3k lines | pure helpers → Rust; DOMUtils/Logger stay JS | next |
+| `helpers/` (Education, Map, NPC, Project, StockMarket) | ~2.6k lines | logic → Rust | planned |
+| `data/` (tasks, ranks, shop, locations, ...) | ~41.6k lines | static tables → Rust (serde) | planned |
+| `game/` systems (economy, bank, jobs, crime, education, ...) | ~36.8k lines, 121 files | rules/state → Rust, one system per PR | planned |
+| `store/`, `save/` | ~1.2k lines | state + serialization → Rust; IndexedDB I/O stays JS | planned |
+| `src/cpp` (old Emscripten core, unused by the game) | ~1k lines | port its tests to Rust, then delete | planned |
+| `ui/`, `charts/`, `audio/`, `camera/`, `effects/`, `visual/`, `characters/`, `assets/`, `dev/`, `interaction/`, `performance/`, `main.js` | rendering/DOM | stay JS (platform shell); pure calculations inside them move to Rust where found | — |

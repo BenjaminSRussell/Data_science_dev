@@ -8,7 +8,7 @@ import globals from 'globals';
 
 export default [
   {
-    ignores: ['dist/**', 'node_modules/**', 'public/wasm/**', 'coverage/**']
+    ignores: ['dist/**', 'node_modules/**', 'public/wasm/**', 'coverage/**', 'src/wasm/pkg/**', 'target/**', 'playwright-report/**', 'test-results/**']
   },
   js.configs.recommended,
   {

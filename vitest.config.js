@@ -3,6 +3,8 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   test: {
     globals: true,
+    // Instantiates the Rust/WASM core (src/wasm/pkg) before each test file
+    setupFiles: ['test/setup/wasm.js'],
     environment: 'jsdom',
     environmentOptions: {
       jsdom: {
@@ -26,7 +28,8 @@ export default defineConfig({
       ]
     },
     include: ['test/**/*.test.js', 'test/**/*.spec.js'],
-    exclude: ['node_modules', 'dist']
+    // test/e2e holds the Playwright browser smoke tests (npm run test:e2e)
+    exclude: ['node_modules', 'dist', 'test/e2e/**']
   },
   resolve: {
     alias: {
