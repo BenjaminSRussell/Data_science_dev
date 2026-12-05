@@ -192,3 +192,34 @@ test('chart grading and pay run through the Rust/WASM economy rules', async ({ p
     expect(r.tax).toBe(292);
     expect(r.daily).toBeGreaterThanOrEqual(20);
 });
+
+test('licenses, lawyers and audits run through the Rust/WASM legal rules', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+    await page.evaluate(async () => { await window.game.startNewGame(); });
+    await page.waitForFunction(() => window.game.gameState?.legalSystem, null, { timeout: 30_000 });
+    const r = await page.evaluate(() => {
+        const gs = window.game.gameState;
+        const legal = gs.legalSystem;
+        gs.money = 3000;
+        const license = legal.acquireLicense('series_7');
+        const again = legal.acquireLicense('series_7');
+        const lawyer = legal.hireLawyer('cheap');
+        const worse = legal.hireLawyer('cheap');
+        const moneyAfter = gs.money;
+        legal.legalTrouble = 0;
+        const issue = legal.addLegalIssue({ type: 'data_sale', severity: 40 });
+        const audit = legal.processWeek(() => 0);
+        return { license, again, lawyer, worse, moneyAfter, owned: legal.hasLicense('series_7'), issue, audit, money: gs.money };
+    });
+    expect(r.license).toEqual({ success: true, message: 'Acquired Series 7 License!' });
+    expect(r.again.success).toBe(false);
+    expect(r.lawyer).toEqual({ success: true, message: 'Hired cheap lawyer for $500.' });
+    expect(r.worse.success).toBe(false);
+    expect(r.moneyAfter).toBe(1000);
+    expect(r.owned).toBe(true);
+    expect(r.issue.severity).toBe(40);
+    // 40 trouble x 100 x (1 - 0.2) = 3200, capped by the 1000 in the wallet
+    expect(r.audit).toEqual({ audited: true, fine: 1000, legalTrouble: 20 });
+    expect(r.money).toBe(0);
+});
