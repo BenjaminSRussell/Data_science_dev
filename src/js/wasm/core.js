@@ -11,4 +11,9 @@ await init();
 // Lets the browser smoke test (test/e2e) check the core loaded in a real page
 globalThis.__DS_CORE__ = core;
 
-export const { coreVersion, isCurrencyColumn, proportionalSplit, boundedPartition } = core;
+export const {
+    coreVersion,
+    isCurrencyColumn, proportionalSplit, boundedPartition,
+    bankConstants, bankDeposit, bankWithdraw, bankTakeLoan, bankRepayLoan,
+    bankProcessWeeklyInterest, bankMaxLoan, bankAvailableCredit, bankAdjustCreditScore
+} = core;

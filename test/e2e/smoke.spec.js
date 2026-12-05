@@ -55,3 +55,68 @@ test('game boots with the Rust/WASM core', async ({ page }) => {
 
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('bank screen works through the Rust/WASM bank rules', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    // Start a game (creates BankSystem), then open the bank screen
+    await page.evaluate(async () => {
+        await window.game.startNewGame();
+    });
+    await page.waitForFunction(() => window.game.bankSystem && window.game.gameState.bank, null, { timeout: 30_000 });
+    const before = await page.evaluate(() => {
+        const gs = window.game.gameState;
+        gs.money = 2000;
+        window.game.screenManager.showScreen('screen-bank');
+        window.game.uiUpdater.updateBankScreen();
+        return { money: gs.money, savings: gs.bank.savings, loan: gs.bank.loan, score: gs.bank.creditScore };
+    });
+    await expect(page.locator('#screen-bank')).toBeVisible();
+
+    // The real bank inputs and buttons (main.js handlers). startNewGame's intro
+    // flow switches screens on timers, so fire the DOM events directly rather
+    // than racing visibility.
+    const bankAction = (inputId, buttonId, value) => page.evaluate(([i, b, v]) => {
+        document.getElementById(i).value = v;
+        document.getElementById(b).click();
+    }, [inputId, buttonId, value]);
+
+    await bankAction('bank-deposit-input', 'btn-bank-deposit', '500');
+    await expect(page.locator('#bank-savings-balance')).toContainText(String(before.savings + 500));
+
+    // Take a loan and repay it in full: credit score rises by 25 on payoff
+    await bankAction('bank-loan-input', 'btn-bank-take-loan', '300');
+    await expect(page.locator('#bank-loan-balance')).toContainText('300');
+    await bankAction('bank-repay-input', 'btn-bank-repay', '300');
+    await expect(page.locator('#bank-loan-balance')).toContainText('$0');
+
+    const after = await page.evaluate(() => {
+        const gs = window.game.gameState;
+        const bank = window.game.bankSystem;
+        const snapshot = {
+            money: gs.money,
+            savings: gs.bank.savings,
+            loan: gs.bank.loan,
+            score: gs.bank.creditScore,
+            history: gs.bank.transactionHistory.map(t => t.type),
+            maxLoan: bank.calculateMaxLoan()
+        };
+        snapshot.weekly = bank.processWeeklyInterest();
+        snapshot.savingsAfterWeek = gs.bank.savings;
+        return snapshot;
+    });
+    expect(after.savings).toBe(before.savings + 500);
+    expect(after.money).toBe(before.money - 500);
+    expect(after.loan).toBe(0);
+    expect(after.score).toBe(before.score + 25);
+    expect(after.history.slice(0, 3)).toEqual(['Loan Repayment', 'Loan Taken', 'Deposit']);
+    // 0.5% weekly savings interest, Math.round semantics
+    expect(after.weekly.savingsInterest).toBe(Math.round(after.savings * 0.005));
+    expect(after.savingsAfterWeek).toBe(after.savings + after.weekly.savingsInterest);
+    expect(after.weekly.overLimit).toBe(false);
+    expect(after.maxLoan).toBeGreaterThan(0);
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError|bank/i.test(m))).toEqual([]);
+});
