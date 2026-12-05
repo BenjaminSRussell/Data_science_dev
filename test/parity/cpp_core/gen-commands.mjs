@@ -1,3 +1,4 @@
+/* global console */
 // Writes commands.txt: deterministic inputs for the C++-core parity suite.
 // Each line is one command; driver.cpp (the original C++) and the Rust/WASM
 // runners print one output line per command. Run: node gen-commands.mjs
