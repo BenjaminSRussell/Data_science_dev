@@ -1,7 +1,20 @@
 /**
  * CrimeSystem.js
- * Manages illegal activities, heat, and consequences
+ * Manages illegal activities, heat, and consequences. The rules (risk and
+ * rolls, heat, investigations, arrests, payouts) run in Rust
+ * (crates/ds-core/src/crime.rs); this class keeps the side effects on other
+ * systems (stock market, money, ethics) and the messages, in the original order.
  */
+import {
+    crimeSpec, crimeConstants, crimeSituationalRisk, crimeRisk, crimeRollFails, crimeTriggerInvestigation,
+    crimeRecordArrest, crimeAddHeat, crimeHeatEvents, crimeDecayHeat, crimeProcessDay, crimeAfter, crimeRatholeHide
+} from '../wasm/core.js';
+
+const [FABRICATE_MONEY, FABRICATE_REPUTATION, RATHOLE_SAVING] = crimeConstants();
+
+// Math.random is read at call time, so tests that mock it still drive the rolls
+const random = () => Math.random();
+
 export class CrimeSystem {
     constructor(gameState) {
         this.gameState = gameState;
@@ -16,14 +29,26 @@ export class CrimeSystem {
         this.investigationDays = 0; // days the current investigation has been open
     }
 
+    /** The state the Rust rules read: heat, record, investigation */
+    stateArgs() {
+        return [Number(this.heat), Number(this.crimesCommitted), Boolean(this.isUnderInvestigation), Number(this.investigationDays)];
+    }
+
+    /** Write back only the fields a rule changed */
+    applyPatch(p) {
+        if (p.heat !== null) this.heat = p.heat;
+        if (p.crimesCommitted !== null) this.crimesCommitted = p.crimesCommitted;
+        if (p.isUnderInvestigation !== null) this.isUnderInvestigation = p.isUnderInvestigation;
+        if (p.investigationDays !== null) this.investigationDays = p.investigationDays;
+        return p;
+    }
+
     /**
      * Extra risk from the player's situation: a criminal record and an open
      * investigation both make the authorities more attentive.
      */
     getSituationalRisk() {
-        const recordRisk = Math.min(20, this.crimesCommitted * 2);
-        const investigationRisk = this.isUnderInvestigation ? 10 : 0;
-        return recordRisk + investigationRisk;
+        return crimeSituationalRisk(Number(this.crimesCommitted), Boolean(this.isUnderInvestigation));
     }
 
     /**
@@ -33,113 +58,56 @@ export class CrimeSystem {
      * @returns {object} result - success, message, profit, heatGained
      */
     commitCrime(type, params) {
-        // Ethics check? (Usually UI handles this, but we can enforce)
-
-        // Calculate success chance based on Focus, Luck, and Heat
+        // Success chance depends on Focus, Luck, and Heat
         const stats = this.gameState.characterStats;
         const luck = stats?.getStat?.('luck') || 0;
         const focus = stats?.getStat?.('focus') || 0;
-        const situationalRisk = this.getSituationalRisk();
 
-        // Base risk
-        let risk = 0;
-        let heatGain = 0;
-        let ethicsLoss = 0;
-        let result = { success: false, message: '', profit: 0, heatGained: 0 };
+        const spec = crimeSpec(typeof type === 'string' ? type : undefined);
+        if (!spec) return { success: false, message: 'Unknown crime.' };
+        const [heat, crimes, under] = this.stateArgs();
+        const risk = crimeRisk(type, heat, crimes, under);
 
-        switch (type) {
-            case 'pump_dump':
-                // Hype a stock artificially
-                risk = 30 + (this.heat / 2) + situationalRisk;
-                heatGain = 20;
-                ethicsLoss = -15;
-                result = this.executePumpAndDump(params, risk, luck, focus);
-                break;
+        let result;
+        if (type === 'pump_dump') result = this.executePumpAndDump(params, risk, luck, focus); // hype a stock
+        else if (type === 'insider_trading') result = this.executeInsiderTrading(params, risk, luck, focus);
+        else if (type === 'rathole') result = this.executeRathole(params, risk, luck, focus); // hide money
+        else result = this.executeFabricateData(params, risk, luck, focus); // falsify research
 
-            case 'insider_trading':
-                // Use non-public info
-                risk = 40 + (this.heat / 2) + situationalRisk;
-                heatGain = 25;
-                ethicsLoss = -20;
-                result = this.executeInsiderTrading(params, risk, luck, focus);
-                break;
-
-            case 'rathole':
-                // Hide money/stocks
-                risk = 20 + (this.heat / 2) + situationalRisk;
-                heatGain = 10;
-                ethicsLoss = -10;
-                result = this.executeRathole(params, risk, luck, focus);
-                break;
-
-            case 'fabricate_data':
-                // Falsify research for client
-                risk = 50 + (this.heat / 2) + situationalRisk;
-                heatGain = 30;
-                ethicsLoss = -30;
-                result = this.executeFabricateData(params, risk, luck, focus);
-                break;
-
-            default:
-                return { success: false, message: 'Unknown crime.' };
-        }
-
-        if (result.success) {
-            stats?.modifyEthics?.(ethicsLoss);
-            this.addHeat(heatGain);
-            this.crimesCommitted++;
-            result.heatGained = heatGain;
-        } else if (!result.invalid) {
-            // A failed attempt draws more attention than a clean one: being
-            // investigated adds the crime's full heat, getting caught doubles it.
-            const failHeat = result.caught ? heatGain * 2 : heatGain;
-            this.addHeat(failHeat);
-            result.heatGained = failHeat;
-            if (result.caught) {
-                // The arrest itself (jail screen, fine) is applied once by the
-                // caller (StockMarketHelpers.handleCrime). Here we only record it.
-                this.recordArrest();
-            }
-        }
-
+        if (result.success) stats?.modifyEthics?.(spec[3]);
+        // A failed attempt draws more attention than a clean one: being
+        // investigated adds the crime's full heat, getting caught doubles it.
+        // The arrest itself (jail screen, fine) is applied once by the caller
+        // (StockMarketHelpers.handleCrime). Here we only record it.
+        const outcome = result.success ? 'success' : result.invalid ? 'invalid' : result.caught ? 'caught' : 'failed';
+        const p = this.applyPatch(crimeAfter(type, outcome, ...this.stateArgs(), random));
+        if (p.heatGained !== null) result.heatGained = p.heatGained;
         return result;
     }
 
+    /** One roll against the crime's effective risk (luck and focus lower it) */
+    rollFails(type, risk, luck, focus) {
+        return crimeRollFails(type, Number(risk), Number(luck), Number(focus), random);
+    }
+
     executePumpAndDump(stockId, risk, luck, focus) {
-        // Logic: Boost stock price temporarily, allowing player to sell high
-        // For simplicity: The action effectively boosts the stock immediately
-
-        const roll = Math.random() * 100;
-        // Luck reduces risk by 0.2 per point (luck caps at 50, so at most -10 risk).
-        // Focus reduces risk by 0.1 per point (focus caps at 100, so at most -10 risk).
-        const effectiveRisk = Math.max(5, risk - (luck * 0.2) - (focus * 0.1));
-
-        if (roll < effectiveRisk) {
+        if (this.rollFails('pump_dump', risk, luck, focus)) {
             // Failed - Investigation started
             this.triggerInvestigation();
             return { success: false, message: 'The SEC noticed suspicious activity. Investigation started!' };
         }
-
-        // Success
-        // Notify StockMarket to bump price
+        // The action boosts the stock immediately, so the player can sell high
         const profit = this.manipulateAndMeasure(stockId, 'pump', 1.5); // 50% boost
-
         return { success: true, message: 'You successfully hyped the stock! Price is surging!', profit };
     }
 
     executeInsiderTrading(stockId, risk, luck, focus) {
-        const roll = Math.random() * 100;
-        const effectiveRisk = Math.max(10, risk - (luck * 0.2) - (focus * 0.1));
-
-        if (roll < effectiveRisk) {
+        if (this.rollFails('insider_trading', risk, luck, focus)) {
             this.triggerInvestigation();
             return { success: false, message: 'Your source got spooked. The feds are sniffing around.' };
         }
-
-        // Success: Immediate knowledge (or guaranteed profit next turn)
-        // Let's implement as: Stock WILL go up next turn significantly
+        // The stock WILL go up next turn significantly
         const profit = this.manipulateAndMeasure(stockId, 'insider_pump', 1.3);
-
         return { success: true, message: 'Insider info acquired. The stock is guaranteed to jump.', profit };
     }
 
@@ -159,53 +127,44 @@ export class CrimeSystem {
     }
 
     executeRathole(amount, risk, luck, focus) {
-        // Hide money to avoid fines/taxes? Or simply launder it?
-        // Maybe "Launder Money" -> Converts "Dirty Money" (if we track it) to Clean
-        // For now: Just gives a small profit (tax evasion)
-
-        if (!(amount > 0)) return { success: false, message: 'Invalid amount.', invalid: true };
-        if (this.gameState.money < amount) return { success: false, message: 'Insufficient funds to hide.', invalid: true };
+        // Tax evasion: hide money and save a share of it
+        const hide = crimeRatholeHide(Number(amount), Number(this.gameState.money));
+        if (hide.error === 'amount') return { success: false, message: 'Invalid amount.', invalid: true };
+        if (hide.error === 'funds') return { success: false, message: 'Insufficient funds to hide.', invalid: true };
 
         // Deduct the hidden amount up front so we never manufacture money
-        this.gameState.money -= amount;
+        this.gameState.money = hide.value;
 
-        const roll = Math.random() * 100;
-        const effectiveRisk = Math.max(5, risk - (luck * 0.2) - (focus * 0.1));
-
-        if (roll < effectiveRisk) {
+        if (this.rollFails('rathole', risk, luck, focus)) {
             this.triggerInvestigation();
             return { success: false, message: `The IRS flagged your transaction. $${amount} seized.` };
         }
 
-        const profit = amount * 0.2; // Saved 20% taxes basically
+        const profit = amount * RATHOLE_SAVING; // Saved 20% taxes basically
         this.gameState.money += profit;
 
         return { success: true, message: `Hidden $${amount}. Saved $${profit} in taxes.`, profit: profit };
     }
 
     executeFabricateData(client, risk, luck, focus) {
-        const roll = Math.random() * 100;
-        const effectiveRisk = Math.max(15, risk - (luck * 0.2) - (focus * 0.1));
-
-        if (roll < effectiveRisk) {
+        if (this.rollFails('fabricate_data', risk, luck, focus)) {
             return { success: false, message: 'Fraud detected! You are going to jail!', caught: true };
         }
 
         // Huge reputation boost (fake) and money
-        this.gameState.money += 5000;
-        this.gameState.reputation += 100;
+        this.gameState.money += FABRICATE_MONEY;
+        this.gameState.reputation += FABRICATE_REPUTATION;
 
-        return { success: true, message: 'Client loved the (fake) results! Huge bonus.', profit: 5000 };
+        return { success: true, message: 'Client loved the (fake) results! Huge bonus.', profit: FABRICATE_MONEY };
     }
 
     addHeat(amount) {
-        this.heat = Math.min(100, this.heat + amount);
-        this.processHeatEvents();
+        this.applyPatch(crimeAddHeat(...this.stateArgs(), Number(amount), random));
     }
 
     decayHeat() {
         // Heat goes down slowly over time
-        this.heat = Math.max(0, this.heat - 5);
+        this.heat = crimeDecayHeat(Number(this.heat));
     }
 
     /**
@@ -215,41 +174,28 @@ export class CrimeSystem {
      * @returns {{arrested?: boolean, cleared?: boolean, reason?: string}}
      */
     processDay() {
-        this.decayHeat();
-        if (!this.isUnderInvestigation) return {};
-
-        this.investigationDays++;
-        if (this.heat >= 80 && this.investigationDays >= 3) {
-            this.recordArrest();
+        const p = this.applyPatch(crimeProcessDay(...this.stateArgs()));
+        if (p.event === 'arrested') {
             return { arrested: true, reason: 'The investigation found enough evidence to arrest you.' };
         }
-        if (this.investigationDays >= 7) {
-            this.isUnderInvestigation = false;
-            this.investigationDays = 0;
-            return { cleared: true };
-        }
+        if (p.event === 'cleared') return { cleared: true };
         return {};
     }
 
     processHeatEvents() {
-        if (this.heat > 80) {
-            // High risk of audit/arrest
-            if (Math.random() < 0.3) this.triggerInvestigation();
-        }
+        // High heat: risk of audit/arrest
+        this.applyPatch(crimeHeatEvents(...this.stateArgs(), random));
     }
 
     triggerInvestigation() {
-        if (this.isUnderInvestigation) return;
-        this.isUnderInvestigation = true;
-        this.investigationDays = 0;
+        this.applyPatch(crimeTriggerInvestigation(...this.stateArgs()));
     }
 
     /**
      * Record an arrest: the open investigation (if any) is closed by it.
      */
     recordArrest() {
-        this.isUnderInvestigation = false;
-        this.investigationDays = 0;
+        this.applyPatch(crimeRecordArrest(...this.stateArgs()));
     }
 
     /**

@@ -1,7 +1,7 @@
 //! `wasm-bindgen` exports. Thin: argument conversion only, logic lives in
 //! the pure modules.
 
-use crate::{bank, data_format, economy_system, housing, legal_system};
+use crate::{bank, crime, data_format, economy_system, housing, legal_system};
 use wasm_bindgen::prelude::*;
 
 /// Crate version, so the browser smoke test can prove the module loaded.
@@ -904,4 +904,181 @@ pub fn housing_collect_rent(
         Err(housing::RentError::NoRent) => fail("no_rent"),
         Err(housing::RentError::AlreadyCollected) => fail("collected"),
     })
+}
+
+// ---- PR7: CrimeSystem rules ----
+
+/// `[heat, crimes, under, days]` from JS (numbers already `Number(...)`).
+fn crime_state(heat: f64, crimes: f64, under: bool, days: f64) -> crime::State {
+    crime::State {
+        heat,
+        crimes,
+        under,
+        days,
+    }
+}
+
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+struct JsCrimePatch {
+    heat: Option<f64>,
+    crimes_committed: Option<f64>,
+    is_under_investigation: Option<bool>,
+    investigation_days: Option<f64>,
+    /// Heat gained (`after`), or the day's event (`processDay`).
+    heat_gained: Option<f64>,
+    event: Option<&'static str>,
+}
+
+fn crime_patch(w: crime::Work, heat_gained: Option<f64>, event: Option<&'static str>) -> Result<JsValue, JsValue> {
+    to_js(&JsCrimePatch {
+        heat: w.p.heat,
+        crimes_committed: w.p.crimes,
+        is_under_investigation: w.p.under,
+        investigation_days: w.p.days,
+        heat_gained,
+        event,
+    })
+}
+
+fn crime_kind(kind: &str) -> Result<crime::Kind, JsValue> {
+    crime::Kind::parse(kind).ok_or_else(|| JsValue::from_str("unknown crime"))
+}
+
+/// `[baseRisk, floor, heatGain, ethicsLoss]`, or undefined for an unknown crime.
+#[wasm_bindgen(js_name = crimeSpec)]
+pub fn crime_spec(kind: Option<String>) -> Option<Vec<f64>> {
+    let s = crime::Kind::parse(kind.as_deref()?)?.spec();
+    Some(vec![s.base_risk, s.floor, s.heat_gain, s.ethics_loss])
+}
+
+/// `[FABRICATE_MONEY, FABRICATE_REPUTATION, RATHOLE_SAVING]`
+#[wasm_bindgen(js_name = crimeConstants)]
+pub fn crime_constants() -> Vec<f64> {
+    vec![
+        crime::FABRICATE_MONEY,
+        crime::FABRICATE_REPUTATION,
+        crime::RATHOLE_SAVING,
+    ]
+}
+
+#[wasm_bindgen(js_name = crimeSituationalRisk)]
+pub fn crime_situational_risk(crimes: f64, under: bool) -> f64 {
+    crime::situational_risk(crimes, under)
+}
+
+#[wasm_bindgen(js_name = crimeRisk)]
+pub fn crime_risk(kind: &str, heat: f64, crimes: f64, under: bool) -> Result<f64, JsValue> {
+    Ok(crime::risk(crime_kind(kind)?, &crime_state(heat, crimes, under, 0.0)))
+}
+
+/// Draws one roll; true when the crime fails.
+#[wasm_bindgen(js_name = crimeRollFails)]
+pub fn crime_roll_fails(kind: &str, risk: f64, luck: f64, focus: f64, rng: &js_sys::Function) -> Result<bool, JsValue> {
+    Ok(crime::roll_fails(
+        crime_kind(kind)?,
+        risk,
+        luck,
+        focus,
+        &mut js_rand(rng),
+    ))
+}
+
+#[wasm_bindgen(js_name = crimeTriggerInvestigation)]
+pub fn crime_trigger_investigation(heat: f64, crimes: f64, under: bool, days: f64) -> Result<JsValue, JsValue> {
+    let mut w = crime::Work::new(crime_state(heat, crimes, under, days));
+    crime::trigger_investigation(&mut w);
+    crime_patch(w, None, None)
+}
+
+#[wasm_bindgen(js_name = crimeRecordArrest)]
+pub fn crime_record_arrest(heat: f64, crimes: f64, under: bool, days: f64) -> Result<JsValue, JsValue> {
+    let mut w = crime::Work::new(crime_state(heat, crimes, under, days));
+    crime::record_arrest(&mut w);
+    crime_patch(w, None, None)
+}
+
+#[wasm_bindgen(js_name = crimeAddHeat)]
+pub fn crime_add_heat(
+    heat: f64,
+    crimes: f64,
+    under: bool,
+    days: f64,
+    amount: f64,
+    rng: &js_sys::Function,
+) -> Result<JsValue, JsValue> {
+    let mut w = crime::Work::new(crime_state(heat, crimes, under, days));
+    crime::add_heat(&mut w, amount, &mut js_rand(rng));
+    crime_patch(w, None, None)
+}
+
+#[wasm_bindgen(js_name = crimeDecayHeat)]
+pub fn crime_decay_heat(heat: f64) -> f64 {
+    let mut w = crime::Work::new(crime_state(heat, 0.0, false, 0.0));
+    crime::decay_heat(&mut w);
+    w.s.heat
+}
+
+/// Patch plus `event`: 'arrested', 'cleared' or null.
+#[wasm_bindgen(js_name = crimeProcessDay)]
+pub fn crime_process_day(heat: f64, crimes: f64, under: bool, days: f64) -> Result<JsValue, JsValue> {
+    let mut w = crime::Work::new(crime_state(heat, crimes, under, days));
+    let event = match crime::process_day(&mut w) {
+        crime::Day::Quiet => None,
+        crime::Day::Arrested => Some("arrested"),
+        crime::Day::Cleared => Some("cleared"),
+    };
+    crime_patch(w, None, event)
+}
+
+/// After an attempt: outcome is 'success', 'failed', 'caught' or 'invalid'.
+#[wasm_bindgen(js_name = crimeAfter)]
+#[allow(clippy::too_many_arguments)]
+pub fn crime_after(
+    kind: &str,
+    outcome: &str,
+    heat: f64,
+    crimes: f64,
+    under: bool,
+    days: f64,
+    rng: &js_sys::Function,
+) -> Result<JsValue, JsValue> {
+    let outcome = match outcome {
+        "success" => crime::Outcome::Success,
+        "failed" => crime::Outcome::Failed { caught: false },
+        "caught" => crime::Outcome::Failed { caught: true },
+        _ => crime::Outcome::Invalid,
+    };
+    let mut w = crime::Work::new(crime_state(heat, crimes, under, days));
+    let gained = crime::after_crime(&mut w, crime_kind(kind)?, outcome, &mut js_rand(rng));
+    crime_patch(w, gained, None)
+}
+
+/// `{ error: null | 'amount' | 'funds', value }`: value is the money after hiding.
+#[wasm_bindgen(js_name = crimeRatholeHide)]
+pub fn crime_rathole_hide(amount: f64, money: f64) -> Result<JsValue, JsValue> {
+    to_js(&match crime::rathole_hide(amount, money) {
+        Ok(m) => JsResult { error: None, value: m },
+        Err(crime::RatholeError::InvalidAmount) => JsResult {
+            error: Some("amount"),
+            value: money,
+        },
+        Err(crime::RatholeError::InsufficientFunds) => JsResult {
+            error: Some("funds"),
+            value: money,
+        },
+    })
+}
+
+#[wasm_bindgen(js_name = crimeHeatEvents)]
+pub fn crime_heat_events(
+    heat: f64,
+    crimes: f64,
+    under: bool,
+    days: f64,
+    rng: &js_sys::Function,
+) -> Result<JsValue, JsValue> {
+    let mut w = crime::Work::new(crime_state(heat, crimes, under, days));
+    crime::heat_events(&mut w, &mut js_rand(rng));
+    crime_patch(w, None, None)
 }
