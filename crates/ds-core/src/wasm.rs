@@ -1,7 +1,7 @@
 //! `wasm-bindgen` exports. Thin: argument conversion only, logic lives in
 //! the pure modules.
 
-use crate::{bank, data_format, economy_system, legal_system};
+use crate::{bank, data_format, economy_system, housing, legal_system};
 use wasm_bindgen::prelude::*;
 
 /// Crate version, so the browser smoke test can prove the module loaded.
@@ -774,4 +774,134 @@ pub fn legal_process_week(
 pub fn legal_issue(severity: f64, trouble: f64) -> Vec<f64> {
     let i = legal_system::legal_issue(severity, trouble);
     vec![i.severity, i.legal_trouble, i.heat]
+}
+
+// ---- PR6: Housing rules ----
+
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+struct JsHousingTier {
+    id: &'static str,
+    name: &'static str,
+    price: f64,
+    weekly_rent: f64,
+}
+
+/// The home ladder, cheapest first.
+#[wasm_bindgen(js_name = housingLadder)]
+pub fn housing_ladder() -> Result<JsValue, JsValue> {
+    let v: Vec<JsHousingTier> = housing::LADDER
+        .iter()
+        .map(|t| JsHousingTier {
+            id: t.id,
+            name: t.name,
+            price: t.price,
+            weekly_rent: t.weekly_rent,
+        })
+        .collect();
+    to_js(&v)
+}
+
+/// Ladder index of a known level, or -1.
+#[wasm_bindgen(js_name = housingLevelIndex)]
+pub fn housing_level_index(level: Option<String>) -> i32 {
+    housing::level_index(level.as_deref()).map_or(-1, |i| i as i32)
+}
+
+/// Ladder index of the level's tier (unknown levels are the apartment).
+#[wasm_bindgen(js_name = housingTierIndex)]
+pub fn housing_tier_index(level: Option<String>) -> u32 {
+    housing::tier_index(level.as_deref()) as u32
+}
+
+/// Ladder index of the next home, or -1 at the top.
+#[wasm_bindgen(js_name = housingNextIndex)]
+pub fn housing_next_index(level: Option<String>) -> i32 {
+    housing::next_index(level.as_deref()).map_or(-1, |i| i as i32)
+}
+
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+struct JsHousingBuy {
+    error: Option<&'static str>,
+    index: i32,
+    money: f64,
+    total_spent: f64,
+}
+
+/// `{ error: null | 'maxed' | 'funds', index, money, totalSpent }`
+#[wasm_bindgen(js_name = housingBuyNext)]
+pub fn housing_buy_next(level: Option<String>, money: f64, total_spent: f64) -> Result<JsValue, JsValue> {
+    let r = match housing::buy_next(level.as_deref(), money, total_spent) {
+        Ok(b) => JsHousingBuy {
+            error: None,
+            index: b.index as i32,
+            money: b.money,
+            total_spent: b.total_spent,
+        },
+        Err(housing::BuyError::Maxed) => JsHousingBuy {
+            error: Some("maxed"),
+            index: -1,
+            money,
+            total_spent,
+        },
+        Err(housing::BuyError::Funds(i)) => JsHousingBuy {
+            error: Some("funds"),
+            index: i as i32,
+            money,
+            total_spent,
+        },
+    };
+    to_js(&r)
+}
+
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+struct JsHousingRent {
+    error: Option<&'static str>,
+    index: u32,
+    week: f64,
+    amount: f64,
+    money: f64,
+    total_earned: f64,
+    weekly_income: f64,
+}
+
+/// `{ error: null | 'no_rent' | 'collected', index, week, amount, money, totalEarned, weeklyIncome }`
+#[wasm_bindgen(js_name = housingCollectRent)]
+pub fn housing_collect_rent(
+    level: Option<String>,
+    day: f64,
+    last_week: Option<f64>,
+    money: f64,
+    total_earned: f64,
+    weekly_income: f64,
+) -> Result<JsValue, JsValue> {
+    let wallet = housing::Wallet {
+        money,
+        total_earned,
+        weekly_income,
+    };
+    let fail = |e| JsHousingRent {
+        error: Some(e),
+        index: 0,
+        week: 0.0,
+        amount: 0.0,
+        money,
+        total_earned,
+        weekly_income,
+    };
+    to_js(&match housing::collect_rent(level.as_deref(), day, last_week, wallet) {
+        Ok(r) => JsHousingRent {
+            error: None,
+            index: r.index as u32,
+            week: r.week,
+            amount: r.amount,
+            money: r.money,
+            total_earned: r.total_earned,
+            weekly_income: r.weekly_income,
+        },
+        Err(housing::RentError::NoRent) => fail("no_rent"),
+        Err(housing::RentError::AlreadyCollected) => fail("collected"),
+    })
 }
