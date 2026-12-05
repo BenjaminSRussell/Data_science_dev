@@ -4,5 +4,7 @@
 //! `wasm-bindgen`. The JS modules under `src/js` call these exports and keep
 //! only argument coercion that depends on JS semantics.
 
+pub mod bank;
 pub mod data_format;
+pub mod js_math;
 mod wasm;
