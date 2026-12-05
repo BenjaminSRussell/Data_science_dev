@@ -136,8 +136,8 @@ function run(mod, seed) {
     safe('finances', () => eco.processDailyFinances());
     safe('rangeText', () => E.rewardRangeText(f.task.potentialReward));
     safe('insight', () => mod.insightHint(f.gameState, f.task));
-    const { getSoftwareQualityMultiplier: _g, characterStats: _c, ...state } = f.gameState;
-    out.state = state;
+    // Plain data only (the stub functions are fixture plumbing)
+    out.state = Object.fromEntries(Object.entries(f.gameState).filter(([, v]) => typeof v !== 'function' && v !== f.gameState.characterStats));
     out.randomCallsLeft = random();
     return out;
 }
