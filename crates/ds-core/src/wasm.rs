@@ -1,7 +1,7 @@
 //! `wasm-bindgen` exports. Thin: argument conversion only, logic lives in
 //! the pure modules.
 
-use crate::{bank, data_format, economy_system};
+use crate::{bank, data_format, economy_system, legal_system};
 use wasm_bindgen::prelude::*;
 
 /// Crate version, so the browser smoke test can prove the module loaded.
@@ -644,4 +644,134 @@ pub fn econ_discounted_price(price: f64) -> f64 {
 #[wasm_bindgen(js_name = econSalaryMultiplierFor)]
 pub fn econ_salary_multiplier_for(m: f64) -> f64 {
     economy_system::salary_multiplier_for(m)
+}
+
+// ---- PR5: LegalSystem rules ----
+
+#[derive(serde::Serialize)]
+struct JsLicense {
+    id: &'static str,
+    name: &'static str,
+    cost: f64,
+}
+
+#[derive(serde::Serialize)]
+struct JsLawyerTier {
+    id: &'static str,
+    name: &'static str,
+    cost: f64,
+    reduction: f64,
+}
+
+/// The license catalog (fresh array of plain objects each call).
+#[wasm_bindgen(js_name = legalLicenses)]
+pub fn legal_licenses() -> Result<JsValue, JsValue> {
+    let v: Vec<JsLicense> = legal_system::LICENSES
+        .iter()
+        .map(|l| JsLicense {
+            id: l.id,
+            name: l.name,
+            cost: l.cost,
+        })
+        .collect();
+    to_js(&v)
+}
+
+/// Lawyer retainers, cheapest first.
+#[wasm_bindgen(js_name = legalLawyerTiers)]
+pub fn legal_lawyer_tiers() -> Result<JsValue, JsValue> {
+    let v: Vec<JsLawyerTier> = legal_system::LAWYER_TIERS
+        .iter()
+        .map(|l| JsLawyerTier {
+            id: l.id,
+            name: l.name,
+            cost: l.cost,
+            reduction: l.reduction,
+        })
+        .collect();
+    to_js(&v)
+}
+
+#[wasm_bindgen(js_name = legalLawyerReduction)]
+pub fn legal_lawyer_reduction(tier: Option<String>) -> f64 {
+    legal_system::lawyer_reduction(tier.as_deref())
+}
+
+#[derive(serde::Serialize)]
+struct JsResult {
+    error: Option<&'static str>,
+    value: f64,
+}
+
+/// `{ error, value }`: error is unknown / owned / funds; value is the new money.
+#[wasm_bindgen(js_name = legalAcquireLicense)]
+pub fn legal_acquire_license(cost: Option<f64>, owned: bool, money: f64) -> Result<JsValue, JsValue> {
+    use legal_system::AcquireError as E;
+    to_js(&match legal_system::acquire_license(cost, owned, money) {
+        Ok(m) => JsResult { error: None, value: m },
+        Err(e) => JsResult {
+            error: Some(match e {
+                E::Unknown => "unknown",
+                E::AlreadyOwned => "owned",
+                E::InsufficientFunds => "funds",
+            }),
+            value: money,
+        },
+    })
+}
+
+/// `{ error, value }`: error is unknown / retained / funds; value is the retainer cost.
+#[wasm_bindgen(js_name = legalHireLawyer)]
+pub fn legal_hire_lawyer(tier: Option<String>, current: Option<String>, money: f64) -> Result<JsValue, JsValue> {
+    use legal_system::HireError as E;
+    to_js(
+        &match legal_system::hire_lawyer(tier.as_deref(), current.as_deref(), money) {
+            Ok(cost) => JsResult {
+                error: None,
+                value: cost,
+            },
+            Err(e) => JsResult {
+                error: Some(match e {
+                    E::UnknownTier => "unknown",
+                    E::AlreadyRetained => "retained",
+                    E::CannotAfford => "funds",
+                }),
+                value: 0.0,
+            },
+        },
+    )
+}
+
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+struct JsWeek {
+    audited: bool,
+    fine: f64,
+    legal_trouble: f64,
+    stored_trouble: Option<f64>,
+    money: Option<f64>,
+}
+
+#[wasm_bindgen(js_name = legalProcessWeek)]
+pub fn legal_process_week(
+    trouble: f64,
+    money: f64,
+    lawyer: Option<String>,
+    rng: &js_sys::Function,
+) -> Result<JsValue, JsValue> {
+    let w = legal_system::process_week(trouble, money, lawyer.as_deref(), &mut js_rand(rng));
+    to_js(&JsWeek {
+        audited: w.audited,
+        fine: w.fine,
+        legal_trouble: w.legal_trouble,
+        stored_trouble: w.stored_trouble,
+        money: w.money,
+    })
+}
+
+/// `[severity, legalTrouble, heat]`
+#[wasm_bindgen(js_name = legalIssue)]
+pub fn legal_issue(severity: f64, trouble: f64) -> Vec<f64> {
+    let i = legal_system::legal_issue(severity, trouble);
+    vec![i.severity, i.legal_trouble, i.heat]
 }
