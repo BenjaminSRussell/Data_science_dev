@@ -92,5 +92,10 @@ jobs:
       - uses: taiki-e/install-action@v2
         with:
           tool: wasm-pack
+      # test/unit/LowPolyGenerator.test.js runs scripts/ generators with Pillow
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r scripts/requirements.txt
       - run: npm ci
       - run: npm test
