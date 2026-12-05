@@ -26,6 +26,7 @@ lint, production build, Playwright smoke test, full vitest suite with parity.
 | `game/BankSystem.js` | 230 lines | Rust `bank` (rules); JS keeps state object, dates, messages | **Ported** (PR 2) |
 | `game/EconomySystem.js` | 555 lines | Rust `economy_system` (grading, pay, rep, tax, living costs); JS reads facts from game objects, keeps promotion event | **Ported** (PR 4) |
 | `game/LegalSystem.js` | 175 lines | Rust `legal_system` (license/lawyer catalogs, purchase checks, weekly audit, issue severity); JS keeps the license map, issue log, messages and save/load | **Ported** (PR 5) |
+| `game/Housing.js` | 108 lines | Rust `housing` (home ladder, buying, weekly rent); JS keeps the labels (`toLocaleString`) and game-state writes | **Ported** (PR 6) |
 | `utils/` (CommonUtils, ValidationUtils, StateSerializer, Positioning*) | ~1.3k lines | pure helpers → Rust; DOMUtils/Logger stay JS | next |
 | `helpers/` (Education, Map, NPC, Project, StockMarket) | ~2.6k lines | logic → Rust | planned |
 | `data/` (tasks, ranks, shop, locations, ...) | ~41.6k lines | static tables → Rust (serde) | planned |
