@@ -54,13 +54,17 @@ Web-based simulation game. Start as a Data Entry Clerk, complete data science ta
 
 - **Frontend**: Vanilla JavaScript (ES6 modules), CSS3
 - **Build Tool**: Vite
-- **C++ / WASM**: `src/cpp` only. Not loaded by the game (see below)
+- **Rust / WASM**: `crates/ds-core`, compiled with wasm-pack. Game logic is moving here from `src/js` (see `docs/RUST_CONVERSION.md`)
 - **Rendering**: PixiJS for sprites, Chart.js for data visualizations
 - **State Management**: Zustand
 - **Testing**: Vitest
 - **Storage**: LocalStorage
 
 ## Quick Start
+
+Needs Node 20+, Rust (stable, with `rustup target add wasm32-unknown-unknown`) and
+[wasm-pack](https://rustwasm.github.io/wasm-pack/). `dev`, `build` and `test` build
+the Rust core to WASM first (`npm run build:rust`).
 
 ```bash
 npm install
@@ -84,19 +88,20 @@ setting, so production hosts need them configured separately:
 - **Netlify / Cloudflare Pages:** `public/_headers` is copied into `dist/` and applies them.
 - **Vercel, nginx, S3/CloudFront, etc.:** add the same two headers in that host's config.
 - **GitHub Pages** can't set response headers. Nothing in the game needs cross-origin
-  isolation today (`src/cpp` is not loaded), so it still works there.
+  isolation today, so it still works there.
 
-### C++ / WASM core (unused)
+### Rust / WASM core
 
-`src/cpp` is not loaded by any JS. `public/wasm/` is gitignored (the
-`npm run build:wasm` output is not committed and is not part of the game).
-Live game logic is the JS systems under `src/js/` (for example `GameState.js`,
-`EconomySystem.js`, and `TaskSystem.js`).
+`crates/ds-core` holds game logic in Rust: the data-format helpers, the bank
+rules and the old C++ core (`GameState`, `DataGenerator`, `Scorer`, `Economy`,
+`TaskSystem`, same API the Emscripten build had). `src/js/wasm/core.js` loads
+it once; JS modules call it. Parity tests in `test/parity` run the same inputs
+through the original implementation and the Rust one. `test/e2e` drives the
+built game in Chromium (`npm run build && npm run test:e2e`).
 
 ```bash
-# Optional compile only. Requires the Emscripten SDK. Output is unused at runtime.
-source /path/to/emsdk/emsdk_env.sh
-npm run build:wasm
+cargo test              # Rust unit tests + C++ parity
+npm run build:rust      # WASM package into src/wasm/pkg
 ```
 
 ## Project Structure
@@ -120,11 +125,12 @@ src/
 │   ├── data/                # Game content (tasks, ranks, NPCs)
 │   └── dev/                 # Developer tools and testing
 ├── styles/                  # CSS files (modular)
-├── cpp/                     # Unused C++/WASM sources (not loaded by JS)
+├── wasm/                    # wasm-pack output of crates/ds-core (generated)
 └── assets/                  # Game assets
 
+crates/ds-core/              # Rust game core (compiled to WASM)
 scripts/                     # Build and utility scripts
-test/                        # Unit tests
+test/                        # Unit, parity (test/parity) and browser (test/e2e) tests
 ```
 
 ## Development

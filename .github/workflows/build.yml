@@ -42,6 +42,42 @@ jobs:
           tool: cargo-audit
       - run: cargo audit
 
+  # The C++ core (src/cpp) was ported to Rust and removed. Rebuild the
+  # ORIGINAL C++ from main@a26b5682, run the parity commands through it, and
+  # check test/parity/cpp_core/expected.txt (which the Rust and WASM parity
+  # tests compare against) is exactly what the C++ prints.
+  cpp-parity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Extract the original C++ sources
+        run: |
+          mkdir -p "$RUNNER_TEMP/orig/src/cpp"
+          git archive "$(git rev-parse --verify a26b5682^{commit})" src/cpp | tar -x -C "$RUNNER_TEMP/orig"
+          ls "$RUNNER_TEMP/orig/src/cpp"
+      - name: Build the C++ parity driver
+        run: |
+          O="$RUNNER_TEMP/orig/src/cpp"
+          g++ --version | head -1
+          g++ -std=c++17 -O1 -Wall -I"$O" test/parity/cpp_core/driver.cpp \
+            "$O/game_state.cpp" "$O/data_generator.cpp" "$O/task_system.cpp" "$O/scorer.cpp" "$O/economy.cpp" \
+            -o "$RUNNER_TEMP/cpp_parity"
+      - run: '"$RUNNER_TEMP/cpp_parity" < test/parity/cpp_core/commands.txt > "$RUNNER_TEMP/expected.txt"'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cpp-expected
+          path: ${{ runner.temp }}/expected.txt
+          retention-days: 7
+      - name: expected.txt matches the original C++
+        run: |
+          wc -l test/parity/cpp_core/commands.txt "$RUNNER_TEMP/expected.txt"
+          diff -u test/parity/cpp_core/expected.txt "$RUNNER_TEMP/expected.txt" | head -40
+          cmp test/parity/cpp_core/expected.txt "$RUNNER_TEMP/expected.txt"
+
   # Lint, production build (compiles the core to WASM first), then a headless
   # Chromium smoke test against the built site
   build:

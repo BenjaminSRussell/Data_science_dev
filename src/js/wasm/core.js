@@ -15,5 +15,7 @@ export const {
     coreVersion,
     isCurrencyColumn, proportionalSplit, boundedPartition,
     bankConstants, bankDeposit, bankWithdraw, bankTakeLoan, bankRepayLoan,
-    bankProcessWeeklyInterest, bankMaxLoan, bankAvailableCredit, bankAdjustCreditScore
+    bankProcessWeeklyInterest, bankMaxLoan, bankAvailableCredit, bankAdjustCreditScore,
+    // The old Emscripten core's API (src/cpp, ported to Rust)
+    GameState, DataGenerator, Scorer, Economy, TaskSystem, getVersion, initializeWASM
 } = core;
