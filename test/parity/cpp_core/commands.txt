@@ -1,0 +1,4091 @@
+reward 482436 4 1.5
+reward 442899 3 2.58
+reward 515122 0 2
+reward 284181 1 6.15
+reward 495305 -3 13.56
+reward 940095 8 0.37
+reward 335863 2 6.2
+reward 306755 -2 1.1
+reward 455236 4 16.78
+reward 234572 6 1.18
+reward 820396 0 0.1
+reward 524117 0 8.41
+reward 760764 7 0.37
+reward 702627 -1 0.1
+reward 761169 0 2.75
+reward 308743 7 14.92
+reward 24910 5 1.1
+reward 668796 7 1.5
+reward 845796 -2 8.32
+reward 793351 1 1.1
+reward 523639 -3 3.04
+reward 181654 -3 13.88
+reward 198120 -2 13.64
+reward 675451 8 15
+reward 639885 2 16.66
+reward 889248 -3 10.9
+reward 239008 8 0.1
+reward 710124 -2 0.1
+reward 578305 0 1.87
+reward 871304 7 1.1
+reward 33110 2 15
+reward 763110 8 2.75
+reward 123156 8 8
+reward 438160 3 13.27
+reward 487669 8 0.1
+reward 77934 5 4.63
+reward 803519 2 14.87
+reward 410710 6 8
+reward 356544 6 2
+reward 406341 5 1.5
+reward 767272 5 2
+reward 465046 1 8
+reward 811704 8 2
+reward 480632 4 15
+reward 696154 -2 0.1
+reward 398835 3 15
+reward 947927 0 0.37
+reward -581 7 8
+reward 392634 2 10.83
+reward 35004 7 1
+reward 396301 -2 15
+reward 270667 4 0.1
+reward 897457 8 5
+reward 89649 8 15
+reward 59486 -1 11.27
+reward 519033 6 8
+reward 67517 4 1.5
+reward 106039 -3 8
+reward 736276 6 16.23
+reward 417022 -3 1.09
+reward 176407 4 7.3
+reward 656011 8 15
+reward 483021 -1 8
+reward 407469 4 2
+reward 147598 0 1.1
+reward 692416 0 0.1
+reward 541349 7 9.34
+reward 977414 1 15
+reward 2000 0 0.37
+reward 54398 7 1
+reward 292447 6 1.5
+reward 68299 4 2
+reward 438471 0 1
+reward 466753 0 0.1
+reward 880373 8 2.31
+reward 693148 5 7.3
+reward 634727 8 1.5
+reward 179401 7 2
+reward 270575 7 9.91
+reward 429463 -1 7.3
+reward 848138 -3 0.1
+reward 517145 6 15
+reward 372118 -3 2.75
+reward 750965 -3 6.75
+reward 218197 6 15
+reward 443698 3 7.3
+reward 588574 6 3
+reward 378471 7 1.1
+reward 350757 -3 8.57
+reward 783175 -1 8
+reward 680140 4 7.3
+reward 609306 7 0.1
+reward 162710 1 0.37
+reward 460478 2 2
+reward 886585 4 8
+reward 69556 3 2.75
+reward 452730 4 9.12
+reward 462282 8 7.3
+reward 965240 -1 3
+reward 828769 8 2
+reward 10980 3 12.01
+reward 840714 -2 7.3
+reward 750537 2 1.1
+reward 529588 7 13.19
+reward 324020 3 11.8
+reward 898082 1 18.37
+reward 61338 1 0.37
+reward 62645 7 0.1
+reward 93245 5 3
+reward 445443 4 0.37
+reward 308389 8 2.75
+reward 222264 2 15
+reward 724212 0 5.26
+reward 699526 5 15
+reward 67383 -3 7.3
+reward 148467 3 16.58
+reward 770190 8 5
+reward 569658 0 11.35
+reward 360383 4 18.87
+reward 344954 8 1
+reward 437252 3 11.05
+reward 764539 8 1.18
+reward 154010 -2 2
+reward 77785 -1 9.21
+reward 924478 -2 15
+reward 753292 4 0.1
+reward 181225 -3 1.5
+reward 939475 -1 1.5
+reward 900777 0 0.37
+reward 649933 6 2
+reward 488354 4 2
+reward 222334 2 1
+reward 311813 0 7.3
+reward 268093 8 2
+reward 963773 -1 11.18
+reward 970626 0 2
+reward 747099 2 15
+reward 875266 0 1.1
+reward 112857 -3 8
+reward 423467 7 1.5
+reward 688954 6 2.75
+reward 744525 1 14.04
+reward 481713 7 3.76
+reward 298556 2 3
+reward 699074 0 10.17
+reward 892706 6 7.3
+reward 325857 0 2.75
+reward 816656 0 8
+reward 565426 8 10.35
+reward 511905 6 5
+reward 173038 -2 0.37
+reward 498468 1 3
+reward 400040 7 1
+reward 26656 4 2
+reward 775610 -3 2.75
+reward 768335 1 1.1
+reward 881244 -3 7.3
+reward 813359 6 7.3
+reward 953882 5 3
+reward 170614 3 0.37
+reward 731985 5 18.54
+reward 201231 5 3
+reward 348038 0 0.1
+reward 241593 0 15
+reward 773713 -3 2.75
+reward 136953 4 2
+reward 646006 4 3
+reward 709104 1 10.44
+reward 931015 7 15
+reward 347351 4 3
+reward 744742 -3 4.24
+reward 595760 8 2.75
+reward 46617 0 2.75
+reward 990194 2 0.37
+reward 399200 6 19.87
+reward 398596 0 5
+reward 778567 2 0.37
+reward 263793 5 14.56
+reward 41172 -2 5
+reward 846772 2 15.13
+reward 395285 0 2.75
+reward 78769 4 15
+reward 928143 -1 8.24
+reward 933625 4 5.54
+reward 75401 1 3
+reward 280504 0 0.37
+reward 318329 -3 1
+reward 411715 0 0.37
+reward 23177 5 0.37
+reward 147088 6 0.37
+reward 798043 8 15
+reward 730816 0 2
+reward 5376 -3 3
+reward 979637 4 12.78
+reward 896735 2 1.87
+reward 284527 6 8
+reward 914338 5 2.75
+reward 171008 4 7.3
+reward 86423 6 7.75
+reward 916517 1 2
+reward 774971 -2 7.3
+reward 470924 5 1
+reward 687158 3 1
+reward 147083 5 1
+reward 971687 6 0.1
+reward 389660 7 15
+reward 101449 5 5
+reward 152168 -1 0.37
+reward 382344 4 5
+reward 856622 2 0.37
+reward 205634 5 1.1
+reward 775360 5 19.83
+reward 976238 3 5
+reward 41047 -1 5
+reward 409390 4 7.3
+reward 236816 -3 12.94
+reward 978991 0 2.72
+reward 807829 6 15
+reward 337737 0 15
+reward 367378 -1 15
+reward 938474 4 0.1
+reward 806231 -1 2
+reward 144765 5 4.14
+reward 955329 2 8
+reward 348141 7 8
+reward 388798 6 6.77
+reward 420668 0 1.5
+reward 863962 6 1.5
+reward 990642 6 14.07
+reward 981645 -2 18.35
+reward 896378 6 2.75
+reward 817672 6 2
+reward 127972 0 11.12
+reward 116452 -1 6.2
+reward 684144 4 14.22
+reward 856507 -2 1.1
+reward 88477 5 7.3
+reward 457603 6 0.1
+reward 132691 1 6.46
+reward 726727 -1 2.75
+reward 582793 1 12.84
+reward 468814 5 16.7
+reward 820405 -3 8
+reward 530657 7 1.5
+reward 176542 7 2.56
+reward 107862 5 3
+reward 982394 0 3
+reward 30327 1 5
+reward 135202 -3 16.03
+reward 545756 -3 7.3
+reward 69053 -2 5
+reward 694948 6 10.61
+reward 200593 0 1
+reward 843433 5 15.5
+reward 291582 8 1
+reward 562678 0 1.1
+reward 640346 2 0.1
+reward 56856 -1 18.63
+reward 722913 -1 8
+reward 800344 2 2.75
+reward 668001 -2 3
+reward 741753 8 0.11
+reward 115103 -2 16.09
+reward 922353 6 3
+reward 813225 -3 1.5
+reward 227846 1 1
+reward 407179 4 3.63
+reward 146988 4 19.21
+reward 547842 5 1.5
+reward 434088 -1 9.29
+reward 390320 -2 19.53
+reward 588140 5 15
+reward 130658 5 0.49
+reward 295921 5 16.59
+reward 400145 4 5.85
+reward 772608 -3 2
+reward 302887 -1 9.23
+reward 386026 0 15
+reward 76870 5 1.5
+reward 218928 0 5
+reward 91091 3 13.41
+reward 341787 3 0.94
+reward 25880 1 10.07
+reward 775963 3 15.76
+reward 836605 2 2.75
+reward 566740 -3 0.56
+reward 463381 8 15
+reward 812714 8 13.03
+reward 423680 1 7.3
+reward 142463 8 3
+reward 34454 0 8
+reward 423949 5 1.1
+reward 478779 6 15
+reward 424987 5 18.35
+reward 21342 1 9.48
+reward 689371 2 5
+reward 317133 7 3
+reward 486466 -1 2.75
+reward 152553 -1 17.5
+reward 773580 3 9.42
+reward 275010 -1 12.3
+reward 513299 5 1.5
+reward 678064 -1 3
+reward 791920 6 3
+reward 857371 6 7.3
+reward 204177 0 2.75
+reward 933161 1 15
+reward 550813 6 11.39
+reward 559959 6 8.63
+reward 928048 7 1
+reward 413660 0 1.5
+reward 904714 6 3
+reward 84573 1 13.01
+reward 370661 -2 3
+reward 181383 -3 15
+reward 580819 1 0.1
+reward 467395 -1 2.75
+reward 987096 -3 2
+reward 194217 2 1
+reward 514871 1 3
+reward 54753 5 0.1
+reward 201610 -3 19.73
+reward 678316 1 2
+reward 954740 1 3
+reward 994809 1 0.1
+reward 232875 3 16.06
+reward 179961 4 1.1
+reward 68273 4 1.5
+reward 262403 8 1.5
+reward 944956 0 7.3
+reward 340883 7 3
+reward 839518 3 7.5
+reward 822677 -2 3.55
+reward 53100 -2 0.1
+reward 941211 6 8.92
+reward 932854 6 5
+reward 992670 7 3
+reward 669916 -3 19.44
+reward 862726 1 9.75
+reward 802727 3 8
+reward 479439 -3 3
+reward 927431 5 2
+reward 369174 4 8
+reward 685524 2 0.1
+reward 752256 4 3
+reward 25395 5 0.1
+reward 94078 7 2
+reward 425616 1 14.33
+reward 620520 1 17.32
+reward 16401 1 2.75
+reward 346553 -1 0.1
+reward 228410 7 0.37
+reward 365506 8 5
+reward 750959 -3 13.3
+reward 913917 -1 10.18
+reward 686505 2 8
+reward 807655 1 1.97
+reward 851793 4 5
+reward 287442 8 2.75
+reward 46013 -1 15
+reward 375478 7 16.38
+reward 292672 7 3
+reward 957732 2 2
+reward 642245 1 17.24
+reward 2255 -2 15
+reward 122619 4 1
+reward 285303 6 15.6
+reward 947370 3 15
+reward 548363 -3 19.97
+reward 376259 6 14.15
+reward 38963 1 5
+reward 599624 2 1.5
+reward 197917 6 2
+reward 479439 0 3
+reward 203820 6 0.91
+reward 357525 6 7.3
+reward 53865 2 1
+reward 140081 -1 3.66
+reward 710659 0 0.1
+reward 656297 -2 2.69
+reward 954634 1 1
+reward 610720 8 1.1
+reward 47263 -1 2
+reward 935900 3 8.83
+reward 965830 3 3
+reward 153773 8 0.89
+reward 442023 -1 18.37
+reward 106609 7 2
+reward 355539 2 1
+reward 219576 -3 1
+reward 453973 -2 5.54
+reward 552721 1 1.1
+reward 961890 -2 0.37
+reward 532838 8 19.16
+reward 64915 6 10.37
+reward 338640 -2 10.57
+reward 374588 6 5
+reward 391693 2 7.07
+reward 315870 1 0.1
+reward 561045 1 8.94
+reward 213033 -3 16.15
+reward 890912 7 15
+reward 497842 8 2.75
+reward 72058 8 1
+reward 470384 -1 5
+reward 319309 5 1.09
+reward 240506 6 3.37
+reward 762890 3 3
+reward 834552 3 8
+reward 288948 -2 0.1
+reward 297374 6 0.37
+reward 765651 1 0.37
+reward 75847 6 1.5
+reward 814077 8 1
+reward 673248 0 2
+reward 648350 8 0.1
+reward 721407 -3 3.01
+reward 15311 -2 14.78
+reward 787053 -2 0.1
+reward 696174 7 2.75
+reward 172419 -1 0.54
+reward 139624 3 3.27
+reward 204684 4 1.1
+reward 140288 6 1.5
+reward 48067 7 0.1
+reward 696198 -2 8
+reward 739970 4 2.75
+reward 714988 -2 5
+reward 68069 4 15
+reward 246108 6 3
+reward 77210 -2 0.1
+reward 905904 6 15
+reward 582180 8 2.27
+reward 633355 5 1.1
+reward 853915 8 1.5
+reward 907059 3 13.76
+reward 743347 -1 3
+reward 729445 0 7.3
+reward 277732 0 3
+reward 484401 4 2
+reward 981598 -1 8
+reward 76948 0 7.62
+reward 235189 5 5
+reward 790235 3 0.03
+reward 951764 -2 17.52
+reward 885875 6 19.06
+reward 754644 0 13.25
+reward 256023 7 2.75
+reward 847642 8 0.37
+reward 696688 4 3
+reward 146118 0 1.1
+reward 61468 4 2.75
+reward 545482 2 3
+reward 769197 3 2
+reward 536899 7 0.1
+reward 341192 7 1.5
+reward 618075 6 5
+reward 759260 4 15
+reward 154648 0 2
+reward 446435 3 16.47
+reward 324977 4 7.3
+reward 907181 -1 13.14
+reward 647310 -1 1.5
+reward 615224 2 3.36
+reward 834224 0 8
+reward 772598 1 5
+reward 771510 0 0.1
+reward 63777 6 1.1
+reward 733584 5 0.37
+reward 145810 5 1.1
+reward 404281 -1 0.1
+reward 177925 6 1
+reward 585708 5 5
+reward 10816 4 1.1
+reward 695051 3 3
+reward 602041 4 13.27
+reward 855867 0 2.08
+reward 45029 2 0.1
+reward 297131 0 1.1
+reward 915430 6 5
+reward 210305 0 1.1
+reward 455382 4 1
+reward 611381 -1 19.18
+reward 809906 -2 1.54
+reward 332915 8 0.37
+reward 183054 1 8
+reward 948287 2 10.71
+reward 865652 2 19.3
+reward 340284 8 7.3
+reward 928831 7 1.5
+reward 956922 4 15
+reward 578978 -3 1
+reward 731991 0 13.83
+reward 432172 -3 0.37
+reward 93609 -1 0.1
+reward 808022 6 15
+reward 103615 -1 15
+reward 462003 3 19.38
+reward 349377 1 3
+reward 687795 5 16.49
+reward 342523 0 13.51
+reward 885776 0 1
+reward 984393 -3 7.54
+reward 252528 1 15
+reward 938233 4 1.5
+reward 645115 -2 13.82
+reward 887539 3 0.37
+reward 29 0 0.37
+reward 239602 6 1.5
+reward 664422 8 1.5
+reward 951069 1 3.26
+reward 241789 5 3
+reward 21329 8 2.75
+reward 557456 8 2.75
+reward 422083 7 18.76
+reward 507848 5 10.19
+reward 946922 -1 3
+reward 692909 3 5
+reward 587136 8 0.1
+reward 401926 1 0.55
+reward 897551 1 7.3
+reward 321013 3 3
+reward 276943 8 0.37
+reward 930064 -2 7.3
+reward 225225 1 11.57
+reward 317864 4 2.75
+reward 44232 8 7.3
+reward 8285 4 0.1
+reward 451893 5 8
+reward 468031 0 11.92
+reward 866845 -1 15
+reward 758971 3 7.25
+reward 574050 -2 2.08
+reward 878822 8 8
+reward 658592 5 7.3
+reward 999158 -2 1.5
+reward 122235 -2 15
+reward 906688 6 2
+reward 123001 0 0.1
+reward 778087 5 0.1
+reward 861667 8 0.54
+reward 21721 1 18.66
+reward 177152 2 5
+reward 172788 4 7.3
+reward 963936 4 2.75
+reward 170197 3 1
+reward 339611 -1 11.92
+reward 917344 2 1.1
+reward 86608 -3 7.3
+reward 175111 -1 1.1
+reward 316855 7 3
+reward 43292 3 0.37
+reward 466216 7 18.06
+reward 707131 0 15
+reward 51024 2 18.74
+reward 349703 0 3
+reward 422636 5 11.79
+reward 822318 1 8.74
+reward 490133 0 1
+reward 592617 5 0.37
+reward 624792 -3 1.5
+reward 225803 -2 3
+reward 733802 6 14.48
+reward 344156 2 15
+reward 705954 2 0.37
+reward 143547 8 1.5
+reward 562725 1 0.75
+reward 77044 -3 0.37
+reward 220658 -3 1.1
+reward 742395 -2 1.1
+reward 630102 2 13.36
+reward 407423 2 1
+reward 213607 0 1
+reward 484127 -1 16.84
+reward 494843 -3 1.1
+reward 666597 6 2.75
+reward 104529 -2 6.16
+reward 280214 3 5
+reward 86948 3 1.88
+reward 624388 -2 8
+reward 951201 6 1
+reward 896935 4 1
+reward 562190 4 8
+reward 888879 1 3
+reward 174915 1 15
+reward 568927 6 3
+reward 498720 7 4.66
+reward 167345 7 1.1
+reward 320362 -1 15
+reward 549873 6 19.48
+reward 36281 -1 8
+reward 985301 -2 0.1
+reward 874969 7 8
+reward 788713 7 5
+reward 444661 8 19.89
+reward 869615 2 3
+reward 841461 0 0.36
+reward 204392 8 2.75
+reward 514901 2 11.76
+reward 821606 8 0.37
+rep 6
+rep 5
+rep -4
+rep 5
+rep 3
+rep 3
+rep -2
+rep 2
+rep 1
+rep 9
+rep 8
+rep -5
+rep 2
+rep -4
+rep -2
+rep -2
+rep 1
+rep -5
+rep 1
+rep -3
+rep -5
+rep -1
+rep 1
+rep 0
+rep -2
+rep -1
+rep -5
+rep -2
+rep 5
+rep 3
+rep 4
+rep 2
+rep 0
+rep 5
+rep 7
+rep 2
+rep 0
+rep 2
+rep 7
+rep -2
+salary -1
+salary 8
+salary 3
+salary 0
+salary -3
+salary 2
+salary 5
+salary -2
+salary -1
+salary -3
+salary 7
+salary -2
+salary 2
+salary -2
+salary 5
+salary 7
+salary 4
+salary 9
+salary 9
+salary 6
+salary 1
+salary 5
+salary 1
+salary 7
+salary 6
+salary 0
+salary 6
+salary 5
+salary -3
+salary 5
+salary 9
+salary 5
+salary -2
+salary 8
+salary 4
+salary -1
+salary 8
+salary 3
+salary -3
+salary -1
+required 1
+required -3
+required -1
+required 6
+required -1
+required -3
+required 7
+required 1
+required 3
+required 8
+required 0
+required 6
+required 4
+required -3
+required 3
+required -2
+required 8
+required 1
+required -1
+required 3
+required 9
+required 4
+required -1
+required 0
+required 5
+required 2
+required 5
+required 1
+required 3
+required -3
+required 8
+required -1
+required 7
+required 7
+required -3
+required 6
+required 2
+required 1
+required 8
+required 1
+promote 4956 1
+promote 1470 5
+promote 757 7
+promote 100 -1
+promote 3062 1
+promote 4999 0
+promote 4999 4
+promote 1200 6
+promote 4999 2
+promote 2525 0
+promote 783 4
+promote 2920 6
+promote 5593 5
+promote 100 3
+promote 100 6
+promote 2210 3
+promote 0 5
+promote 2252 4
+promote 3997 5
+promote 600 6
+promote 4680 4
+promote 1199 7
+promote 269 -1
+promote 2757 -2
+promote 2500 1
+promote 5000 4
+promote 100 8
+promote 99 3
+promote 99 4
+promote 100 6
+promote 99 0
+promote 100 8
+promote 5000 3
+promote 5000 5
+promote 978 4
+promote 537 1
+promote 2499 1
+promote 5563 3
+promote 5000 4
+promote 2500 -1
+promote 5000 2
+promote 3656 -2
+promote 600 0
+promote 0 2
+promote 4918 1
+promote 3894 5
+promote 1200 8
+promote 300 3
+promote 5084 0
+promote 1088 5
+promote 100 2
+promote 1457 3
+promote 5000 -2
+promote -18 2
+promote 2500 4
+promote 2342 -2
+promote 5891 8
+promote 1200 -2
+promote 3339 1
+promote 600 3
+promote 300 7
+promote 5089 5
+promote 4999 1
+promote 599 3
+promote 2499 6
+promote 2801 7
+promote 3291 -2
+promote 2499 8
+promote 99 3
+promote 12 8
+promote 4443 2
+promote 1462 5
+promote 299 8
+promote 599 7
+promote 1199 2
+promote 1199 6
+promote 4311 2
+promote 1634 -1
+promote 3019 8
+promote 5397 2
+promote 299 6
+promote 2499 7
+promote 4880 -2
+promote 0 2
+promote 300 -2
+promote 350 -1
+promote 5175 3
+promote 2499 4
+promote 1199 -2
+promote 299 1
+promote 2499 0
+promote 600 0
+promote 24 1
+promote 600 1
+promote 1200 4
+promote 479 8
+promote 99 5
+promote 5250 0
+promote 5858 -2
+promote 5247 0
+promote 0 2
+promote 299 -1
+promote -74 5
+promote 4714 5
+promote 5213 -1
+promote 3409 6
+promote 3799 0
+promote 599 6
+promote 600 2
+promote 0 2
+promote 100 6
+promote 299 2
+promote 1205 8
+promote 599 0
+promote 5957 1
+promote 2994 0
+promote 1927 2
+promote 4267 8
+promote 3849 -2
+promote 5997 7
+promote 5706 5
+promote 4566 6
+promote 100 -1
+promote 670 0
+promote 600 4
+promote 1482 8
+promote 100 1
+promote 3243 7
+promote 1200 8
+promote 91 7
+promote 2499 -2
+promote 2347 1
+promote 300 5
+promote 108 6
+promote 5060 5
+promote 2500 6
+promote 2549 1
+promote 3369 -1
+promote 1199 1
+promote 741 8
+promote 5992 3
+promote 57 7
+promote 599 1
+promote 5000 3
+promote 0 0
+promote 4892 7
+promote 2499 1
+promote 5000 5
+promote 5512 1
+promote 99 7
+promote 1199 2
+promote 2499 1
+promote 2500 0
+promote 508 3
+promote 3816 -1
+promote 4652 6
+promote 2500 2
+promote 599 0
+promote 2349 6
+promote 3740 5
+promote 2500 2
+promote 1200 4
+promote 3420 2
+promote 2066 7
+promote 299 0
+promote 3951 3
+promote 3039 8
+promote 2503 -1
+promote 1200 2
+promote 5000 2
+promote 4634 4
+promote 1199 7
+promote 300 8
+promote 4499 4
+promote 299 4
+promote 2010 8
+promote 600 6
+promote 1200 -2
+promote 0 0
+promote 5201 3
+promote 2203 0
+promote 1200 2
+promote 3832 7
+promote 5678 2
+promote 743 4
+promote 5000 2
+promote 2225 1
+promote 4999 5
+promote 2500 2
+promote 99 3
+promote 355 0
+promote 1502 0
+promote 2499 7
+promote 299 5
+promote 1053 6
+promote 5491 6
+promote 1199 -2
+promote 4842 2
+promote 4068 3
+promote 4999 3
+promote 600 0
+promote 299 -1
+promote 0 0
+promote 3937 1
+promote 600 -2
+promote 594 0
+promote 600 0
+promote 2882 7
+promote 2665 2
+promote 3283 8
+promote 5000 0
+promote 3509 8
+promote 4999 -1
+promote 3786 7
+promote 1199 0
+promote 1200 6
+promote 5974 -2
+promote 300 1
+promote 2499 8
+promote 1496 -2
+promote -70 5
+promote 99 -2
+promote 2500 6
+promote 5000 -2
+promote 998 5
+promote 1200 6
+promote 1200 5
+promote 4082 3
+promote 2500 -1
+promote 100 8
+promote 1199 4
+promote 100 6
+promote 599 1
+promote 0 7
+promote 1773 7
+promote 1200 6
+promote 3499 8
+promote 5527 3
+promote 4765 2
+promote 299 4
+promote 2500 3
+promote 5271 8
+promote 100 3
+promote 1343 4
+promote 599 -1
+promote 3301 8
+promote 2837 0
+promote 599 7
+promote 100 4
+promote 2499 2
+promote 5576 7
+promote 1967 8
+promote 299 4
+promote 2499 -1
+promote 1748 1
+promote 3345 1
+promote 299 1
+promote 1306 -1
+promote 4999 1
+promote 600 5
+promote 2304 2
+promote 599 5
+promote 5897 5
+promote 3034 -2
+promote 299 3
+promote 2500 2
+promote 5000 5
+promote 100 0
+promote 1199 -2
+promote 5895 3
+promote 115 4
+promote 3557 0
+promote 600 -2
+promote 323 0
+promote 5007 8
+promote 2500 6
+promote 5718 -1
+promote 2499 -1
+promote 873 6
+promote 4917 1
+promote 99 1
+promote 5000 1
+promote 299 5
+promote 862 1
+promote 5000 1
+promote 600 5
+promote 299 0
+promote 299 5
+promote 5493 6
+promote 256 2
+promote 3714 6
+promote 2499 7
+promote 1150 5
+promote 100 7
+promote 99 8
+promote 1200 4
+promote 300 4
+promote 3724 1
+promote 5125 7
+promote 0 5
+difficulty 3
+difficulty 2147483647
+difficulty 2147483647
+difficulty 2147483647
+difficulty -8
+difficulty -2147483648
+difficulty 9
+difficulty -2147483648
+difficulty 2147483647
+difficulty 0
+difficulty -2147483648
+difficulty 5
+difficulty 2147483647
+difficulty -7
+difficulty 12
+difficulty 2147483647
+difficulty -8
+difficulty -2147483648
+difficulty -2147483648
+difficulty 7
+difficulty 2147483647
+difficulty 2147483647
+difficulty -1
+difficulty 2147483647
+difficulty 2147483647
+difficulty -2147483648
+difficulty 2147483647
+difficulty -2147483648
+difficulty -2147483648
+difficulty 8
+difficulty -2
+difficulty -2147483648
+difficulty -2147483648
+difficulty 2147483647
+difficulty 2147483647
+difficulty -6
+difficulty -4
+difficulty 2147483647
+difficulty 10
+difficulty 2147483647
+difficulty -2147483648
+difficulty 10
+difficulty 2147483647
+difficulty -2147483648
+difficulty -9
+difficulty 2147483647
+difficulty 3
+difficulty 2147483647
+difficulty 2147483647
+difficulty 9
+difficulty -2
+difficulty -2147483648
+difficulty -7
+difficulty -2147483648
+difficulty 11
+difficulty -2147483648
+difficulty -2147483648
+difficulty 6
+difficulty 2147483647
+difficulty -2147483648
+base 93
+base -570
+base 219
+base 835
+base 487
+base 695
+base -190
+base -35
+base -539
+base 691
+base 600
+base -867
+base -55
+base 871
+base 384
+base -70
+base -741
+base 839
+base -299
+base 595
+base 329
+base -80
+base -628
+base -81
+base -706
+base -699
+base -776
+base -431
+base -147
+base -262
+base -236
+base 142
+base 341
+base -788
+base 463
+base -615
+base 410
+base -274
+base -248
+base -956
+base 470
+base 714
+base 975
+base 19
+base -620
+base -983
+base -613
+base 531
+base -95
+base 435
+base 160
+base -205
+base -835
+base -653
+base -125
+base 839
+base 100
+base -770
+base 571
+base 827
+potential 1 4
+potential 2 5
+potential 8 -3
+potential 5 -3
+potential -2 0
+potential 7 2
+potential 1 -2
+potential -1 4
+potential 3 -4
+potential -2 10
+potential 6 9
+potential -2 4
+potential 5 5
+potential 4 6
+potential 7 -2
+potential 1 5
+potential 3 5
+potential 0 2
+potential 3 4
+potential 7 2
+potential 6 -3
+potential 3 -1
+potential 6 -4
+potential 1 7
+potential 6 -2
+potential 6 -5
+potential 2 -2
+potential 4 4
+potential 3 -1
+potential 0 9
+potential 7 3
+potential 6 4
+potential 8 5
+potential 8 10
+potential 4 4
+potential 8 -1
+potential 1 -5
+potential -1 9
+potential 1 -2
+potential 8 -5
+potential -1 4
+potential 2 0
+potential 2 7
+potential -2 2
+potential 8 0
+potential 7 5
+potential 1 9
+potential 4 5
+potential 0 10
+potential 2 3
+potential 3 9
+potential 7 -3
+potential 7 8
+potential 8 -2
+potential 1 -4
+potential 4 5
+potential -2 8
+potential 4 -2
+potential 3 -4
+potential 6 6
+potential 0 1
+potential 7 7
+potential 8 -1
+potential 7 -4
+potential 3 -4
+potential 8 9
+potential 1 -3
+potential 0 4
+potential -1 -4
+potential -2 8
+potential 2 6
+potential 2 5
+potential 8 0
+potential 0 10
+potential 5 7
+potential 3 5
+potential -1 3
+potential 1 8
+potential -2 -4
+potential 3 1
+potential 6 9
+potential 4 8
+potential 0 7
+potential 8 1
+potential 5 -5
+potential 0 1
+potential 5 -2
+potential -1 -1
+potential 5 -5
+potential -2 7
+potential -1 5
+potential 7 -5
+potential 5 6
+potential 3 7
+potential 2 -4
+potential 6 5
+potential 2 -3
+potential 7 8
+potential 3 -2
+potential 8 -4
+potential 7 -4
+potential 7 -3
+potential 1 7
+potential 7 1
+potential 6 4
+potential 8 7
+potential 8 -1
+potential 7 3
+potential -2 10
+potential -1 -4
+potential 7 8
+potential 7 -3
+potential 3 7
+potential 3 -3
+potential -2 0
+potential 8 3
+potential -2 8
+potential 2 -3
+potential 1 7
+potential -2 9
+potential 1 6
+potential 7 6
+potential 6 -2
+potential -1 5
+potential 3 5
+potential 6 5
+potential -2 2
+potential -2 9
+potential 4 -1
+potential 6 -1
+potential 3 7
+potential 3 0
+potential 4 -3
+potential 0 9
+potential 6 7
+potential 3 9
+potential 8 -5
+potential -1 2
+potential 7 9
+potential 3 0
+potential -2 -3
+potential 7 -1
+potential 6 4
+potential 4 1
+potential 2 0
+potential 4 -3
+potential 1 5
+potential 1 6
+potential 5 9
+potential 6 -5
+potential 5 9
+potential -1 9
+potential 4 3
+potential 1 5
+potential 8 10
+potential 0 -1
+potential 3 5
+potential 5 8
+potential 5 -3
+potential 3 0
+potential -1 -1
+potential 6 8
+potential -1 3
+potential 1 6
+potential -2 8
+potential 1 6
+potential 7 5
+potential 8 5
+potential 6 4
+potential 2 7
+potential 3 9
+potential 7 8
+potential 0 3
+potential 2 1
+potential 0 -5
+potential 1 0
+potential 5 8
+potential 3 -3
+potential -1 8
+potential -1 5
+potential 2 4
+potential 4 3
+potential 4 5
+potential 1 0
+potential 5 6
+potential 5 -4
+potential 8 9
+potential 0 -1
+potential 8 -3
+potential 2 9
+potential -2 -1
+potential 3 1
+potential 6 0
+potential 3 6
+potential 4 -1
+potential -2 -5
+potential 4 1
+potential 6 6
+potential 6 -4
+potential -2 7
+timelimit 5
+timelimit 0
+timelimit 3
+timelimit 7
+timelimit -2
+timelimit -2
+timelimit 7
+timelimit 6
+timelimit 1
+timelimit 0
+timelimit -2
+timelimit 6
+timelimit 2
+timelimit 3
+timelimit 4
+timelimit 7
+timelimit 1
+timelimit -1
+timelimit 4
+timelimit 0
+timelimit 7
+timelimit 1
+timelimit 6
+timelimit 0
+timelimit 2
+timelimit 4
+timelimit 6
+timelimit 3
+timelimit 1
+timelimit 1
+timelimit 6
+timelimit -2
+timelimit -3
+timelimit -1
+timelimit 2
+timelimit -3
+timelimit 5
+timelimit 6
+timelimit 1
+timelimit 1
+combine -5 144 156
+combine 239 198 -23
+combine 134 120 67
+combine -124 272 39
+combine 225 90 6
+combine 159 294 88
+combine 217 -195 69
+combine -35 -7 153
+combine -95 142 -200
+combine 53 209 80
+combine 136 129 86
+combine 80 -161 -109
+combine -177 -41 127
+combine 280 91 -44
+combine 122 168 299
+combine 63 33 216
+combine 135 -17 -188
+combine -159 117 265
+combine 81 38 103
+combine 155 264 232
+combine 218 24 -167
+combine 110 74 238
+combine -176 182 282
+combine 244 -98 -75
+combine -121 73 -46
+combine -51 278 -161
+combine -61 -54 -7
+combine -51 -117 171
+combine 16 154 291
+combine -50 -53 -138
+combine -36 27 295
+combine 74 89 256
+combine 67 115 -99
+combine -134 -163 -39
+combine 178 287 -120
+combine -122 65 58
+combine 193 -3 70
+combine -93 155 199
+combine -98 105 -13
+combine 124 -185 -106
+combine 169 74 -183
+combine -114 36 -61
+combine 191 -109 -30
+combine 245 -74 238
+combine -157 227 3
+combine 91 12 124
+combine -148 -106 22
+combine -76 -44 -199
+combine -135 -161 -2
+combine 71 203 -43
+combine 49 75 178
+combine 276 89 -161
+combine -154 -76 57
+combine 245 0 -165
+combine 82 -92 102
+combine 132 -43 -72
+combine 158 -80 96
+combine 120 214 113
+combine 206 -182 145
+combine 290 -12 8
+combine 248 128 -147
+combine -65 233 26
+combine 21 -155 -110
+combine 209 102 3
+combine 249 -137 33
+combine 263 262 -7
+combine 129 -48 -71
+combine 300 -193 50
+combine 226 69 -96
+combine 279 -73 -145
+combine 296 -145 -63
+combine -108 -6 -42
+combine 209 287 -94
+combine -166 281 -13
+combine 9 180 199
+combine -180 -92 2
+combine 288 -23 98
+combine 192 122 161
+combine -90 136 97
+combine 82 44 280
+combine 144 157 201
+combine 143 2 13
+combine 151 -88 -87
+combine -114 -119 -97
+combine 264 198 -41
+combine 244 -37 154
+combine -71 -154 249
+combine 6 246 21
+combine 222 -86 164
+combine 89 163 86
+combine 63 15 222
+combine -99 116 -162
+combine -121 -64 126
+combine 106 216 109
+combine 261 2 47
+combine -87 74 59
+combine 179 -110 -137
+combine -183 -191 133
+combine -150 281 246
+combine 224 -68 -65
+combine -108 -135 -106
+combine 168 44 4
+combine 36 20 250
+combine 280 19 -176
+combine 253 277 50
+combine 118 -119 178
+combine 140 57 202
+combine 289 -21 194
+combine 199 -9 -110
+combine -26 241 276
+combine 194 266 203
+combine 0 -189 202
+combine -145 279 193
+combine -22 257 26
+combine 298 89 -30
+combine -11 -190 253
+combine 48 -50 6
+combine 249 175 13
+combine 275 204 -40
+combine 6 93 -126
+combine -152 -101 223
+combine 15 241 86
+combine 34 247 -38
+combine -104 -167 -87
+combine 157 17 -48
+combine -51 -65 -81
+combine -144 200 171
+combine 294 108 -81
+combine 87 286 130
+combine 147 38 117
+combine -69 -155 -6
+combine 26 237 190
+combine -48 -196 -97
+combine 183 -104 -99
+combine 203 221 -38
+combine -142 158 -81
+combine 54 -121 -9
+combine -49 -109 -134
+combine -34 213 -167
+combine 231 -36 256
+combine 35 157 -26
+combine 60 155 243
+combine 297 -57 122
+combine 20 283 109
+combine -89 144 224
+combine 255 -156 -177
+combine -25 -88 140
+combine 57 -111 39
+combine 162 89 98
+combine 296 -45 194
+combine 81 -164 -101
+combine -120 -68 -189
+combine -119 111 -124
+combine -28 291 -43
+combine 31 -81 -44
+combine 201 -149 11
+combine -137 2 288
+combine 124 -142 -43
+combine 237 -126 -43
+combine -54 -167 135
+combine 299 186 -6
+combine -109 -194 31
+combine 70 209 -174
+combine 279 -41 154
+combine 136 86 3
+combine -10 194 1
+combine -134 58 43
+combine 149 -82 -185
+combine -83 -38 -103
+combine -13 226 -179
+combine -88 108 -168
+combine 118 -196 -188
+combine 80 -135 97
+combine 168 137 57
+combine -122 35 -172
+combine 104 171 -82
+combine 31 -116 103
+combine 67 239 -115
+combine 95 211 209
+combine -127 199 118
+combine 236 112 -52
+combine 244 -42 -90
+combine 87 12 214
+combine 122 134 199
+combine -84 233 -147
+combine -70 -126 8
+combine 264 172 51
+combine -52 108 106
+combine 90 250 279
+combine -139 -163 118
+combine 245 106 -7
+combine 32 287 -75
+combine -6 -2 1
+combine 95 150 11
+combine 21 66 -170
+combine 226 26 -68
+combine 209 169 184
+combine -70 -47 190
+combine 225 244 -41
+combine 173 -70 -178
+combine 212 -157 -136
+combine 274 188 -183
+combine 185 110 -87
+combine 260 -97 263
+combine 250 230 -185
+combine 65 -37 -59
+combine 25 -89 112
+combine -136 -2 -34
+combine 238 99 107
+combine -2 71 274
+combine 233 291 272
+combine -50 -58 -61
+combine 134 238 71
+combine 237 -11 -148
+combine 50 4 -121
+combine 73 -15 22
+combine 158 101 72
+combine 192 223 293
+combine 186 26 -161
+combine -39 -194 -43
+combine -14 205 -83
+combine -6 -88 184
+combine -140 68 -38
+combine -51 91 98
+combine 66 108 235
+combine 134 -173 90
+combine 196 -26 -117
+combine 278 162 52
+combine 199 -77 145
+combine -85 -25 -186
+combine -74 162 -171
+combine 146 -5 250
+combine 130 -1 299
+combine -195 279 277
+combine -142 15 -82
+combine -17 -140 -163
+combine 38 -127 -5
+combine -10 151 -197
+combine 182 -2 98
+combine -36 106 188
+combine 110 -153 -82
+combine -171 266 191
+combine 164 -164 253
+combine -1 -147 -47
+combine -96 259 1
+combine 106 240 197
+combine -68 195 268
+combine -85 -151 -87
+combine 187 290 -145
+combine -19 -126 -28
+combine -148 150 -139
+combine 59 -130 10
+combine -40 -163 -58
+combine 63 221 170
+combine 66 270 270
+combine 18 297 68
+combine 24 -81 102
+combine 203 -17 -52
+combine 55 188 144
+combine 44 -169 -97
+combine -86 11 100
+combine -119 -17 -112
+combine 84 32 -65
+combine -36 -90 297
+combine -184 166 -10
+combine -151 166 -199
+combine 143 -99 267
+combine -64 -76 196
+combine 264 231 300
+combine 12 101 -97
+combine 283 -150 -85
+combine 66 103 221
+combine 58 126 251
+combine -119 122 -44
+combine -31 282 -35
+combine 147 -140 41
+combine -34 -193 201
+combine -199 5 291
+combine -22 254 235
+combine 101 32 -159
+combine 227 141 -168
+combine 291 205 -109
+combine -68 -67 147
+combine -164 150 135
+combine -79 265 212
+combine 16 0 -112
+combine -46 101 17
+combine -143 121 -28
+combine 170 28 87
+combine 164 221 195
+combine -128 -29 151
+combine 190 163 -126
+combine 140 87 -148
+combine 52 76 18
+combine 289 114 -181
+combine -123 57 -170
+combine 141 134 -161
+combine 245 0 -32
+combine 257 62 -187
+combine 14 172 278
+combine 234 74 -120
+combine 57 54 -108
+combine 176 208 177
+combine -66 -175 173
+combine 267 126 -49
+combine -174 -40 240
+combine 72 249 -173
+combine 247 -48 80
+combine 123 -149 -195
+combine -20 -126 -4
+combine 213 126 224
+combine 0 -143 156
+combine 179 28 188
+combine 26 -58 -110
+combine 111 -40 35
+combine 107 120 -115
+combine 291 73 31
+combine -171 -15 87
+combine 188 -2 155
+combine -190 245 -40
+combine 289 29 12
+combine -107 -77 250
+combine 193 7 26
+combine 104 239 252
+combine -134 -149 101
+combine -195 -53 97
+combine -67 213 -11
+combine -44 109 98
+combine -135 117 23
+combine -143 -39 -190
+combine 77 86 234
+combine 256 -142 190
+combine -186 175 -107
+combine 82 60 97
+combine 58 -32 218
+combine 168 -103 54
+combine 28 276 144
+combine 201 129 -27
+combine -10 131 -166
+combine 221 141 285
+combine -183 13 -161
+combine 92 137 -149
+combine 33 -60 -5
+combine 35 178 194
+combine 152 294 -111
+combine 244 225 276
+combine 287 -154 248
+combine 135 248 -147
+combine 13 277 143
+combine 73 68 10
+combine 299 -149 283
+combine -117 -58 269
+combine -64 -6 -95
+combine -51 189 237
+combine 117 -153 222
+combine -86 131 152
+combine 32 281 228
+combine 163 87 -48
+combine 30 190 288
+combine -198 -101 -73
+combine -105 43 164
+combine 101 236 193
+combine 248 196 -145
+combine 164 -161 298
+combine 84 45 133
+combine 131 70 -154
+combine -152 115 -9
+combine -152 -6 -123
+combine 275 6 -71
+combine -19 -115 127
+combine 119 255 205
+combine 131 -84 -86
+combine 251 49 -125
+combine 160 92 279
+combine 237 -153 -195
+combine -191 283 -24
+combine -83 292 202
+combine -10 -174 246
+combine 143 44 -9
+combine 164 -2 -39
+combine -30 299 136
+combine 11 119 262
+combine -75 263 -180
+combine -161 -59 -25
+combine -10 -115 139
+combine -52 99 -15
+combine 297 -27 -191
+combine -139 -188 145
+combine 213 -168 274
+combine -185 88 -164
+combine 163 -125 239
+combine 168 -170 -167
+combine 208 -121 93
+combine -125 -125 -181
+combine -92 -41 -175
+combine 92 27 146
+combine -68 -117 149
+combine 47 65 300
+combine -184 -99 68
+combine 88 167 296
+combine -175 -179 66
+combine -79 -125 59
+combine -52 4 202
+combine 240 -47 24
+combine 3 10 151
+combine -56 266 -73
+combine -45 226 -180
+combine -98 -110 -68
+combine -169 131 16
+combine 251 -115 22
+combine 142 -2 11
+combine -94 176 239
+combine -155 285 88
+combine 155 -67 179
+combine 17 178 235
+combine -75 -179 152
+combine 30 39 270
+combine 177 200 215
+combine 191 -184 205
+combine -151 -171 -113
+combine 51 107 273
+combine 25 73 -2
+combine 173 37 -102
+combine 280 -48 164
+combine 140 95 -27
+combine 182 82 240
+combine 19 -108 -50
+combine 58 212 219
+combine -115 264 109
+combine 76 24 133
+combine 115 145 -109
+combine 8 10 81
+combine 226 243 197
+combine -51 102 -187
+combine -88 -147 -80
+combine 27 113 -81
+combine 82 -165 163
+combine -66 214 142
+combine 28 -97 270
+combine 292 112 286
+combine 74 -199 -32
+combine -69 155 75
+combine 228 187 -88
+combine -36 -149 170
+combine -105 37 -72
+combine 286 -151 243
+combine 0 -200 145
+combine -191 217 -155
+combine 281 300 -33
+combine 190 65 192
+combine 197 193 230
+combine 177 262 -6
+combine 252 200 275
+combine 51 205 83
+combine -62 12 -56
+combine 160 146 -163
+combine -45 30 247
+combine -191 61 -102
+combine -7 173 9
+combine 74 172 217
+combine 270 -147 238
+combine 295 -179 120
+combine -67 -163 230
+combine -85 3 -11
+combine 86 19 -67
+combine 16 -60 235
+combine 278 -100 -56
+combine 287 183 193
+combine -113 -130 291
+combine -69 279 167
+combine 300 108 182
+combine 219 231 -82
+combine -58 159 -63
+combine -84 202 167
+combine 299 155 95
+combine 229 44 -83
+combine -77 -160 -161
+combine 156 85 -22
+combine 176 -72 40
+combine -181 -64 -66
+combine 209 -3 44
+combine -95 156 157
+combine 241 -37 -40
+combine -89 129 282
+combine -161 164 293
+combine 221 -88 5
+combine 116 266 -78
+combine 252 -25 -113
+combine 217 -98 77
+combine 120 -198 -124
+combine -155 256 24
+combine 120 250 -113
+combine -121 -180 60
+combine 46 -185 235
+combine 165 -86 -72
+combine 249 -109 167
+combine 273 263 45
+combine 214 117 -154
+combine -181 101 66
+combine -195 62 -183
+combine -41 -143 87
+combine 265 -123 -150
+combine 29 -71 266
+combine 247 169 173
+combine 221 252 97
+combine -172 35 230
+combine -44 109 261
+combine 44 226 -72
+combine 261 -2 234
+combine 299 7 161
+combine 266 24 283
+combine 276 204 128
+combine 69 282 174
+combine 178 42 -63
+combine -76 -44 206
+combine 40 63 -108
+combine -182 -106 164
+combine 105 -171 -144
+combine -177 256 -126
+combine -196 296 278
+combine 225 61 -18
+combine -57 231 224
+combine 200 225 -88
+combine 3 282 28
+combine -73 298 52
+combine -79 -154 73
+combine -30 51 62
+combine 115 -65 -85
+combine 93 66 43
+combine 21 -154 195
+combine -42 51 278
+combine -72 16 -155
+combine 251 129 238
+combine 106 131 131
+combine 26 -115 -87
+combine 238 -116 265
+combine 55 -118 216
+combine 90 150 -75
+combine -74 122 169
+combine 50 -9 -14
+combine 4 97 46
+combine 242 -47 229
+combine 64 31 6
+combine 226 -57 172
+combine 103 258 167
+combine 290 -144 221
+combine 81 63 4
+combine 115 137 5
+combine -187 -54 43
+combine 179 -187 -189
+combine 171 -78 -181
+combine -91 267 269
+combine 102 33 -16
+combine 199 216 76
+combine 13 190 -186
+combine 6 60 -125
+combine -113 -23 -98
+combine 172 42 179
+combine -123 111 -97
+combine 173 -136 52
+combine 195 -161 -142
+combine 64 -112 -41
+combine -46 274 120
+combine -148 253 -159
+combine 98 261 186
+combine -51 -196 32
+combine -48 150 104
+combine 27 14 -181
+combine -191 -77 60
+combine -128 185 -43
+combine -88 91 11
+combine -46 -87 44
+combine -4 177 9
+combine -102 12 70
+combine -36 -10 -118
+combine 183 113 291
+combine -174 -99 -169
+combine 94 278 -28
+combine 8 -35 -5
+combine 278 203 -179
+combine -95 -195 -182
+combine -135 -148 84
+combine -1 -97 -78
+combine 143 289 282
+combine 225 104 145
+combine -114 -162 229
+combine -52 42 262
+combine 203 -6 158
+combine 153 264 237
+combine 22 -197 76
+combine 237 265 -88
+combine 184 -173 171
+combine -45 203 -59
+combine 117 -10 252
+combine 249 -129 -78
+combine -195 67 -6
+combine 59 27 135
+combine 212 85 274
+combine -74 218 70
+combine 262 293 -151
+stars 115
+stars 4
+stars 96
+stars -10
+stars 45
+stars 100
+stars 6
+stars 40
+stars 82
+stars 73
+stars -15
+stars 86
+stars 120
+stars 109
+stars -46
+stars 77
+stars 128
+stars 88
+stars 59
+stars -44
+stars 11
+stars -50
+stars -19
+stars 9
+stars -12
+stars -49
+stars 114
+stars 98
+stars 139
+stars -9
+stars 52
+stars 44
+stars 13
+stars -25
+stars 26
+stars 7
+stars 97
+stars 101
+stars 64
+stars 35
+stars -23
+stars 35
+stars 68
+stars 149
+stars 69
+stars -8
+stars -29
+stars -42
+stars -31
+stars 108
+stars 65
+stars 55
+stars 22
+stars 55
+stars 81
+stars -26
+stars -49
+stars 105
+stars 10
+stars 122
+stars 36
+stars -26
+stars 38
+stars -28
+stars 120
+stars 126
+stars 38
+stars 149
+stars 29
+stars -28
+stars -50
+stars 2
+stars 52
+stars 36
+stars -9
+stars 61
+stars -47
+stars 106
+stars 144
+stars 144
+stars 9
+stars -49
+stars 115
+stars 32
+stars -36
+stars 64
+stars 51
+stars 101
+stars -45
+stars 36
+stars 129
+stars -14
+stars 16
+stars 43
+stars 135
+stars 85
+stars -2
+stars 52
+stars 63
+stars 94
+stars -9
+stars 116
+stars 71
+stars -45
+stars -43
+stars 2
+stars 82
+stars 75
+stars -28
+stars 150
+stars 89
+stars 51
+stars 55
+stars 7
+stars 134
+stars 24
+stars -9
+stars 81
+stars 39
+stars -4
+stars 53
+stars 147
+stars -38
+stars 83
+stars -18
+stars 38
+stars 5
+stars 14
+stars 106
+stars 31
+stars 129
+stars 45
+stars 42
+stars 51
+stars 7
+stars 5
+stars 38
+stars -43
+stars -46
+stars -17
+stars 147
+stars 68
+stars 20
+stars 14
+stars -8
+stars 29
+stars 22
+stars 89
+stars 134
+stars 14
+stars -16
+stars 89
+stars 134
+stars 101
+stars 72
+stars 13
+stars 28
+stars 125
+stars 8
+stars 25
+stars 100
+stars 127
+stars 133
+stars 87
+stars 130
+stars 34
+stars -39
+stars 71
+stars 39
+stars -3
+stars 29
+stars 32
+stars 133
+stars 133
+stars 132
+stars 92
+stars 85
+stars -3
+stars 12
+stars -34
+stars 42
+stars 64
+stars 18
+stars 63
+stars 45
+stars 67
+stars 119
+stars 114
+stars -31
+stars -49
+stars -44
+stars -29
+stars -22
+stars 115
+stars 124
+stars 63
+stars -13
+stars 46
+stars 14
+stars -35
+chartscore 3228283809 14 customer_demographics scatter 1 0 1
+chartscore 833026827 10 category_breakdown line 0 1 1
+chartscore 3583428420 14 performance_metrics bar 1 1 1
+chartscore 1414043990 11 quarterly_sales scatter 1 1 1
+chartscore 322800787 7 Quarterly_sales line 0 0 1
+chartscore 3864596713 2 customer_demographics area 1 1 1
+chartscore 1827085432 10 monthly_revenue line 0 0 0
+chartscore 234232760 7 monthly_revenue bar 0 1 0
+chartscore 346721054 4 product_comparison area 1 1 0
+chartscore 1298025102 11 performance_metrics BAR 0 1 1
+chartscore 3073790315 6 performance_metrics BAR 1 1 0
+chartscore 2923619914 5 trend_analysis doughnut 1 0 1
+chartscore 1079031038 3 Quarterly_sales radar 1 1 0
+chartscore 3430352324 17 nope bar 0 0 1
+chartscore 2965267160 18 trend_analysis bar 1 0 1
+chartscore 1174000433 6 monthly_revenue BAR 1 1 1
+chartscore 2071234252 2 performance_metrics pie 0 0 0
+chartscore 3782700936 10 nope BAR 1 0 0
+chartscore 2139118704 3 category_breakdown radar 0 0 1
+chartscore 457727727 1 Quarterly_sales line 0 0 1
+chartscore 3001177949 8 customer_demographics doughnut 1 0 1
+chartscore 3079899126 6 quarterly_sales line 1 1 0
+chartscore 2257711358 18 performance_metrics bar 1 1 0
+chartscore 450437205 6 trend_analysis doughnut 1 0 0
+chartscore 2272247806 9 product_comparison radar 1 1 1
+chartscore 1956173331 9 performance_metrics BAR 0 1 0
+chartscore 262756304 7 trend_analysis bar 1 0 1
+chartscore 1907807914 15 monthly_revenue radar 0 0 0
+chartscore 2256008472 20 monthly_revenue pie 1 0 1
+chartscore 3134699247 9 category_breakdown BAR 1 0 0
+chartscore 221162682 5 performance_metrics BAR 0 1 0
+chartscore 2102832322 15 Quarterly_sales scatter 0 1 1
+chartscore 1687349433 15 nope scatter 0 0 1
+chartscore 769150451 20 nope radar 0 0 1
+chartscore 223936583 19 category_breakdown pie 1 0 0
+chartscore 994674849 6 Quarterly_sales radar 1 1 0
+chartscore 919797866 7 quarterly_sales radar 0 1 0
+chartscore 662066513 17 trend_analysis scatter 0 0 1
+chartscore 146719448 9 monthly_revenue scatter 1 1 0
+chartscore 2063276237 2 product_comparison scatter 0 0 0
+chartscore 4220530492 20 quarterly_sales BAR 0 1 0
+chartscore 1828141558 7 customer_demographics pie 0 0 1
+chartscore 3459096994 17 monthly_revenue area 0 1 0
+chartscore 2921533092 16 Quarterly_sales area 1 0 1
+chartscore 2311949494 11 monthly_revenue pie 1 1 1
+chartscore 2405840862 3 customer_demographics radar 1 1 1
+chartscore 547189061 13 quarterly_sales doughnut 1 0 1
+chartscore 1695220956 4 trend_analysis pie 0 1 0
+chartscore 2774429074 3 Quarterly_sales line 1 0 0
+chartscore 2993499042 6 performance_metrics scatter 0 1 1
+chartscore 2315454620 4 quarterly_sales pie 1 0 1
+chartscore 4065243709 19 Quarterly_sales bar 0 0 0
+chartscore 2553258261 20 nope area 1 1 0
+chartscore 647981659 7 performance_metrics doughnut 1 1 1
+chartscore 2380223794 8 product_comparison scatter 1 0 0
+chartscore 2291507224 5 quarterly_sales scatter 0 0 1
+chartscore 2766367277 16 customer_demographics doughnut 0 1 1
+chartscore 1066905964 19 trend_analysis radar 0 1 1
+chartscore 4001102843 9 customer_demographics radar 1 1 0
+chartscore 2917587053 9 performance_metrics radar 1 0 0
+chartscore 3684498808 18 Quarterly_sales bar 1 1 0
+chartscore 3841340015 15 monthly_revenue bar 0 0 0
+chartscore 3467208911 19 trend_analysis pie 1 1 1
+chartscore 1454070461 8 trend_analysis area 0 1 1
+chartscore 756125675 7 nope line 0 1 1
+chartscore 2953161375 12 product_comparison radar 1 1 0
+chartscore 2840441603 16 trend_analysis pie 0 0 0
+chartscore 1315243912 7 Quarterly_sales line 1 1 0
+chartscore 1708926514 10 monthly_revenue bar 0 0 0
+chartscore 3390420330 7 monthly_revenue area 1 0 1
+chartscore 303070603 5 nope BAR 0 0 1
+chartscore 2345170596 19 trend_analysis line 0 0 0
+chartscore 3940320352 6 quarterly_sales BAR 0 0 1
+chartscore 1675523298 13 performance_metrics doughnut 0 0 0
+chartscore 558630605 4 category_breakdown bar 1 0 1
+chartscore 2076711293 18 category_breakdown radar 0 1 1
+chartscore 2730242790 15 quarterly_sales bar 0 1 0
+chartscore 3298303028 16 performance_metrics pie 0 1 0
+chartscore 692383295 11 Quarterly_sales bar 0 0 0
+chartscore 1861991315 5 Quarterly_sales scatter 0 0 0
+chartscore 938407724 14 category_breakdown area 0 0 1
+chartscore 2571966354 10 Quarterly_sales doughnut 0 0 0
+chartscore 2991998237 19 product_comparison pie 1 1 1
+chartscore 255826269 2 trend_analysis doughnut 0 1 0
+chartscore 3839617632 15 category_breakdown area 0 1 1
+chartscore 3850244965 7 quarterly_sales doughnut 0 1 1
+chartscore 4275914739 7 product_comparison scatter 0 1 1
+chartscore 3303345919 18 Quarterly_sales doughnut 0 0 0
+chartscore 3959114298 18 customer_demographics scatter 1 1 0
+chartscore 21820483 20 monthly_revenue area 1 0 1
+chartscore 1101462905 16 category_breakdown doughnut 1 0 0
+chartscore 1098570951 2 customer_demographics BAR 1 0 0
+chartscore 61727921 3 category_breakdown scatter 0 1 0
+chartscore 3545861719 15 nope area 1 0 0
+chartscore 2407860145 14 customer_demographics area 0 0 1
+chartscore 366605388 4 trend_analysis doughnut 1 1 0
+chartscore 3473779424 8 category_breakdown bar 0 1 0
+chartscore 1148174309 6 trend_analysis area 1 0 1
+chartscore 1430009286 2 performance_metrics radar 0 0 1
+chartscore 3743677798 10 customer_demographics area 0 1 0
+chartscore 202206163 9 category_breakdown scatter 1 0 1
+chartscore 802366702 10 customer_demographics radar 1 1 0
+chartscore 2613808484 8 monthly_revenue BAR 1 0 1
+chartscore 1935311428 10 product_comparison bar 1 1 1
+chartscore 2116720464 11 nope pie 1 1 0
+chartscore 357009369 12 monthly_revenue doughnut 1 1 0
+chartscore 3507099424 16 nope area 0 1 0
+chartscore 1872446253 14 Quarterly_sales BAR 0 0 1
+chartscore 1311765451 12 category_breakdown area 0 1 1
+chartscore 2379446226 16 category_breakdown scatter 0 0 1
+chartscore 605639103 11 product_comparison doughnut 0 1 1
+chartscore 3290905757 3 category_breakdown doughnut 0 1 0
+chartscore 3779263740 5 trend_analysis area 1 0 0
+chartscore 3518435396 8 performance_metrics line 1 1 0
+chartscore 201834995 4 trend_analysis scatter 1 1 1
+chartscore 4186209668 6 trend_analysis scatter 0 1 0
+chartscore 1055068361 5 nope bar 1 1 0
+chartscore 192130791 1 nope pie 1 1 1
+chartscore 3066279750 10 customer_demographics radar 0 0 0
+chartscore 3612244986 18 quarterly_sales radar 0 1 1
+chartscore 1192031005 12 customer_demographics doughnut 0 0 1
+chartscore 748704394 5 quarterly_sales BAR 0 1 0
+chartscore 636973664 14 customer_demographics line 1 1 1
+chartscore 909669830 11 product_comparison scatter 0 1 1
+chartscore 1162382158 19 product_comparison BAR 1 1 1
+chartscore 3562954178 3 category_breakdown BAR 0 1 1
+chartscore 4131622636 13 quarterly_sales area 0 1 0
+chartscore 2744774447 5 performance_metrics doughnut 1 1 1
+chartscore 2039151483 5 Quarterly_sales doughnut 0 1 1
+chartscore 1481372064 16 Quarterly_sales pie 1 1 0
+chartscore 2003566277 1 trend_analysis radar 1 1 1
+chartscore 2769014660 19 trend_analysis BAR 1 0 1
+chartscore 613689801 9 performance_metrics area 0 0 0
+chartscore 152708803 17 category_breakdown doughnut 0 0 1
+chartscore 950022081 10 customer_demographics radar 1 1 1
+chartscore 1357945058 14 trend_analysis scatter 1 1 0
+chartscore 2483254463 13 monthly_revenue pie 1 1 0
+chartscore 1065552385 16 product_comparison area 1 1 0
+chartscore 919691455 20 quarterly_sales BAR 1 0 0
+chartscore 1885683592 16 nope bar 1 0 1
+chartscore 3073003810 8 product_comparison pie 0 1 1
+chartscore 531598743 11 nope area 0 1 0
+chartscore 101466878 8 product_comparison bar 0 1 0
+chartscore 978351952 8 product_comparison scatter 0 1 1
+chartscore 3569757183 3 Quarterly_sales line 1 1 0
+chartscore 1823147326 18 customer_demographics line 0 1 1
+chartscore 2023782756 18 performance_metrics radar 0 0 1
+chartscore 1802965247 12 performance_metrics BAR 1 1 1
+chartscore 3720065739 1 monthly_revenue bar 1 1 1
+chartscore 1833218164 18 quarterly_sales pie 1 0 0
+chartscore 594872926 1 Quarterly_sales area 1 1 0
+chartscore 3158477624 9 nope pie 0 1 0
+chartscore 1867789844 6 Quarterly_sales line 0 0 1
+chartscore 1546872152 10 quarterly_sales scatter 1 0 1
+chartscore 1098920274 9 trend_analysis line 0 0 0
+chartscore 3893261745 20 product_comparison radar 0 0 0
+chartscore 3710628916 16 product_comparison line 1 0 0
+chartscore 1089847331 9 Quarterly_sales BAR 1 0 1
+chartscore 1386833378 5 Quarterly_sales doughnut 0 1 0
+chartscore 1505880723 5 customer_demographics line 1 1 0
+chartscore 1303281723 14 Quarterly_sales BAR 0 1 0
+chartscore 1108801770 1 nope doughnut 1 1 1
+chartscore 2616405534 1 trend_analysis area 1 1 1
+chartscore 139217700 13 Quarterly_sales pie 1 1 0
+chartscore 3424180400 15 Quarterly_sales pie 1 0 0
+chartscore 588108478 2 customer_demographics radar 1 0 1
+chartscore 2470049193 18 performance_metrics BAR 0 1 1
+chartscore 3072728047 18 trend_analysis bar 1 0 1
+chartscore 319263467 4 monthly_revenue doughnut 1 1 0
+chartscore 1062727117 3 customer_demographics pie 1 1 0
+chartscore 416666240 18 trend_analysis doughnut 1 0 1
+chartscore 388965727 3 trend_analysis pie 0 1 1
+chartscore 2404627192 20 trend_analysis scatter 1 1 1
+chartscore 2951250513 1 Quarterly_sales radar 0 1 1
+chartscore 2438249203 17 monthly_revenue BAR 1 1 1
+chartscore 975427729 5 Quarterly_sales radar 0 1 1
+chartscore 3651041926 17 monthly_revenue doughnut 1 0 0
+chartscore 598475254 20 nope radar 1 1 0
+chartscore 545185002 17 quarterly_sales pie 0 0 0
+chartscore 3379803983 15 Quarterly_sales bar 0 0 0
+chartscore 125903045 10 category_breakdown area 1 1 1
+chartscore 812008048 9 performance_metrics scatter 0 1 0
+chartscore 1300419337 6 customer_demographics line 0 1 1
+chartscore 2951962328 1 trend_analysis area 0 0 1
+chartscore 2839971702 17 Quarterly_sales line 1 1 0
+chartscore 2572277600 15 monthly_revenue doughnut 0 0 0
+chartscore 668789632 18 quarterly_sales radar 0 1 1
+chartscore 2757793668 2 performance_metrics radar 1 1 0
+chartscore 4092273144 1 monthly_revenue BAR 1 1 1
+chartscore 2661618137 15 performance_metrics line 0 0 0
+chartscore 2513826588 7 Quarterly_sales BAR 0 1 1
+chartscore 2209602157 10 performance_metrics BAR 1 1 1
+chartscore 951436296 4 product_comparison doughnut 1 0 0
+chartscore 474477715 11 customer_demographics area 0 0 1
+chartscore 825192700 14 customer_demographics BAR 1 1 0
+chartscore 2751670521 6 Quarterly_sales pie 1 0 1
+chartscore 1445012463 11 nope pie 1 1 1
+chartscore 771693918 6 category_breakdown area 1 1 1
+chartscore 1471310850 1 trend_analysis scatter 1 0 0
+chartscore 517425885 17 performance_metrics BAR 1 1 1
+chartscore 427020070 4 customer_demographics BAR 1 1 1
+chartscore 2338258194 9 monthly_revenue pie 0 1 0
+chartscore 1314415262 2 quarterly_sales line 0 1 0
+chartscore 1014805004 16 quarterly_sales line 0 1 0
+chartscore 3563086447 13 nope scatter 0 1 0
+chartscore 285516413 19 performance_metrics area 1 1 1
+chartscore 4027250025 2 performance_metrics pie 1 0 0
+chartscore 2837995130 8 category_breakdown scatter 1 0 1
+chartscore 2069150193 12 category_breakdown line 0 1 1
+chartscore 2107057800 1 performance_metrics bar 1 0 1
+chartscore 4004765075 2 performance_metrics line 1 0 0
+chartscore 2455692219 4 trend_analysis pie 0 0 1
+chartscore 3423881300 4 nope pie 1 0 1
+chartscore 2002978616 2 category_breakdown doughnut 0 0 0
+chartscore 634188065 11 performance_metrics bar 1 0 0
+chartscore 3330099066 14 trend_analysis line 1 0 1
+chartscore 2030102161 10 customer_demographics radar 0 0 1
+chartscore 3367203663 2 performance_metrics doughnut 0 0 0
+chartscore 75823240 3 trend_analysis BAR 1 0 1
+chartscore 435776795 13 trend_analysis line 1 1 0
+chartscore 2282822407 1 product_comparison pie 0 1 0
+chartscore 1449087929 5 trend_analysis doughnut 1 0 1
+chartscore 783567887 18 Quarterly_sales doughnut 1 1 1
+chartscore 3798606681 6 product_comparison line 1 1 0
+chartscore 1713663615 15 customer_demographics doughnut 1 0 0
+chartscore 2992820050 19 monthly_revenue doughnut 0 1 1
+chartscore 1940148905 3 monthly_revenue bar 1 1 1
+chartscore 2459734636 14 monthly_revenue radar 1 1 1
+chartscore 3785734596 17 monthly_revenue scatter 1 1 0
+chartscore 534079308 6 quarterly_sales scatter 0 0 0
+chartscore 3016035969 5 customer_demographics area 0 0 1
+chartscore 3698573430 14 nope area 1 0 1
+chartscore 375526773 9 monthly_revenue pie 0 0 0
+chartscore 3454119804 3 trend_analysis area 0 0 1
+chartscore 3847330730 2 trend_analysis area 1 1 0
+chartscore 3008800120 9 nope doughnut 1 1 0
+chartscore 2189162515 2 performance_metrics BAR 1 0 0
+chartscore 2096593246 2 category_breakdown radar 0 1 0
+chartscore 362312084 11 quarterly_sales radar 1 0 1
+chartscore 895399547 3 quarterly_sales bar 1 0 1
+chartscore 2089761771 5 quarterly_sales doughnut 1 1 0
+chartscore 3810696513 3 quarterly_sales line 0 1 0
+chartscore 3773216710 13 Quarterly_sales radar 1 0 1
+chartscore 1743226571 2 product_comparison radar 1 0 1
+chartscore 3312223876 19 category_breakdown area 0 0 1
+chartscore 437178415 10 category_breakdown line 0 0 0
+chartscore 160078205 10 nope area 1 0 0
+chartscore 1095997801 2 nope BAR 0 0 1
+chartscore 2200042112 18 category_breakdown bar 1 0 0
+chartscore 3610866813 6 quarterly_sales scatter 1 0 1
+chartscore 1337125552 19 performance_metrics doughnut 1 1 1
+chartscore 3885210891 10 performance_metrics BAR 1 0 0
+chartscore 722450683 13 category_breakdown area 0 0 0
+chartscore 1198639133 17 nope bar 0 1 0
+chartscore 736365840 1 performance_metrics scatter 0 0 0
+chartscore 2831626229 11 customer_demographics BAR 1 1 1
+chartscore 3481368196 1 product_comparison line 1 0 1
+chartscore 3568675541 9 performance_metrics scatter 0 0 1
+chartscore 2962918404 3 product_comparison BAR 0 0 0
+chartscore 2783492620 13 customer_demographics bar 1 1 1
+chartscore 1280416813 6 category_breakdown bar 0 1 0
+chartscore 2824393263 4 customer_demographics doughnut 0 1 0
+chartscore 3224019135 7 category_breakdown radar 0 0 1
+chartscore 4073223847 2 customer_demographics area 1 1 0
+chartscore 2389945125 11 category_breakdown scatter 1 1 1
+chartscore 640660847 2 product_comparison pie 0 1 1
+chartscore 146706556 10 trend_analysis BAR 1 0 1
+chartscore 2805240489 19 trend_analysis area 0 1 1
+chartscore 2821071962 8 category_breakdown radar 0 1 1
+chartscore 2814811272 13 trend_analysis area 1 0 1
+chartscore 3870332635 3 performance_metrics scatter 1 1 1
+chartscore 1308833569 15 product_comparison scatter 0 0 1
+chartscore 1737905159 14 customer_demographics scatter 0 0 0
+chartscore 1199955188 20 nope scatter 1 1 1
+chartscore 4163764044 20 customer_demographics scatter 1 1 0
+chartscore 212326378 14 nope area 0 1 1
+chartscore 620745178 19 monthly_revenue scatter 1 1 1
+chartscore 95631138 14 performance_metrics doughnut 1 0 0
+chartscore 1701766915 1 quarterly_sales BAR 1 1 1
+chartscore 1730786260 7 monthly_revenue doughnut 1 0 0
+chartscore 1256477776 5 trend_analysis radar 0 0 0
+chartscore 57860537 10 performance_metrics BAR 1 0 0
+chartscore 3359406518 9 performance_metrics pie 1 0 0
+chartscore 2700512794 6 product_comparison bar 1 0 1
+chartscore 1091685730 16 product_comparison radar 0 0 0
+chartscore 1550011793 20 monthly_revenue pie 1 0 0
+chartscore 3292941665 3 product_comparison doughnut 0 1 0
+chartscore 747639130 2 performance_metrics doughnut 0 1 1
+chartscore 772771756 15 customer_demographics BAR 1 1 0
+chartscore 1104055630 6 performance_metrics doughnut 1 0 0
+chartscore 1284638177 9 quarterly_sales pie 0 1 0
+chartscore 1361620542 10 nope radar 0 0 0
+chartscore 4041768701 4 category_breakdown area 0 1 0
+chartscore 1131496179 14 customer_demographics area 1 0 0
+chartscore 1205150714 3 category_breakdown line 1 1 1
+chartscore 626416576 19 product_comparison line 1 1 0
+chartscore 3876309997 16 monthly_revenue scatter 1 1 1
+chartscore 1997686759 3 monthly_revenue line 0 1 0
+chartscore 3350683932 14 quarterly_sales area 0 1 0
+chartscore 2800039341 15 quarterly_sales bar 1 0 1
+clarity 3248995540 15 1 0 1
+clarity 4269268632 28 0 0 1
+clarity 3035179462 4 1 1 1
+clarity 3487404200 29 1 1 0
+clarity 2212286355 28 0 0 1
+clarity 4018985127 23 1 1 1
+clarity 1194470195 1 1 1 1
+clarity 1741321621 5 0 1 0
+clarity 1567228255 12 1 1 1
+clarity 186717447 9 0 1 1
+clarity 1151274336 19 0 1 1
+clarity 2980029776 25 0 1 1
+clarity 1280510328 21 0 1 0
+clarity 2315319909 7 0 1 0
+clarity 4070437443 4 1 0 0
+clarity 2898702293 4 1 0 0
+clarity 2892981333 12 1 0 1
+clarity 1850291964 24 0 1 0
+clarity 4090907889 24 0 1 0
+clarity 2022334956 6 0 1 0
+clarity 1022047366 18 1 0 1
+clarity 1807985864 26 0 0 1
+clarity 3628810194 8 0 1 0
+clarity 1776074878 21 1 1 1
+clarity 2354229545 20 0 1 0
+clarity 1276837258 18 1 0 0
+clarity 1021897059 13 0 0 1
+clarity 2847617701 17 0 1 1
+clarity 781187556 25 1 1 1
+clarity 3379546103 4 1 0 0
+clarity 4135408565 12 1 1 0
+clarity 1218075064 27 0 0 1
+clarity 11977197 22 1 0 0
+clarity 1434032677 14 0 1 0
+clarity 2025341976 16 0 1 0
+clarity 1923815586 15 0 0 1
+clarity 637927618 6 1 1 0
+clarity 3058018735 9 1 1 1
+clarity 2456891823 4 0 0 1
+clarity 1021792184 12 1 1 1
+clarity 3159139676 20 0 1 1
+clarity 3914235666 5 0 1 1
+clarity 3764537065 6 1 0 0
+clarity 2464480601 20 0 0 1
+clarity 2398781993 22 0 0 0
+clarity 2012393244 20 1 1 0
+clarity 1902999368 6 1 1 0
+clarity 3186314684 6 1 1 0
+clarity 2510208741 14 0 1 0
+clarity 2177456974 12 0 0 0
+clarity 1561201163 2 0 0 1
+clarity 1099401795 28 0 0 1
+clarity 4105691592 16 0 0 1
+clarity 4006844960 24 1 1 0
+clarity 3540885257 1 1 0 0
+clarity 1723490256 23 1 1 1
+clarity 4108977636 18 1 0 0
+clarity 2383088017 25 1 1 0
+clarity 4016539469 30 0 1 0
+clarity 1053625334 25 0 1 0
+clarity 961428721 8 1 0 0
+clarity 3884820888 28 0 1 0
+clarity 450669420 9 1 1 0
+clarity 731113361 14 1 0 0
+clarity 1320115370 15 1 0 1
+clarity 1984393045 26 1 0 0
+clarity 3748038056 30 1 1 1
+clarity 795595127 28 1 1 1
+clarity 3054163710 21 1 1 0
+clarity 1495591091 6 1 0 1
+clarity 160973786 1 1 0 0
+clarity 477547467 3 0 1 1
+clarity 1768541090 20 0 0 0
+clarity 1096861512 29 1 0 0
+clarity 224204623 15 0 0 0
+clarity 1601310996 10 0 0 1
+clarity 4225593021 9 1 0 1
+clarity 880222629 14 0 0 1
+clarity 1209887763 21 1 1 1
+clarity 2541475803 1 1 0 1
+clarity 306873547 10 0 1 1
+clarity 1168920211 12 0 1 1
+clarity 4050243664 19 0 1 1
+clarity 2978599376 17 0 0 1
+clarity 4183068335 26 1 1 0
+clarity 4110677431 30 1 0 0
+clarity 597233729 27 0 1 1
+clarity 3388930960 18 0 1 1
+clarity 1128447925 29 0 0 0
+clarity 4090648195 30 1 1 0
+clarity 1748500023 4 0 1 1
+clarity 3935427575 5 1 1 0
+clarity 2211932698 9 1 0 0
+clarity 114506125 18 1 0 0
+clarity 1739939001 21 1 1 1
+clarity 3323860424 28 0 0 0
+clarity 1881463767 9 1 1 1
+clarity 3468555128 10 1 0 0
+clarity 129986598 20 1 0 0
+clarity 1639873007 24 1 0 1
+accuracy 764841140 3
+accuracy 2834164939 7
+accuracy 900597448 30
+accuracy 2887872260 14
+accuracy 2995821022 1
+accuracy 2437673867 26
+accuracy 498166223 18
+accuracy 2516441406 19
+accuracy 1689338895 6
+accuracy 4121275247 8
+accuracy 1837188376 2
+accuracy 792579750 11
+accuracy 1560898238 10
+accuracy 2834077880 11
+accuracy 2061812237 28
+accuracy 1018019109 7
+accuracy 3015787634 1
+accuracy 347652835 14
+accuracy 253722609 25
+accuracy 3201610606 28
+accuracy 434870355 26
+accuracy 2011647845 25
+accuracy 2088246197 27
+accuracy 177912406 6
+accuracy 2739626244 13
+accuracy 2874676685 22
+accuracy 2646383795 27
+accuracy 4126035441 29
+accuracy 2626370314 10
+accuracy 2103463478 12
+accuracy 3302289660 2
+accuracy 3140436769 5
+accuracy 498102554 19
+accuracy 4213905638 28
+accuracy 3803599780 16
+accuracy 3473436345 4
+accuracy 2965260694 27
+accuracy 2035924121 7
+accuracy 4065280951 29
+accuracy 3370881866 9
+accuracy 1882225176 23
+accuracy 1249381594 15
+accuracy 2009014533 25
+accuracy 3901678574 3
+accuracy 1528289502 12
+accuracy 510031759 16
+accuracy 3198928306 30
+accuracy 3012615121 11
+accuracy 2270345980 7
+accuracy 2643675784 25
+accuracy 4141195230 1
+accuracy 3132965377 7
+accuracy 744972922 27
+accuracy 368647792 5
+accuracy 15236164 2
+accuracy 3020697312 25
+accuracy 787909567 20
+accuracy 2679333152 16
+accuracy 4200978197 11
+accuracy 2924148151 24
+accuracy 2242008806 29
+accuracy 1084091597 17
+accuracy 659981070 14
+accuracy 4016439889 9
+accuracy 4246922081 26
+accuracy 461714332 27
+accuracy 1508007207 27
+accuracy 4215504742 11
+accuracy 2852399378 16
+accuracy 1640768754 2
+accuracy 1123534945 20
+accuracy 2840552174 29
+accuracy 1893105957 4
+accuracy 2955011922 12
+accuracy 3786779613 25
+accuracy 3121219529 2
+accuracy 2054447387 6
+accuracy 2548439768 14
+accuracy 687471835 12
+accuracy 3314358053 15
+accuracy 2584547783 13
+accuracy 1415215780 9
+accuracy 4080023527 27
+accuracy 2237078477 5
+accuracy 2545647773 8
+accuracy 2780578938 12
+accuracy 2293131483 6
+accuracy 2154895037 30
+accuracy 2196973766 20
+accuracy 4202543946 6
+accuracy 1821702730 8
+accuracy 1252623906 15
+accuracy 1221223665 24
+accuracy 1150324408 6
+accuracy 4198574880 9
+accuracy 2652390087 1
+accuracy 3788293338 20
+accuracy 178273340 19
+accuracy 2733499326 27
+accuracy 3915216299 27
+approp 3535631181 5 trend_analysis BAR
+approp 1167729612 15 category_breakdown pie
+approp 380720704 10 performance_metrics radar
+approp 546117866 27 performance_metrics scatter
+approp 482621076 18 customer_demographics BAR
+approp 3253360671 27 performance_metrics BAR
+approp 1621251912 7 product_comparison pie
+approp 1629980629 2 performance_metrics radar
+approp 1490916197 11 customer_demographics doughnut
+approp 1852641855 16 Quarterly_sales doughnut
+approp 2605748673 6 nope area
+approp 517682576 30 trend_analysis doughnut
+approp 2902342286 14 trend_analysis radar
+approp 4025375106 23 quarterly_sales line
+approp 3366605238 8 monthly_revenue BAR
+approp 678259937 4 monthly_revenue line
+approp 2116159470 14 customer_demographics BAR
+approp 256052693 15 nope area
+approp 2346738337 9 customer_demographics scatter
+approp 523400666 7 performance_metrics radar
+approp 2640420735 3 performance_metrics radar
+approp 1124781961 4 performance_metrics line
+approp 1317207525 26 product_comparison radar
+approp 344685804 7 Quarterly_sales BAR
+approp 3683837998 10 Quarterly_sales area
+approp 399129085 17 monthly_revenue pie
+approp 2496107448 10 quarterly_sales line
+approp 75700366 26 nope radar
+approp 940044120 14 performance_metrics bar
+approp 1246484209 9 category_breakdown scatter
+approp 1781829256 12 nope area
+approp 3532543177 1 trend_analysis BAR
+approp 2618853 5 monthly_revenue radar
+approp 4283653105 2 category_breakdown scatter
+approp 3869204524 19 nope line
+approp 2613957667 9 Quarterly_sales scatter
+approp 750601981 4 nope pie
+approp 1116919724 22 Quarterly_sales bar
+approp 2106997982 11 product_comparison doughnut
+approp 531262107 12 category_breakdown radar
+approp 768081643 30 nope scatter
+approp 991716145 16 Quarterly_sales scatter
+approp 1084409636 17 category_breakdown scatter
+approp 4125375543 18 monthly_revenue area
+approp 2473544080 8 trend_analysis radar
+approp 679893326 14 Quarterly_sales radar
+approp 4200448778 29 product_comparison doughnut
+approp 308203917 29 category_breakdown area
+approp 1043280201 30 customer_demographics doughnut
+approp 2807929816 10 product_comparison scatter
+approp 2859352975 2 Quarterly_sales scatter
+approp 2409731305 9 performance_metrics doughnut
+approp 1969394587 10 quarterly_sales radar
+approp 1374809083 12 category_breakdown area
+approp 1190871372 29 Quarterly_sales area
+approp 2970829666 29 trend_analysis bar
+approp 261685590 11 category_breakdown bar
+approp 2660339658 18 trend_analysis pie
+approp 1437780892 20 product_comparison BAR
+approp 3536169411 20 Quarterly_sales line
+approp 1233545437 12 category_breakdown scatter
+approp 427111934 27 trend_analysis BAR
+approp 3874210170 30 quarterly_sales line
+approp 600291224 20 trend_analysis area
+approp 2597877455 4 quarterly_sales scatter
+approp 947297678 6 product_comparison pie
+approp 438864892 27 Quarterly_sales bar
+approp 498272594 19 product_comparison doughnut
+approp 502084942 24 product_comparison BAR
+approp 1351267110 5 product_comparison line
+approp 3413996632 13 Quarterly_sales doughnut
+approp 3266749052 27 quarterly_sales scatter
+approp 173785521 8 trend_analysis radar
+approp 1203095905 4 Quarterly_sales area
+approp 3561903121 14 customer_demographics doughnut
+approp 4234186790 30 Quarterly_sales BAR
+approp 987433264 15 monthly_revenue BAR
+approp 2699333317 7 Quarterly_sales pie
+approp 2163521630 20 product_comparison doughnut
+approp 2303950038 29 customer_demographics pie
+approp 2062957861 23 quarterly_sales pie
+approp 2873442633 27 monthly_revenue area
+approp 2342499383 4 category_breakdown radar
+approp 1599441539 25 product_comparison line
+approp 3897620636 29 quarterly_sales radar
+approp 377554368 26 product_comparison radar
+approp 2443005986 24 trend_analysis BAR
+approp 608599031 9 quarterly_sales area
+approp 2172090926 15 trend_analysis area
+approp 2199557719 30 trend_analysis BAR
+approp 1964269615 3 monthly_revenue pie
+approp 2701064798 28 performance_metrics line
+approp 361061229 30 quarterly_sales doughnut
+approp 1906605550 11 monthly_revenue BAR
+approp 2681182626 24 category_breakdown BAR
+approp 3077172248 3 category_breakdown bar
+approp 798969224 15 product_comparison area
+approp 3663280885 17 nope radar
+approp 1496055066 29 performance_metrics doughnut
+approp 639513125 18 nope BAR
+gs setMoney:2147483647,addMoney:-1,addReputation:-3,addReputation:-2147483648,setReputation:-1,addToTotalEarned:6,setMoney:1,addMoney:-1183,incTasks,addReputation:0,addToTotalEarned:1613586142,setRankIndex:-7
+gs incPerfect,setReputation:1,setMoney:-4,setReputation:0,addToTotalEarned:0,incTasks,addReputation:2147483647,addToTotalEarned:6,addToTotalEarned:4,addToTotalEarned:-1,addToTotalEarned:-2147483648,incPerfect
+gs addMoney:-1000000000,incTasks,setReputation:3
+gs addToTotalEarned:-1000000000,setReputation:-1000000001
+gs setReputation:-7,setReputation:2147483647,addReputation:-9,reset,incPerfect,addReputation:-1907549509,setRankIndex:-6
+gs addToTotalEarned:1,setMoney:-2147483648,incPerfect
+gs setReputation:2147483647
+gs incTasks,setReputation:6,incTasks,setMoney:1,setMoney:10,setRankIndex:8,setRankIndex:-6,setMoney:-2147483648,setRankIndex:3981,addReputation:-4543,setRankIndex:-4
+gs reset,addToTotalEarned:4,setRankIndex:-2,addMoney:-2,reset,addToTotalEarned:3,setMoney:-1
+gs setReputation:-5,incPerfect,setReputation:0,incTasks,setMoney:-1333667920,addMoney:-1000000001
+gs addMoney:-2160
+gs setRankIndex:6,setRankIndex:239,addToTotalEarned:3,addToTotalEarned:0,setMoney:0,incTasks
+gs setRankIndex:1,setReputation:2,addToTotalEarned:1,reset,setRankIndex:6,addToTotalEarned:0,setReputation:1,setRankIndex:1,setRankIndex:0,addReputation:-8
+gs addReputation:10,addMoney:4,addMoney:2147483647
+gs addToTotalEarned:3,setReputation:-1,setRankIndex:0,addToTotalEarned:2644,addReputation:-1000000001
+gs addReputation:-2147483648,setRankIndex:8,addMoney:1,addMoney:4,addReputation:-1000000001,setMoney:-1000000000,addToTotalEarned:-2,setMoney:2147483647,incPerfect,incTasks,setRankIndex:-8
+gs addToTotalEarned:-1,incPerfect,addToTotalEarned:-357333447,addReputation:-6
+gs incPerfect,addReputation:-2147483648,addMoney:10,addReputation:-9,addReputation:-2,setReputation:5,addReputation:0,addReputation:-1000000001,incPerfect,incPerfect,incPerfect,setMoney:8
+gs setRankIndex:10,setRankIndex:-1000000001,setRankIndex:1714,setMoney:-5,setReputation:1,addMoney:0,setReputation:7,addReputation:4
+gs setReputation:0,addReputation:-872818502,incPerfect,setRankIndex:5,addReputation:4,incPerfect,addReputation:912156161
+gs setReputation:-1000000001,setReputation:-2147483648,setMoney:0,addMoney:-2,addReputation:-1000000001,setRankIndex:-3813,setReputation:7,incTasks,setReputation:-1
+gs addToTotalEarned:-1000000000,setRankIndex:-2,setReputation:1,setRankIndex:-1000000000,setReputation:0,addReputation:8,setRankIndex:1,setReputation:-3,incTasks,reset,addMoney:-10
+gs setMoney:-2147483648,addToTotalEarned:-3,setMoney:3,addToTotalEarned:-1,incTasks,setRankIndex:4,setMoney:-4,addMoney:8
+gs addMoney:-2,incPerfect,setRankIndex:-6,incTasks,addMoney:-1000000001,setReputation:2147483647,addReputation:-1,setMoney:-1,addToTotalEarned:-10,setRankIndex:-5,addMoney:0,setMoney:2
+gs incTasks
+gs setMoney:-3,incTasks,addToTotalEarned:8,addReputation:-1,addToTotalEarned:3373,setReputation:-5
+gs addMoney:-1000000000,setRankIndex:-1000000000,addReputation:2,addMoney:5,setReputation:-3204,setReputation:-1000000001,setReputation:-3,setRankIndex:1,setReputation:-10,setRankIndex:-1
+gs addToTotalEarned:1,setReputation:-10,addToTotalEarned:-2147483648,addReputation:-7,addToTotalEarned:1,incTasks,addToTotalEarned:1,addReputation:-1000000001,addToTotalEarned:1
+gs setRankIndex:8,setReputation:-3589,addToTotalEarned:-1,setMoney:2554
+gs setMoney:-1000000001,addMoney:360413426,incPerfect,setReputation:10,setMoney:-4,addReputation:-1691937121,incPerfect,setMoney:-1000000000,setMoney:0,addReputation:2147483647
+gs setMoney:-1000000001
+gs addMoney:2,setMoney:-9,setRankIndex:-8,incTasks,incTasks
+gs incTasks,addReputation:-1000000001,addMoney:1,setRankIndex:-1000000000,addReputation:0,incTasks,addToTotalEarned:-8,setMoney:0,incPerfect,addToTotalEarned:-10,addReputation:-6,setRankIndex:0
+gs incTasks,addReputation:1656
+gs setReputation:-1,addToTotalEarned:0,setRankIndex:-2,setReputation:-2,setReputation:8,addMoney:0,addToTotalEarned:-1000000001,setReputation:-1000000000
+gs setReputation:8
+gs incTasks,addToTotalEarned:-9,addToTotalEarned:3,addMoney:1,addReputation:-9,incPerfect,addToTotalEarned:1,addToTotalEarned:-1,incPerfect,setReputation:-2147483648,setReputation:-2147483648,setReputation:4013
+gs setMoney:-8,addMoney:1,addMoney:-778049612,incTasks
+gs setRankIndex:-1,addReputation:0,addMoney:7,incTasks,incTasks,setMoney:-913709886,setReputation:-1,setMoney:-4
+gs setMoney:3
+gs setRankIndex:4,addMoney:1,addMoney:0,addMoney:-1,incPerfect
+gs addMoney:-2
+gs setRankIndex:-1000000000,addMoney:10,setReputation:2147483647,incTasks,setReputation:0,addMoney:333,addMoney:0,setReputation:2147483647
+gs setReputation:-8,addToTotalEarned:-1000000001,incTasks
+gs setRankIndex:1819504374,setReputation:-2147483648,setReputation:1,addReputation:-826281198
+gs addToTotalEarned:-1000000000,setRankIndex:-2147483648
+gs addMoney:2
+gs incTasks,addReputation:-6,setRankIndex:-10,incPerfect,addReputation:1107967856,setReputation:7,setRankIndex:-7,setReputation:-2,addMoney:3,addToTotalEarned:-2,incTasks
+gs incPerfect,addMoney:-2147483648,setMoney:0,incPerfect,addMoney:1,incTasks,addToTotalEarned:-2504,incTasks,setReputation:-10,addToTotalEarned:-1000000000,addToTotalEarned:5
+gs addReputation:0,addMoney:-1,addMoney:8,addReputation:-1000000001,addReputation:-1000000000
+gs incTasks,setReputation:5,setMoney:8
+gs incTasks,addReputation:0
+gs setReputation:-2,incTasks,addMoney:0
+gs addToTotalEarned:-5,setReputation:-2,addMoney:-5,setReputation:-5,setReputation:-2160,setMoney:9,addMoney:0,addReputation:0,setReputation:4
+gs setReputation:-1,addReputation:-1000000001,addMoney:4684,addToTotalEarned:-1000000001,setRankIndex:-1753652515,addMoney:-1000000000,addReputation:0,setReputation:5,addReputation:0,addToTotalEarned:631084460,addReputation:-1000000000,setRankIndex:4
+gs addReputation:6,addReputation:9,incPerfect,setReputation:-5,setRankIndex:-1,setRankIndex:9,incTasks,addToTotalEarned:-2147483648,setMoney:-5,addToTotalEarned:0
+gs setMoney:0,setReputation:6,setMoney:-1,addMoney:-1000000001,incPerfect,setMoney:-1000000000,incPerfect
+gs addMoney:5
+gs setRankIndex:-4,reset,incTasks,setReputation:2147483647,addToTotalEarned:7,addToTotalEarned:-4107,setMoney:9
+gs addMoney:-1,incTasks,addMoney:9,setMoney:3,setMoney:-1,setMoney:10,incPerfect,incTasks,addToTotalEarned:-4,addReputation:-9
+gs setMoney:-1,addToTotalEarned:9,reset,setRankIndex:75784261,addReputation:-2034,setMoney:2147483647,incPerfect,addToTotalEarned:0,setRankIndex:-1,setReputation:2,setReputation:-2
+gs addReputation:592888516,addToTotalEarned:6,addReputation:2147483647,addMoney:-8,setReputation:4,addReputation:-6,setRankIndex:-5,setReputation:5,addReputation:-1000000001,addReputation:1,setReputation:1
+gs addReputation:-4051,addMoney:-2147483648,setRankIndex:8,setRankIndex:2147483647,addMoney:-1000000000,setRankIndex:2147483647,addReputation:-1,addToTotalEarned:-1,addReputation:0,incPerfect
+gs setReputation:-1000000000,setReputation:0,setReputation:-4,setMoney:6,setMoney:-6,setMoney:-8,incTasks,incPerfect,setMoney:-4,setMoney:1062816811,addReputation:-2147483648,addToTotalEarned:2
+gs addReputation:3,setMoney:-6,setMoney:-7,setReputation:-2,incTasks,setMoney:-5,setMoney:-2,setRankIndex:-1000000000,addReputation:-1,addToTotalEarned:0,addMoney:-3,setReputation:-1
+gs setMoney:-8,incPerfect,setMoney:1,setReputation:-3779,setRankIndex:-1,incTasks,setRankIndex:5,reset,addReputation:-2,addReputation:-1,addMoney:1,incPerfect
+gs setMoney:1,incPerfect,incTasks,setReputation:2
+gs incPerfect,setMoney:10,setRankIndex:4,incPerfect,setMoney:0,addToTotalEarned:-9,incPerfect,setMoney:-5,setReputation:2,addToTotalEarned:-8
+gs reset,addMoney:-1000000000
+gs addMoney:3
+gs addReputation:0,setRankIndex:-6,setRankIndex:2147483647,addMoney:1,incPerfect,setMoney:4309,setRankIndex:-259423163,addToTotalEarned:-1000000001,addToTotalEarned:-920,setReputation:-983138672,addReputation:-1000000001
+gs incPerfect,addMoney:-8,addToTotalEarned:0,incPerfect
+gs setMoney:2147483647,setMoney:-2,setReputation:-2,addReputation:2147483647,setReputation:-1000000000,addMoney:-4
+gs addMoney:7,addMoney:-4
+gs setMoney:-1,setReputation:2147483647,setReputation:3,incPerfect,incPerfect
+gs addReputation:1
+gs incTasks,reset,setReputation:-1000000001,addReputation:-2147483648,addToTotalEarned:-2147483648,addReputation:-1,setReputation:0,addReputation:10,addMoney:2147483647,addReputation:-2,setRankIndex:1,setMoney:884
+gs setMoney:0,addToTotalEarned:-1000000000,addMoney:4,setRankIndex:-1187250607,addMoney:3,incPerfect
+gs addToTotalEarned:-1,addMoney:-1000000001,setRankIndex:4,setReputation:2147483647,incPerfect,addToTotalEarned:-8,incTasks,addToTotalEarned:-1000000000,reset,setMoney:1,setReputation:7,setMoney:-2075
+gs addToTotalEarned:-2147483648,addToTotalEarned:-1,setReputation:-2826,addMoney:2147483647,addMoney:6
+gs setRankIndex:2147483647
+gs setReputation:-1241433225,incPerfect,addReputation:-2688,addMoney:-461485511,addToTotalEarned:-2147483648,addMoney:-1000000001,setRankIndex:-1203052978
+gs setReputation:4
+gs addReputation:0,incTasks,setReputation:2,setReputation:-2643,incTasks,setMoney:-7,addMoney:9,setMoney:-3,setRankIndex:1,incPerfect,setRankIndex:10,addToTotalEarned:8
+gs addToTotalEarned:0,addMoney:-1000000001,setReputation:5,setReputation:0,setReputation:-1,setReputation:6,addToTotalEarned:-1000000000,addToTotalEarned:128
+gs setRankIndex:8,setRankIndex:-9,addMoney:3,incTasks,setRankIndex:-1000000000,incTasks,setMoney:2147483647,setRankIndex:-8
+gs setReputation:-1000000001
+gs setRankIndex:-2,setRankIndex:1,setMoney:-1000000000,setMoney:1087025731,setMoney:-4
+gs setMoney:-1,setMoney:1005,addMoney:5,addMoney:-1000000001,addMoney:-8,setReputation:-2,addToTotalEarned:1,addMoney:-3,reset,setMoney:-9
+gs addReputation:0,addToTotalEarned:4092,setRankIndex:-1,incPerfect,addMoney:-5
+gs setRankIndex:1
+gs addReputation:-1000000000,setRankIndex:-1000000000,incTasks,addMoney:4,reset,setReputation:2147483647,addMoney:6,addMoney:1446049219,incTasks,addToTotalEarned:-4,incPerfect
+gs setRankIndex:-1,reset,addReputation:3,setReputation:-1,incPerfect,reset,reset,setMoney:-2,incPerfect,addToTotalEarned:-584571241,setRankIndex:-9
+gs incPerfect,incPerfect,addMoney:-1
+gs addReputation:-1,setReputation:2147483647,addMoney:-1,addReputation:5,setRankIndex:-1000000000,addToTotalEarned:6,setReputation:-8,setReputation:6,setMoney:0,addToTotalEarned:-1000000000,addReputation:7,addReputation:3
+gs addMoney:1,incTasks,setRankIndex:-1,setMoney:0,addReputation:3,incTasks,incTasks,setMoney:7,setReputation:9
+gs addToTotalEarned:3,addToTotalEarned:2147483647,setMoney:-4,incPerfect,setMoney:-1000000000,addReputation:-1128764261
+gs setMoney:-1,reset,addToTotalEarned:-1,incTasks,setReputation:-1380249106,addMoney:5,addReputation:-1,addMoney:1,addReputation:1
+gs addReputation:-4149,addToTotalEarned:3268,addReputation:-3,addMoney:10
+gs setMoney:-4,addMoney:-4,setMoney:-3,addMoney:1,setMoney:-7,setMoney:-1000000000,setMoney:-8,addMoney:-1000000000
+gs incPerfect,setMoney:-6,setMoney:1597292669,addToTotalEarned:0,incTasks,addMoney:3,incPerfect,setReputation:4602,incTasks,incPerfect,addMoney:-8,setMoney:-2
+gs addReputation:1,setRankIndex:-4,setMoney:2,incTasks,incTasks,addReputation:5,addMoney:-1000000001,addMoney:-1000000001
+gs setMoney:-2,setRankIndex:-1231639349,setReputation:8,addReputation:-2147483648,setMoney:8,setReputation:-1399,incPerfect,setReputation:-2147483648,reset,addMoney:-6,setReputation:-1
+gs setMoney:-1000000001,addMoney:-1000000000
+gs addReputation:-966553885,addToTotalEarned:-2147483648,incPerfect,setRankIndex:2147483647,setMoney:0,addMoney:0,setRankIndex:5
+gs incTasks,incTasks,incTasks,reset,addReputation:5
+gs setReputation:-2147483648,addMoney:-2147483648,incPerfect,incTasks,addToTotalEarned:4,setMoney:6,setMoney:2147483647,addReputation:-1,setRankIndex:-6
+gs addMoney:-1,setMoney:9,addToTotalEarned:-1000000001,addReputation:-2147483648
+gs addMoney:4,setReputation:-1000000000,setMoney:-6
+gs setMoney:-5,addMoney:-990506965,addReputation:5,addToTotalEarned:-9,incTasks,addMoney:3,addReputation:2147483647
+gs setRankIndex:-1252651329,setRankIndex:7
+gs incPerfect,addReputation:4,setMoney:2,incTasks,setReputation:5
+gs addMoney:-1000000001,incPerfect,addReputation:-10,addToTotalEarned:251084440,incTasks,addReputation:2147483647
+gs addReputation:-1000000001,addReputation:2147483647,incPerfect,reset,setRankIndex:-10,setMoney:3,setReputation:9
+gs addReputation:-1,addReputation:-5,setMoney:-4,incTasks,addMoney:1700572595,addMoney:-3,incPerfect,incPerfect,incPerfect
+gs addToTotalEarned:-1000000000
+gs addMoney:-5,addToTotalEarned:3,addToTotalEarned:1,setReputation:6,incPerfect,addMoney:-1,addReputation:4,addToTotalEarned:-1000000000,setReputation:-1
+gs setRankIndex:2147483647,setRankIndex:9,setRankIndex:7,setRankIndex:-1,incTasks,setMoney:8
+gs addReputation:6,addReputation:10,addToTotalEarned:0,setReputation:7,addMoney:2147483647
+gs addToTotalEarned:-2140700479,addToTotalEarned:0,addMoney:2147483647,addMoney:-1,addToTotalEarned:6,setRankIndex:-1000000001,incTasks,incPerfect,addReputation:4,setRankIndex:-2147483648
+gs incTasks,addReputation:-7,setRankIndex:-4717,incPerfect,setReputation:0,setReputation:-1,addReputation:-1000000001,setMoney:-2,addReputation:-3,addToTotalEarned:-1,reset,addReputation:-2
+gs addMoney:-1000000001,addReputation:4,incTasks,incPerfect,setRankIndex:5,addMoney:9
+gs addMoney:-4,incPerfect,incTasks,addReputation:-2147483648,addReputation:5,setReputation:0,setReputation:-1000000001,setRankIndex:4,addToTotalEarned:-10,setRankIndex:0,incTasks
+gs setReputation:8,addMoney:4,addReputation:-8,setRankIndex:7,setRankIndex:-1,setReputation:967161342,incPerfect,setRankIndex:0,addMoney:-2,incPerfect
+gs addToTotalEarned:2,addMoney:-2147483648,incTasks,setRankIndex:-1,setMoney:2147483647
+gs incTasks,setReputation:-7
+gs setMoney:1,incTasks,incPerfect,setRankIndex:-1,addMoney:-1000000000,setMoney:1,incTasks,addReputation:-1,addMoney:2147483647
+gs addToTotalEarned:3
+gs setMoney:1
+gs addToTotalEarned:-1000000001,setMoney:-1000000001,reset,setReputation:-5,addReputation:1
+gs setMoney:-3,reset,setReputation:-1,setReputation:-4029,addReputation:-4,setMoney:7,setRankIndex:-2147483648,addReputation:-3415,setReputation:1,setMoney:6
+gs setReputation:7,reset,setMoney:-6,setReputation:2147483647,setMoney:5,addMoney:-1000000000,setReputation:1,addToTotalEarned:-4,setReputation:4,addMoney:9
+gs setReputation:0,addToTotalEarned:-8
+gs addToTotalEarned:2,incPerfect,setRankIndex:-10,addToTotalEarned:-7,addReputation:-1000000000,addToTotalEarned:9,setMoney:-1,incPerfect,setMoney:-8,setReputation:8,addMoney:-1000000000
+gs reset,setMoney:7,addMoney:-1000000000,setRankIndex:9,setRankIndex:2147483647,setReputation:6,setRankIndex:-2
+gs addToTotalEarned:6,addReputation:1008313367,addMoney:-6,addToTotalEarned:0,setRankIndex:8,setReputation:-1,setMoney:2,addToTotalEarned:6
+gs setRankIndex:2147483647,incPerfect,setMoney:-2147483648,addMoney:2147483647,addMoney:-1000000001,setMoney:-2350,setReputation:-1000000000,addReputation:0,addToTotalEarned:-6,addToTotalEarned:-7,addReputation:-1,setReputation:1
+gs incTasks,setRankIndex:2147483647,incPerfect,addReputation:1
+gs addReputation:-2147483648,setReputation:-2,addToTotalEarned:-2147483648,addMoney:-1701374528,addMoney:6,addReputation:10,setMoney:-1,incPerfect,addReputation:265,setRankIndex:1
+gs setMoney:9
+gs incTasks,incPerfect,addReputation:0,addMoney:-3
+gs incPerfect,addMoney:1115
+gs addReputation:-1000000000,setMoney:-3692,setReputation:-2147483648,addToTotalEarned:0
+gs addReputation:2147483647,setMoney:-8,incPerfect,setRankIndex:-1,addReputation:-4,addReputation:9,setReputation:1
+gs incPerfect,addMoney:7,setReputation:0
+gs setReputation:-4,setReputation:1,addReputation:0
+gs setMoney:6,setRankIndex:84778455,addReputation:-1,incPerfect
+gs incTasks,setReputation:6,addMoney:-1,incPerfect,setMoney:8,addMoney:3
+gs setMoney:1,setMoney:0,setRankIndex:0,setRankIndex:7,addToTotalEarned:-1000000000,addToTotalEarned:0
+gs addReputation:-3,addReputation:4,incTasks,addToTotalEarned:-1000000000,setReputation:3790,setMoney:0,setReputation:2672
+gs setReputation:-6,addMoney:9,setReputation:-2,setRankIndex:-1,incTasks,addToTotalEarned:0,addMoney:-1000000000,addMoney:-3,setMoney:-1,addReputation:6,reset
+gs setMoney:6,addReputation:1,setRankIndex:1639
+gs addToTotalEarned:2147483647,addToTotalEarned:-4
+gs setReputation:5,addMoney:-10,incTasks,incTasks,setRankIndex:-1000000000,addReputation:2147483647,incPerfect,addReputation:-2147483648,setRankIndex:2147483647,addReputation:-6,addReputation:-3
+gs addReputation:1847426034,addToTotalEarned:0
+gs setRankIndex:-4,incTasks,incTasks,incTasks,addReputation:-1,addMoney:2147483647,addToTotalEarned:1,addToTotalEarned:-6,setReputation:2147483647
+gs addReputation:1,addReputation:-1000000001,setRankIndex:1,setMoney:2,addToTotalEarned:1424849690,addMoney:-10,setMoney:-5,addToTotalEarned:5
+gs addReputation:-4206,setMoney:-1,setMoney:1,addReputation:-1000000001,incTasks,setRankIndex:1,addMoney:-2,incPerfect,setReputation:9,addMoney:1,incTasks
+gs addToTotalEarned:4390,addToTotalEarned:9,addMoney:-1000000001,addToTotalEarned:-10,setRankIndex:-200,reset,setMoney:1021618044,setReputation:3,setRankIndex:-3,addMoney:-754307423
+gs reset,setReputation:0,incTasks,addReputation:-2147483648,setRankIndex:4,addMoney:-1000000000,incTasks,setMoney:2147483647,addReputation:-10,incTasks,setReputation:1
+gs setRankIndex:-2,addToTotalEarned:1,setMoney:9,addReputation:-4,incTasks,setReputation:1,reset,setMoney:8,setMoney:3
+gs incPerfect,setRankIndex:-6,setMoney:4,addToTotalEarned:4,setReputation:-1,setReputation:8,setMoney:-1588368395,addMoney:1690967568,setMoney:-1698296716,addReputation:-1000000001
+gs addReputation:-7,setMoney:-1000000000,setReputation:-1039468763,setMoney:-414
+gs addMoney:-1000000000,setReputation:-8,addToTotalEarned:-70925028,addToTotalEarned:1,addMoney:-2147483648,incTasks,setRankIndex:1998928185,addToTotalEarned:0
+gs setReputation:6,incPerfect,addMoney:4,setRankIndex:0,incTasks,addToTotalEarned:-1,setMoney:-10
+gs addToTotalEarned:2792,setRankIndex:-2147483648,addToTotalEarned:10,setMoney:1,incPerfect,addMoney:-1,setMoney:-1000000001,setMoney:10,setReputation:9,addMoney:-10
+gs incPerfect,setMoney:1,addReputation:1330993823,setMoney:-3,addMoney:-3,setReputation:-1,setMoney:3
+gs addMoney:-4,addToTotalEarned:2147483647,incTasks,incTasks,addReputation:7,addToTotalEarned:8,addReputation:-1000000001
+gs incPerfect,addReputation:7,setReputation:286554620,addMoney:-1000000001,incTasks,incTasks,reset,setRankIndex:10
+gs addToTotalEarned:1,incPerfect
+gs setMoney:-8,addReputation:0,incTasks,addToTotalEarned:4,setMoney:3761,addMoney:7,setRankIndex:2147483647,setMoney:1,addReputation:-1000000001
+gs setRankIndex:10,incTasks,addToTotalEarned:1,addToTotalEarned:-2,addReputation:10,incPerfect,setMoney:-6,addReputation:1,addToTotalEarned:9,setRankIndex:10,addMoney:-2147483648
+gs setMoney:1,addMoney:9,addReputation:-2147483648,incPerfect,addToTotalEarned:-1000000001,addToTotalEarned:6,setReputation:-4,setRankIndex:-2147483648,incTasks,addReputation:-1000000001
+gs setRankIndex:4,setMoney:0,setRankIndex:-3788
+gs addMoney:-1,addToTotalEarned:0,addToTotalEarned:6,addToTotalEarned:0,addReputation:8,reset,addToTotalEarned:-1000000000
+gs setMoney:-1,setRankIndex:-1,addReputation:-1,addToTotalEarned:4,incTasks,incTasks,addToTotalEarned:-2147483648,addReputation:2147483647,incPerfect,addReputation:4,setRankIndex:-2048304606
+gs setRankIndex:-3,addToTotalEarned:7,incPerfect,addMoney:-1
+gs incTasks,addMoney:-1,addReputation:-1324550358,setRankIndex:-2,setRankIndex:-1000000001
+gs addReputation:1,addMoney:-1000000000,addReputation:5,setReputation:-8,setRankIndex:8,setReputation:0,incTasks,setReputation:-4
+gs addToTotalEarned:-9,incPerfect,incPerfect,setRankIndex:-10,addMoney:-7,addReputation:8,addMoney:-3849
+gs addToTotalEarned:2147483647,setReputation:-10,setRankIndex:-10,addMoney:-1000000000
+gs addReputation:1
+gs addReputation:-1,addToTotalEarned:1059388402,setMoney:-1000000001,addReputation:-1000000001,setReputation:-7,addMoney:-1,incPerfect,addToTotalEarned:0
+gs setReputation:-1140907786,incPerfect,addReputation:-2147483648,addReputation:2147483647
+gs incPerfect,setRankIndex:1,setMoney:-3,setMoney:-1000000000,addMoney:-5,addToTotalEarned:4,setMoney:1,addReputation:2147483647
+gs setRankIndex:-3,addToTotalEarned:-10,setReputation:-1
+gs addToTotalEarned:-5,addMoney:-1,incTasks,addMoney:4
+gs setMoney:0,setRankIndex:8,addToTotalEarned:0,setReputation:2147483647,addToTotalEarned:1,setRankIndex:2,addToTotalEarned:0,addReputation:2147483647
+gs setMoney:1,reset,setRankIndex:10,setReputation:1
+gs setRankIndex:0,addReputation:0,setReputation:-1,setMoney:-2,addReputation:9,addToTotalEarned:-1,addReputation:-1,addReputation:-1000000001
+gs addToTotalEarned:-2147483648,addMoney:6,addToTotalEarned:-3735,setMoney:10,setReputation:-7
+gs setRankIndex:-323258474,addReputation:-303000329,setRankIndex:0
+gs addToTotalEarned:7,incPerfect,addMoney:1,setMoney:-863005466,setMoney:-1,incTasks,addToTotalEarned:1
+gs setRankIndex:-7,addReputation:-9,addReputation:3,addReputation:0
+gs incTasks,addToTotalEarned:-8,incTasks,incPerfect,setMoney:-1000000000,addReputation:0,setMoney:0,addToTotalEarned:0,setMoney:5,addToTotalEarned:0,addToTotalEarned:-2147483648,incPerfect
+gs setReputation:-2147483648,setReputation:0,setMoney:-1000000001,addMoney:7,reset,incTasks,incPerfect,setReputation:4,addMoney:-2147483648,setRankIndex:1
+gs incTasks
+gs setMoney:-3,setReputation:-2147483648,addToTotalEarned:-1000000000,reset,incPerfect,addReputation:-1000000001
+gs setMoney:-2147483648,addToTotalEarned:2147483647,addReputation:-1000000000,setMoney:10
+gs setMoney:-2147483648
+gs addToTotalEarned:8,addMoney:2,setReputation:0,setReputation:3,incTasks,incPerfect,incTasks,addMoney:-1,addToTotalEarned:2147483647,incPerfect,setReputation:-8
+gs incPerfect,setRankIndex:-1,incTasks,addMoney:0,setReputation:2,incPerfect,addToTotalEarned:2147483647,setReputation:-3,addMoney:-1
+gs incTasks,addReputation:5,addMoney:-1963
+gs setRankIndex:-1000000001,addMoney:3,addMoney:9,setRankIndex:-1,incPerfect,addToTotalEarned:-6
+gs incTasks,reset,addReputation:-1,addToTotalEarned:8,addToTotalEarned:4,incTasks,addToTotalEarned:-1000000001,setReputation:-3,setRankIndex:-1000000001,incTasks
+gs incTasks,setReputation:2147483647
+gs setMoney:-6,addMoney:1,setMoney:-1000000001,incPerfect,addToTotalEarned:-2147483648
+gs setMoney:7,incTasks,setReputation:-5,setRankIndex:4082,addReputation:-8,reset,addToTotalEarned:-1
+gs setReputation:-5,incTasks,addMoney:-1,setMoney:1,addReputation:1,setMoney:2147483647
+gs setRankIndex:-2147483648,setRankIndex:-2147483648,setReputation:4,incTasks,setReputation:10,setRankIndex:-3949,setMoney:0,incPerfect,addMoney:-1,incPerfect,setMoney:-1000000000,setMoney:3
+gs addReputation:10,incTasks,addToTotalEarned:-10,addReputation:1,incTasks,setMoney:-1,addMoney:9
+gs setMoney:-1000000001,incPerfect,incTasks,incTasks,setRankIndex:-7,setReputation:10,addToTotalEarned:2147483647,incTasks
+gs addReputation:0,setReputation:1,setRankIndex:4083,setMoney:-4,addMoney:-1000000001,addReputation:-2147483648,addMoney:8,setMoney:2147483647,incPerfect,addReputation:-10,incTasks,setRankIndex:-10
+gs setRankIndex:-7,setRankIndex:-7,setMoney:296174908
+gs incPerfect,addReputation:-2147483648,addMoney:-9,addMoney:0,incTasks
+gs addReputation:2147483647,addReputation:-1531581732,addReputation:-1000000001,addReputation:10,addToTotalEarned:8,addReputation:-7,reset,setReputation:6
+gs setRankIndex:2147483647,setReputation:-8,setRankIndex:2147483647,setMoney:-8,setReputation:-4,addToTotalEarned:2031655265,setReputation:-10,setReputation:-1000000000
+gs setRankIndex:-3603,setRankIndex:-1000000000,addReputation:1,reset,setReputation:-1000000000,addMoney:-3,setReputation:0,addReputation:5,setMoney:5,incTasks,setReputation:10,setReputation:-2147483648
+gs addReputation:6,setMoney:-2,setReputation:-7,addReputation:0,addMoney:9,setMoney:-1000000001
+gs setMoney:-1
+gs setRankIndex:-1000000000,setRankIndex:6
+gs setMoney:-3,addMoney:9,setRankIndex:-1000000000
+gs addReputation:2147483647,incTasks
+gs addToTotalEarned:2
+gs setRankIndex:0,addToTotalEarned:5,addToTotalEarned:3,addToTotalEarned:-2147483648,incTasks,addToTotalEarned:1,incTasks,addToTotalEarned:-10,addMoney:2147483647,addMoney:-2147483648
+gs addReputation:0,incPerfect,addMoney:-1000000000,incTasks,addReputation:2147483647,setRankIndex:-1000000000,setRankIndex:-2105714112,incTasks,addToTotalEarned:-3,setReputation:-2147483648
+gs addToTotalEarned:4,incTasks,addToTotalEarned:6,addToTotalEarned:-5
+gs addReputation:-1641111606,addToTotalEarned:8,addReputation:-10,incTasks,setReputation:-1000000001,incPerfect,setReputation:-6,addMoney:0,addMoney:-1723,addReputation:5,addReputation:4
+gs setReputation:-2147483648
+gs setReputation:5,setMoney:-3,incPerfect,addToTotalEarned:-1000000001,addMoney:1,incTasks,addToTotalEarned:3048,addMoney:7
+gs setReputation:-5,incPerfect,setMoney:1,setRankIndex:-1000000001,setReputation:-4
+gs incPerfect,incPerfect,setReputation:-7,setRankIndex:-3,incTasks,setMoney:-1,addToTotalEarned:-6,setRankIndex:5,setMoney:-9
+gs setMoney:-1000000001,addMoney:1,addMoney:5
+gs setRankIndex:8,reset,incTasks
+gs addReputation:2,setMoney:2147483647,setMoney:2147483647,incTasks,incPerfect,setMoney:6,addReputation:-5,addMoney:0,addReputation:2
+gs setRankIndex:-590,setReputation:3167,setReputation:4,setRankIndex:-2147483648,addToTotalEarned:-639111843,setReputation:0,addToTotalEarned:2147483647,setMoney:-2147483648
+gs incTasks
+gs setMoney:6,incPerfect,setMoney:-1,addMoney:1836,addReputation:5,setMoney:-6,addReputation:1
+gs incTasks,addMoney:-6,setMoney:9,setReputation:-1000000000,incPerfect,addToTotalEarned:3,incTasks,incTasks,addToTotalEarned:9,incPerfect,incPerfect
+gs addMoney:-1,setReputation:-1000000001,reset,addReputation:0,incTasks,setReputation:-2,addToTotalEarned:-8
+gs incTasks,incPerfect,incPerfect,setRankIndex:-1,addToTotalEarned:0,addToTotalEarned:-235
+gs incTasks,setRankIndex:-2147483648,addToTotalEarned:8,setRankIndex:-5,incTasks,setMoney:0,addReputation:-2,addMoney:2147483647,incPerfect,incTasks,addMoney:4,addToTotalEarned:-8
+gs setReputation:0,addMoney:-5,addToTotalEarned:2147483647,incPerfect,setReputation:2,addToTotalEarned:722333512,addToTotalEarned:4,setReputation:-4
+gs addMoney:-1000000000,setMoney:0,addToTotalEarned:-1,addToTotalEarned:7,setRankIndex:0,addToTotalEarned:1155698163,setMoney:1,setReputation:-1635,setMoney:2147483647,setMoney:-1,addToTotalEarned:-6
+gs addMoney:-1000000000,incTasks,reset,setRankIndex:-2147483648,addMoney:6,setRankIndex:1219191185,setMoney:-7,setReputation:1,addMoney:2,setMoney:-1000000000,incPerfect
+gs addMoney:-2147483648,setReputation:-556796926,addMoney:-2147483648,addToTotalEarned:4,setRankIndex:-4,setReputation:-2,setRankIndex:-1000000000,addToTotalEarned:8,incTasks,addReputation:-1000000001
+gs addToTotalEarned:6
+gs addToTotalEarned:-2,setRankIndex:-9,setMoney:-1,addMoney:-7,setMoney:-1,incPerfect,setRankIndex:0,setMoney:1,addToTotalEarned:0,setMoney:0,setReputation:-7
+gs addReputation:1,addMoney:0
+gs addMoney:-10,setRankIndex:495,setRankIndex:-3,addMoney:2,incPerfect,addReputation:1
+gs incTasks,setRankIndex:-10,addToTotalEarned:0,addReputation:1,setReputation:-2147483648,addReputation:-6,addMoney:9
+gs addToTotalEarned:1,addReputation:-1000000000,setRankIndex:7,addMoney:7
+gs setReputation:-3,setReputation:-1,addMoney:-2147483648,addReputation:2,addToTotalEarned:-2147483648,addMoney:2147483647,incTasks
+gs setRankIndex:-1000000001,incTasks,setRankIndex:-1,addToTotalEarned:0,incPerfect,addReputation:-2,incTasks,setRankIndex:-1000000001
+gs addToTotalEarned:737277453,setRankIndex:-5,incTasks,addToTotalEarned:3,setRankIndex:10,setMoney:-1000000000,addToTotalEarned:1,addMoney:706418214,addReputation:-9,addToTotalEarned:0,addReputation:-1000000001,setReputation:-1
+gs addMoney:-1,setRankIndex:9,addToTotalEarned:-2147483648,incPerfect,addReputation:4079,incPerfect,addMoney:-1000000000,incPerfect,addToTotalEarned:1,setReputation:-3,incTasks
+gs setRankIndex:10,setReputation:-1000000001
+gs setRankIndex:-3,incPerfect,setMoney:4,setReputation:4,setReputation:-6,incTasks,incPerfect
+gs incPerfect,setRankIndex:4,setReputation:4,addMoney:-9,setReputation:10,setMoney:-1000000001,addReputation:2147483647,incPerfect,addToTotalEarned:-1874507530,setReputation:-1074033137,addToTotalEarned:2147483647
+gs addToTotalEarned:0,setRankIndex:-1049459000,setMoney:-2147483648,setRankIndex:0,setReputation:9,addReputation:5,reset,addReputation:0,setReputation:-5,setMoney:3,incTasks
+gs setReputation:2,addMoney:-9,incPerfect,addToTotalEarned:1,addReputation:-1000000001,addMoney:10
+gs setMoney:7,addReputation:861516716,addToTotalEarned:-1,setReputation:3,setMoney:8,addReputation:-3446,addReputation:9,setRankIndex:0,incTasks,addToTotalEarned:1611
+gs incPerfect,setReputation:-3
+gs addReputation:-9,addMoney:1,setMoney:-3940,addMoney:6,incTasks,incTasks,addReputation:-9,addToTotalEarned:-7
+gs setMoney:-1000000000,addReputation:-1000000000,addMoney:2,setMoney:-2674
+gs addToTotalEarned:0,setRankIndex:-6,incTasks,setRankIndex:-1000000000,setRankIndex:1
+gs incTasks,addReputation:-7,addToTotalEarned:-1000000000,addMoney:-2147483648,setReputation:4
+gs addMoney:0,addReputation:7,setRankIndex:-1,setMoney:-7,addToTotalEarned:-2147483648,setMoney:-1000000001,incTasks,setReputation:-1578428607,addToTotalEarned:-8,addToTotalEarned:0,addMoney:-1000000001,setMoney:5
+gs addReputation:-2147483648,addMoney:1,addReputation:-1
+gs setRankIndex:-1000000000,addReputation:4,addMoney:0,incPerfect,addMoney:-2621,addMoney:-5,setRankIndex:2060496553,incPerfect,incPerfect,setMoney:-1000000000,incTasks,addMoney:-4
+gs setMoney:2147483647,addReputation:-2040,addToTotalEarned:9,setRankIndex:-2,setMoney:-1,setReputation:-1000000000,addToTotalEarned:-1315663807,reset,setMoney:-1
+gs setMoney:-1,addMoney:8,addToTotalEarned:0,setRankIndex:0,addToTotalEarned:0,setRankIndex:7,addToTotalEarned:-1,addReputation:-4,incTasks
+gs addMoney:571384971,incPerfect,addToTotalEarned:-1000000001,incPerfect,addMoney:-2147483648,setRankIndex:1,incPerfect,addToTotalEarned:7,addReputation:3656,addReputation:-7,setReputation:0
+gs setRankIndex:2147483647,addMoney:-1,setMoney:0,addReputation:2147483647,setMoney:1,incPerfect,addReputation:-2147483648,addReputation:1,addMoney:-7,setRankIndex:-1,setMoney:2147483647,setRankIndex:3
+gs addToTotalEarned:-6,incPerfect,setMoney:-2,setReputation:-1000000001,addToTotalEarned:-4,setMoney:8
+gs setRankIndex:2147483647,setMoney:4,incTasks,setReputation:6,addMoney:-3,setReputation:2147483647,addToTotalEarned:0
+gs addReputation:-1,addReputation:-1000000001
+gs setRankIndex:1831,setRankIndex:-7,setRankIndex:746,addReputation:-4,setMoney:-1000000000,addMoney:2608,setReputation:-1,incPerfect,setRankIndex:1,addToTotalEarned:8
+gs setMoney:-4637,incPerfect,addReputation:-10,setMoney:-1,setRankIndex:-1000000000,incTasks
+gs setRankIndex:6,incTasks,setMoney:-1,setReputation:2147483647,addReputation:-1,addReputation:-1000000001,addMoney:-4,incPerfect,setMoney:-5,addToTotalEarned:-6
+gs addReputation:-10,addReputation:-9,setReputation:0,addReputation:1305,setRankIndex:-10,incPerfect,incTasks,setReputation:1,setMoney:1,setMoney:1,addMoney:2147483647,setMoney:-1000000001
+gs addMoney:-2555,reset,addToTotalEarned:0
+gs setMoney:-10,addMoney:9,addReputation:0,setReputation:0,setRankIndex:-3,addMoney:2209,addReputation:4896
+gs incTasks,setRankIndex:-8,addReputation:-1,setRankIndex:-3,incTasks,setRankIndex:2147483647
+gs setRankIndex:-4
+gs setMoney:3,addMoney:5,addToTotalEarned:9,setMoney:0,addToTotalEarned:0,addMoney:-4694,setRankIndex:0,setMoney:10,setMoney:-1948
+gs addMoney:-2147483648,setReputation:-5,setMoney:-5,incPerfect,setReputation:-2147483648,setMoney:-7,incPerfect,setRankIndex:-1425831642,addReputation:-2,addMoney:0,incTasks,addMoney:-9
+gs setReputation:6,addToTotalEarned:2147483647,setRankIndex:-1,addReputation:-2,reset,setRankIndex:-10,setMoney:9,setRankIndex:-1000000000,addReputation:-1000000001,addToTotalEarned:-3
+gs addToTotalEarned:-2232
+gs addReputation:-2147483648
+gs addReputation:9,addToTotalEarned:0,addToTotalEarned:-10,setReputation:10,incPerfect,setReputation:-1,setMoney:0
+gs incPerfect,addToTotalEarned:-1,setRankIndex:1,setReputation:2147483647,setReputation:10,addToTotalEarned:6,setRankIndex:1,setReputation:2,addToTotalEarned:-7,addReputation:5
+gs addReputation:0
+gs incPerfect,addReputation:3,setMoney:2147483647,addToTotalEarned:-5,setMoney:-2147483648,addToTotalEarned:0,setMoney:10,reset,addToTotalEarned:-9
+gs setMoney:-2,setReputation:2924,setRankIndex:6,incPerfect,incTasks
+gs setMoney:7,addReputation:2,addToTotalEarned:2147483647,setReputation:0,addToTotalEarned:-1,addMoney:-1000000001,addMoney:-2147483648,setMoney:-2147483648,setReputation:4,addToTotalEarned:2147483647,incPerfect,incPerfect
+gs setRankIndex:-2147483648,setReputation:2,addMoney:1,addReputation:-2147483648,setRankIndex:10,addToTotalEarned:502392777,incTasks,setMoney:10,setRankIndex:0,setMoney:-2147483648
+gs addMoney:-10,addReputation:-1000000001,setReputation:-7,addToTotalEarned:2,incTasks,addToTotalEarned:6,addReputation:-1,setReputation:-1557765136,setMoney:2,addMoney:10
+gs setRankIndex:-2147483648,incPerfect,incPerfect,setMoney:-9,setMoney:5,addReputation:6,setRankIndex:-1000000001,addMoney:9,addReputation:-5,addMoney:-1807
+gs addMoney:10,addMoney:-2147483648,setRankIndex:-1000000001,incPerfect,setRankIndex:-4,setMoney:-1,addMoney:8,addMoney:9,setRankIndex:-1,addToTotalEarned:-2,setRankIndex:-1000000000
+gs setRankIndex:1548189788,addToTotalEarned:4,addMoney:6,addMoney:-5,incTasks,setRankIndex:-1000000000,setMoney:10,setMoney:2,incPerfect,addMoney:-4,incTasks
+gs addReputation:-2147483648,incPerfect
+gs setMoney:-1000000001,incTasks,addToTotalEarned:2,addMoney:0,addMoney:-4246,addMoney:-1,setRankIndex:3,setReputation:1,addToTotalEarned:-2147483648,setReputation:2147483647,setMoney:-7,reset
+gs addToTotalEarned:-1,addReputation:824034155,addReputation:-2
+gs setMoney:-1000000001,incTasks,incTasks,setMoney:2,incTasks,setMoney:0,addMoney:7,addMoney:0,setMoney:7,addMoney:9,setMoney:-6,incTasks
+gs setMoney:7,addReputation:1,reset,incPerfect,setMoney:1,addToTotalEarned:-2524,setReputation:-7,addToTotalEarned:-10
+gs setReputation:-1000000001,setMoney:-1000000000,setRankIndex:-1,setRankIndex:1
+gs setReputation:0,incPerfect,setRankIndex:-4,incPerfect
+gs incPerfect,setMoney:-1000000001,addToTotalEarned:-1,addMoney:10,setReputation:-1,setMoney:-1000000000
+gs addReputation:-4,addToTotalEarned:-1000000000,addToTotalEarned:-1284753991
+gs setMoney:3,setMoney:2147483647
+gs incTasks,addToTotalEarned:0,setRankIndex:-1000000001,addToTotalEarned:-1
+gs setReputation:-8,setReputation:8
+gs addToTotalEarned:-5,addMoney:2147483647,setRankIndex:2147483647,setMoney:-8,incTasks,setMoney:-1469606853,addMoney:-8
+gs addMoney:-3893
+gs setRankIndex:2147483647
+gs setReputation:9,setReputation:1,addMoney:-3985,setRankIndex:-4,incTasks,addMoney:1
+gs addMoney:4,addMoney:-2147483648,addMoney:1,addToTotalEarned:8,addToTotalEarned:-771204056,incTasks,incTasks,setReputation:-1000000001
+gs incPerfect,setRankIndex:1158666045,addToTotalEarned:0,setMoney:0,setReputation:2,setMoney:0,setRankIndex:1
+gs addToTotalEarned:2,incPerfect,setRankIndex:-2,addReputation:2
+gs addToTotalEarned:0,incTasks,addMoney:0,addMoney:-8
+gs addReputation:-2147483648,incPerfect,addReputation:9,addReputation:-1000000000,setRankIndex:-1000000001,addToTotalEarned:5,addToTotalEarned:-1000000001,addReputation:2,addToTotalEarned:-10,setRankIndex:5,addMoney:-3
+gs setMoney:2,addToTotalEarned:-9,setReputation:3,setMoney:8,addToTotalEarned:-1000000000,addReputation:2147483647,incTasks,addReputation:8,addMoney:0,incPerfect,incPerfect
+gs addMoney:-3906,setMoney:-1357,addMoney:1,addToTotalEarned:3,setReputation:-1,addMoney:-8,incTasks,setMoney:1,addReputation:-1000000000
+gs addReputation:-1,setRankIndex:-9,setRankIndex:1294087732,addMoney:-9
+gs reset,addReputation:-596522752,addReputation:-2147483648,addReputation:-3,setMoney:2147483647,incTasks,setMoney:1,addMoney:7,incTasks,setReputation:-927,incTasks
+gs addReputation:-2147483648,incTasks,addToTotalEarned:-1,incTasks,setMoney:1,addReputation:-1000000000,incTasks,incPerfect,setMoney:2147483647,setReputation:1,addMoney:0
+gs incPerfect,setRankIndex:4939,setRankIndex:-10,setMoney:0,addMoney:-2
+gs setRankIndex:0,setMoney:-3,setRankIndex:-6
+gs addToTotalEarned:-9,addMoney:-299545773,addToTotalEarned:1,incPerfect,setMoney:9,setRankIndex:2197,setReputation:9
+gs addReputation:1425645424,addMoney:-3
+gs addToTotalEarned:-2,incTasks
+gs addReputation:1062,addToTotalEarned:2147483647,addReputation:-1,setRankIndex:0,addReputation:6,setReputation:6,setMoney:0,addMoney:-5,setMoney:2147483647,setReputation:9,incTasks
+gs incTasks,addReputation:3,incTasks,setReputation:3,setRankIndex:-1120034941,incPerfect,setRankIndex:5,setRankIndex:3,incPerfect
+gs setMoney:-9,setMoney:-2147483648,addReputation:2147483647,addReputation:-1116,incPerfect,addReputation:1,incPerfect,setReputation:8,setMoney:-1636615244
+gs addToTotalEarned:-4023,addReputation:1,addMoney:1,setReputation:9
+gs setReputation:-1000000000,setReputation:1,addToTotalEarned:-1,addToTotalEarned:-1000000000,addReputation:-1000000001,addMoney:3,incTasks,addToTotalEarned:4,addToTotalEarned:3,addMoney:6,setReputation:-1000000001,addReputation:4
+gs addMoney:-7,setMoney:1562648421,addReputation:-9,addMoney:-2147483648,addToTotalEarned:-2147483648,setRankIndex:-1000000001,setReputation:5
+gs setMoney:-2147483648,incPerfect,addToTotalEarned:-1649042617,incTasks,reset,setRankIndex:-1692619931
+gs addReputation:-1000000000
+gs setMoney:5,addReputation:2042294744,incPerfect,addMoney:-1,setMoney:-1000000001,addReputation:-7,setMoney:1334,addReputation:-1000000001,addMoney:-2147483648,addReputation:3
+gs setMoney:-2147483648,addReputation:5,incTasks,setRankIndex:1,incPerfect,setReputation:1
+gs setMoney:-1000000001,incTasks
+gs setMoney:-7
+gs setReputation:-5,setReputation:9,setMoney:-1000000000,addMoney:6,addReputation:-2147483648,setMoney:-1,setMoney:-2147483648,addReputation:-3442,addReputation:-8,addMoney:1,incPerfect
+gs incTasks,setRankIndex:-2147483648,addToTotalEarned:4,setRankIndex:-9,incTasks,setMoney:-2147483648,addReputation:2,addReputation:-1,setRankIndex:8,setReputation:1,incTasks
+gs setMoney:-10,setMoney:1,incTasks,addReputation:2,addReputation:0,addMoney:-1000000000
+gs incTasks,setReputation:10,addToTotalEarned:4,setReputation:1,addToTotalEarned:-1,setMoney:7,addReputation:2147483647,addToTotalEarned:7,addToTotalEarned:7,addReputation:2,addReputation:1613065419
+gs setMoney:-892258140,setReputation:8,incPerfect,setMoney:-7,reset,setMoney:7,incTasks,incTasks
+gs addReputation:2,addToTotalEarned:-1,setRankIndex:-1000000001,incPerfect,setReputation:3,setRankIndex:-1,setRankIndex:-9,addReputation:2,addReputation:-10
+gs incPerfect,addReputation:7
+gs setRankIndex:-3,setMoney:-1000000000,reset,setMoney:0,incPerfect,incTasks,setMoney:-1,addMoney:2147483647,setMoney:6,addReputation:-1000000000,addMoney:-1000000000
+gs addToTotalEarned:-3796,addReputation:9,incTasks
+gs incTasks,reset,incPerfect,setMoney:-4,setRankIndex:-3,incTasks,addMoney:1434799278,addMoney:0,addMoney:0
+gs setReputation:4293,setRankIndex:7,setMoney:-1000000001,setReputation:-1,addReputation:-1,addMoney:4652
+gs addMoney:4,addToTotalEarned:9,setRankIndex:-124886251,incTasks,addToTotalEarned:2488,addToTotalEarned:4,setMoney:-8
+gs addReputation:-7,incTasks,addReputation:-6,incPerfect
+gs addMoney:0,incTasks,setRankIndex:3,incTasks,addToTotalEarned:0,setReputation:6,setReputation:-8
+gs addToTotalEarned:3,addReputation:-1370737198
+gs setReputation:-8,incPerfect,setMoney:-1,setMoney:-2147483648,addToTotalEarned:-4,setMoney:-1594973780,addToTotalEarned:5,setReputation:-9
+gs addReputation:605,addMoney:4,addMoney:2,setMoney:2147483647,setMoney:6
+gs setMoney:-134,incPerfect,setReputation:-10,addMoney:-2147483648,addReputation:-8,incTasks
+gs incTasks,setMoney:-9,setReputation:5,addMoney:4,setReputation:2051002045,addReputation:-10
+gs addReputation:1091946655
+gs addMoney:-1000000001,addReputation:109425300,incTasks,addReputation:-10,addReputation:1231588654
+gs addMoney:-5,addReputation:7,addMoney:-1,addMoney:4,setRankIndex:1,incTasks,setRankIndex:-1000000001,addMoney:1,setRankIndex:2,addToTotalEarned:-1000000001,addReputation:-1000000001
+gs incTasks,incTasks,setReputation:0,addMoney:-1000000000,setMoney:2383,setMoney:-2,addMoney:6,setReputation:5,incPerfect,addReputation:5,addReputation:0,addMoney:-547024692
+gs setMoney:-4942,incTasks,addToTotalEarned:-1,addMoney:4,addToTotalEarned:5,setMoney:2147483647,addMoney:7,setRankIndex:-3,setRankIndex:-1
+gs setReputation:0,setRankIndex:-1,setReputation:-2,incPerfect,addMoney:-5,setMoney:1,setRankIndex:0,reset,setReputation:8
+gs incTasks,setMoney:-2147483648,setMoney:4,addReputation:-8,incTasks,setReputation:-4,incPerfect,setRankIndex:7,addMoney:-2147483648
+gs setMoney:8,setMoney:1,addMoney:5,addReputation:-5,addReputation:1,addToTotalEarned:2147483647,addReputation:0,setRankIndex:70002996
+gs addReputation:2147483647,addMoney:3,addToTotalEarned:0
+gs setRankIndex:0
+gs setMoney:0,reset,incPerfect,setReputation:1,setRankIndex:-8,reset,addReputation:-9,addToTotalEarned:2147483647
+gs incTasks,setReputation:6,setMoney:-3,incPerfect,setReputation:2,addMoney:8,addMoney:-9,addMoney:-1,incPerfect,incPerfect,addReputation:571,addReputation:0
+gs addMoney:-1334315837,incPerfect,addMoney:-222757346,addReputation:1,setRankIndex:6,addMoney:1,addToTotalEarned:2147483647,setRankIndex:10,incTasks
+gs incTasks,setReputation:-1,addMoney:-1000000001,addToTotalEarned:7,reset,setReputation:-10,addReputation:10,setRankIndex:-3
+gs setMoney:-3,addToTotalEarned:-7
+gs addReputation:-1000000000,incTasks,incTasks,setMoney:-9,addReputation:-1000000000,addMoney:3,setMoney:3295,incPerfect
+gs addReputation:-2147483648,setRankIndex:0,setReputation:-1,addReputation:4492,addReputation:2
+gs incPerfect,setMoney:0,addReputation:3,addReputation:1
+gs incPerfect,setReputation:-1000000000,setRankIndex:1,setRankIndex:3612,setMoney:2638,setRankIndex:2147483647
+gs setMoney:3,setReputation:1,incTasks,setReputation:-492637942,addToTotalEarned:-1000000001,setRankIndex:-4,incTasks,addMoney:-1,addMoney:-1965258614
+gs setMoney:-3
+gs incTasks,setRankIndex:-1,setMoney:-4,setReputation:9
+gs addReputation:2147483647,setMoney:0,incPerfect
+gs addReputation:-1624,setRankIndex:-7,incPerfect,setRankIndex:-2147483648,setReputation:-1,incTasks,setRankIndex:-1,incTasks,addToTotalEarned:-9,setRankIndex:-8,addToTotalEarned:-1000000000
+gs addToTotalEarned:6,setMoney:3,setRankIndex:0,setMoney:-1000000001,addMoney:10,setReputation:2147483647,setReputation:2147483647,incTasks,setMoney:1,setRankIndex:-1,addToTotalEarned:8,setReputation:-8
+gs addMoney:1,setRankIndex:4,setReputation:2147483647,incPerfect
+gs setMoney:-1,setMoney:4664
+gs setRankIndex:-1,incPerfect,addMoney:5
+gs incTasks,incTasks,incPerfect,addToTotalEarned:-1000000001
+gs addMoney:0,addMoney:7,setReputation:-1000000000
+gs addReputation:2,addToTotalEarned:-1959,setMoney:-1,addReputation:2147483647
+gs incPerfect,addReputation:8,setReputation:-1,addToTotalEarned:0,reset,addToTotalEarned:5,incTasks
+gs setMoney:-8,setMoney:-1000000001,addToTotalEarned:-2147483648,addReputation:-1000000000,reset
+gs setMoney:306,addToTotalEarned:2813,setReputation:2,addToTotalEarned:7
+gs setRankIndex:-1,addReputation:8,addToTotalEarned:10,addReputation:0
+gs setReputation:-7,setRankIndex:-4,setReputation:2147483647,setReputation:-10,incPerfect,incTasks
+gs setReputation:1,addMoney:7,setMoney:-1,addToTotalEarned:-7
+fromjson 
+fromjson garbage
+fromjson {}
+fromjson "perfectScores":9
+fromjson {"money":
+fromjson {"money" 5}
+fromjson {"money":5
+fromjson {"money":5}{"money":6}
+fromjson {"moneyX":5,"money":6}
+fromjson {"reputation":42}
+fromjson { "money" : 250 , "rankIndex": 2 }
+fromjson {"money":1.5,"reputation":true,"tasksCompleted":, "perfectScores":true}
+fromjson {"rankIndex":99999999999,"perfectScores":true,"totalEarned":2147483648}
+fromjson { "reputation":12abc,"rankIndex":null,"tasksCompleted":99999999999,"totalEarned":null}
+fromjson {"reputation":007,"rankIndex":-2147483649,"tasksCompleted":true,"totalEarned": 42 }
+fromjson {"reputation" :1,"tasksCompleted":99999999999,"perfectScores": 42 ,"totalEarned":1.5}
+fromjson {"money":"12","reputation":,"tasksCompleted": 42 ,"totalEarned":"12"}
+fromjson {"perfectScores":2147483648,"rankIndex":,"reputation":007, "money":-2147483649}
+fromjson {"money":99999999999,"reputation":2147483648,"rankIndex":-1000000000,"tasksCompleted":null,"totalEarned":-0}
+fromjson {"reputation":12abc,"tasksCompleted" :0,"totalEarned":	7}
+fromjson {"rankIndex":2147483647,"tasksCompleted" :,"perfectScores":8,"totalEarned": 42 }
+fromjson {"reputation":null,"tasksCompleted":-0,"perfectScores":12abc}
+fromjson {"tasksCompleted" :,"rankIndex" : 42 }
+fromjson {"money" :-0,"rankIndex":2147483648,"tasksCompleted":2147483648,"perfectScores":true,"totalEarned":2147483648}
+fromjson {"tasksCompleted":266452563,"totalEarned":null}
+fromjson { "money":2147483648,"rankIndex":,"tasksCompleted":"12","perfectScores":true}
+fromjson {"money":1.5,"rankIndex":007,"tasksCompleted":true,"perfectScores":-2}
+fromjson {"money":-2147483649,"rankIndex":,"tasksCompleted":-1}
+fromjson {"money":99999999999,"reputation":12abc,"totalEarned":}
+fromjson {"money":true,"tasksCompleted":4,"perfectScores" :-}
+fromjson {"money":2147483648,"tasksCompleted":99999999999, "perfectScores":-,"totalEarned" :	7}
+fromjson {"tasksCompleted":99999999999,"perfectScores":, "totalEarned":-7}
+fromjson {"rankIndex" :1.5,"tasksCompleted":-9,"totalEarned":	7}
+fromjson {"money":1.5,"reputation":1.5,"rankIndex":1439389779,"tasksCompleted":true,"perfectScores":-,"totalEarned":}
+fromjson {"totalEarned":-1,"reputation":2147483648,"money":2147483648}
+fromjson {"money":	7,"reputation":"12","perfectScores":-,"totalEarned":"12"}
+fromjson {"totalEarned":true,"perfectScores":12abc, "rankIndex":true,"money":9}
+fromjson {"reputation":-,"rankIndex": 42 ,"perfectScores":1.5,"totalEarned":}
+fromjson {"money":12abc,"rankIndex":-1,"tasksCompleted":true,"perfectScores":"12","totalEarned" :-1028403528}
+fromjson {"reputation":1.5,"rankIndex":-0,"perfectScores":12abc,"totalEarned":1280}
+fromjson {"reputation":,"rankIndex":007,"tasksCompleted":1.5,"totalEarned":null}
+fromjson { "money":"12","rankIndex":"12","tasksCompleted": 42 ,"perfectScores":"12"}
+fromjson {"money":,"reputation":99999999999,"totalEarned":0}
+fromjson { "money":007, "reputation":, "perfectScores":-0,"totalEarned":99999999999}
+fromjson {"reputation":007,"tasksCompleted":"12", "perfectScores":-0,"totalEarned": 42 }
+fromjson {"rankIndex":-0,"tasksCompleted":-2147483649}
+fromjson {"perfectScores":007, "tasksCompleted": 42 ,"reputation":-1000000000,"money":-0}
+fromjson {"money":12abc,"rankIndex": 42 ,"tasksCompleted":-2147483649,"perfectScores":true,"totalEarned":null}
+fromjson {"totalEarned":12abc,"perfectScores":007,"rankIndex": 42 ,"money":12abc}
+fromjson {"money":"12","rankIndex":-10,"tasksCompleted":99999999999, "perfectScores":2147483648,"totalEarned":-0}
+fromjson { "perfectScores" :99999999999}
+fromjson {"money":1.5,"reputation":1.5,"tasksCompleted":	7,"totalEarned":}
+fromjson {"money": 42 ,"rankIndex":12abc,"totalEarned":-2147483649}
+fromjson {"tasksCompleted" :"12","perfectScores":0}
+fromjson {"totalEarned":true,"perfectScores":"12","rankIndex":2147483647}
+fromjson {"totalEarned":-0,"perfectScores":1.5,"rankIndex":1.5,"reputation":2147483648,"money":	7}
+fromjson {"money":-3,"tasksCompleted":	7,"perfectScores":2147483647,"totalEarned":2}
+fromjson {"totalEarned":12abc,"reputation":-2147483649,"money": 42 }
+fromjson {"money":-0,"reputation" :true,"rankIndex":2147483648,"perfectScores":-}
+fromjson {"money":1.5,"tasksCompleted":	7,"perfectScores":-}
+fromjson {"perfectScores":-1000000001}
+fromjson {"reputation":1,"rankIndex":-,"tasksCompleted":007,"perfectScores":007,"totalEarned": 42 }
+fromjson {"money":99999999999,"rankIndex":007,"tasksCompleted" :-0,"perfectScores":null}
+fromjson {"money":-1,"reputation":2147483648,"rankIndex":-0,"perfectScores":007,"totalEarned" :-10}
+fromjson {"money":1.5, "reputation":2147483648,"perfectScores":99999999999,"totalEarned":-9}
+fromjson {"money":12abc,"reputation":-,"rankIndex":-2147483649,"tasksCompleted":-0,"perfectScores": 42 ,"totalEarned":8}
+fromjson {"totalEarned":-2147483649,"perfectScores":	7,"tasksCompleted":,"rankIndex":-0}
+fromjson {"reputation" :007,"totalEarned":-4}
+fromjson {"tasksCompleted":12abc,"perfectScores":"12","totalEarned":2235}
+fromjson {"money":"12","tasksCompleted":"12","perfectScores":5,"totalEarned":12abc}
+fromjson {"money": 42 ,"reputation":2147483648, "rankIndex" :2147483648,"tasksCompleted":99999999999,"perfectScores":,"totalEarned":-0}
+fromjson {"reputation":1.5, "perfectScores":-2147483649,"totalEarned":-0}
+fromjson {"money":	7,"tasksCompleted":"12","perfectScores":,"totalEarned":-}
+fromjson {"reputation":12abc,"rankIndex":-2147483649,"tasksCompleted": 42 ,"totalEarned":"12"}
+fromjson {"money":99999999999,"reputation" :-2147483648,"rankIndex" :-2147483649,"totalEarned":-2147483649}
+fromjson {"money":-0,"tasksCompleted":12abc}
+fromjson {"rankIndex":1.5}
+fromjson {"rankIndex":99999999999,"tasksCompleted":true, "perfectScores":true}
+fromjson {"reputation":007}
+fromjson {"reputation":,"rankIndex":-0,"tasksCompleted":"12","totalEarned":-0}
+fromjson {"tasksCompleted":99999999999,"totalEarned":2147483648}
+fromjson { "money" :, "reputation":9, "rankIndex":,"tasksCompleted":-}
+fromjson {"totalEarned":2147483648,"perfectScores" :12abc,"tasksCompleted":-0,"rankIndex":1.5}
+fromjson {"money":true,"reputation":-2147483649,"perfectScores":-}
+fromjson {"totalEarned" :99999999999,"rankIndex":-2147483649,"reputation":"12","money":-0}
+fromjson {"money":-,"reputation" :-2147483649}
+fromjson {"reputation":99999999999,"rankIndex":-8, "perfectScores":-,"totalEarned":null}
+fromjson {"money":null,"reputation":2147483648,"rankIndex": 42 ,"perfectScores":-2147483649, "totalEarned":-2147483649}
+fromjson {"money":4120,"rankIndex":-2147483649,"tasksCompleted":"12"}
+fromjson {"money":,"rankIndex":-,"tasksCompleted":	7,"totalEarned": 42 }
+fromjson {"money":-0,"reputation": 42 ,"rankIndex":-, "tasksCompleted" :-1,"perfectScores":true}
+fromjson {"rankIndex":-,"reputation":	7,"money":-}
+fromjson {"money":-,"reputation":"12","perfectScores":-2147483649,"totalEarned":-2147483649}
+fromjson { "totalEarned":12abc,"perfectScores":99999999999,"tasksCompleted":12abc,"rankIndex":0,"reputation":0}
+fromjson {"money":null,"rankIndex":-,"perfectScores":99999999999, "totalEarned":-0}
+fromjson {"reputation" :"12","rankIndex" :12abc,"perfectScores":	7}
+fromjson {"tasksCompleted":-0,"totalEarned" :-1000000000}
+fromjson {"money":-2147483649,"reputation":007,"rankIndex":-0,"tasksCompleted":-2147483649}
+fromjson {"totalEarned":12abc,"perfectScores":2147483647,"rankIndex":12abc,"reputation":-0, "money" :99999999999}
+fromjson {"money":2147483648,"rankIndex":2147483648,"perfectScores":2147483648}
+fromjson {"totalEarned":-0,"perfectScores":007,"tasksCompleted":	7,"rankIndex":null, "reputation":-6,"money":-}
+fromjson {"money":	7,"reputation":-2147483649,"rankIndex" :-,"totalEarned":-}
+fromjson { "money":	7,"reputation":-1000000001,"totalEarned":8}
+fromjson {"rankIndex": 42 , "perfectScores": 42 }
+fromjson {"money": 42 ,"reputation":,"rankIndex":true,"tasksCompleted":12abc,"perfectScores":-5}
+fromjson { "reputation":-2147483649,"perfectScores":-4,"totalEarned":-1899815341}
+fromjson { "reputation":7,"rankIndex":5,"totalEarned":-2147483649}
+fromjson {"money":null,"reputation":true,"rankIndex":99999999999,"tasksCompleted" :1.5,"perfectScores":	7,"totalEarned":}
+fromjson { "money":null,"rankIndex":,"tasksCompleted":2147483648,"perfectScores":99999999999,"totalEarned" :}
+fromjson {"totalEarned":"12","perfectScores":	7,"tasksCompleted":-,"money":null}
+fromjson {"perfectScores":,"tasksCompleted":12abc,"rankIndex":-0}
+fromjson {"totalEarned":null,"perfectScores":, "rankIndex":2147483648}
+fromjson {"rankIndex" :"12","perfectScores":"12","totalEarned":2147483648}
+fromjson {"money":007,"rankIndex":	7,"tasksCompleted":	7}
+fromjson {"tasksCompleted":1.5,"totalEarned":0}
+fromjson { "money":1,"reputation":-2147483648, "rankIndex":007,"tasksCompleted":3,"perfectScores":	7,"totalEarned":-}
+fromjson {"totalEarned":-2147483649,"perfectScores":1.5, "rankIndex":2147483648,"reputation" :true}
+fromjson {"totalEarned":"12", "tasksCompleted":-2147483649, "rankIndex":007}
+fromjson {"money":1.5,"rankIndex":"12","totalEarned":"12"}
+fromjson {"money":-1000000001,"reputation":"12","perfectScores":	7, "totalEarned" :12abc}
+fromjson {"money":null,"reputation":-8, "perfectScores":}
+fromjson {"money":10,"rankIndex":2147483648}
+fromjson { "reputation":,"rankIndex": 42 ,"perfectScores" :3,"totalEarned":6}
+fromjson {"reputation":-,"tasksCompleted":12abc,"perfectScores":null,"totalEarned":-2147483648}
+fromjson {"money": 42 ,"rankIndex":12abc,"perfectScores":1.5,"totalEarned":99999999999}
+fromjson {"money":-1,"reputation":007,"rankIndex":,"totalEarned":12abc}
+fromjson {"money":	7,"reputation":2147483648,"rankIndex" :	7,"tasksCompleted": 42 }
+fromjson { "reputation":2147483648,"perfectScores":1.5}
+fromjson {"money":2147483648,"reputation":"12", "rankIndex":99999999999,"tasksCompleted":"12"}
+fromjson {"perfectScores":,"tasksCompleted":-0,"rankIndex":12abc,"reputation":1.5}
+fromjson {"reputation":99999999999,"tasksCompleted":,"totalEarned":2147483648}
+fromjson {"money":-,"reputation":"12", "tasksCompleted": 42 }
+fromjson {"money":-3103,"rankIndex":5, "totalEarned": 42 }
+fromjson {"totalEarned":12abc,"perfectScores":,"reputation":null}
+fromjson {"perfectScores":null,"totalEarned":true}
+fromjson {"reputation":-9,"rankIndex":-0,"tasksCompleted":-2147483649,"perfectScores":007,"totalEarned":2147483648}
+fromjson {"totalEarned":99999999999,"perfectScores": 42 , "tasksCompleted":12abc,"rankIndex":"12","money":	7}
+fromjson {"money":-0,"rankIndex":12abc,"tasksCompleted" :99999999999, "totalEarned":2147483648}
+fromjson {"money":true,"tasksCompleted":-10,"perfectScores" :12abc,"totalEarned":null}
+fromjson {"totalEarned": 42 , "perfectScores":-, "tasksCompleted":2147483648,"rankIndex":1.5,"money":null}
+fromjson {"tasksCompleted":-1,"perfectScores":}
+fromjson {"totalEarned":	7,"tasksCompleted":-2147483649}
+fromjson {"money":true, "tasksCompleted":,"totalEarned":007}
+fromjson {"totalEarned":99999999999, "perfectScores":2147483648,"tasksCompleted":007,"rankIndex": 42 ,"reputation":}
+fromjson {"money":	7,"reputation":"12","rankIndex":2147483648,"tasksCompleted":true,"perfectScores" :null,"totalEarned":null}
+fromjson {"rankIndex":true,"totalEarned":"12"}
+fromjson {"money":,"tasksCompleted":"12","perfectScores":"12","totalEarned":"12"}
+fromjson {"perfectScores":-,"rankIndex":007,"reputation":-0,"money":1.5}
+fromjson {"money" :-2147483649,"reputation":-8,"tasksCompleted":"12","perfectScores":-2147483649,"totalEarned":true}
+fromjson {"money":-,"reputation":"12","rankIndex":null,"totalEarned" :007}
+fromjson { "money":true,"rankIndex":	7, "tasksCompleted":2147483648}
+fromjson {"reputation":12abc}
+fromjson {"tasksCompleted":"12","perfectScores":true}
+fromjson {"money":1.5,"reputation":null,"rankIndex":true,"perfectScores":"12","totalEarned":12abc}
+fromjson { "perfectScores": 42 ,"rankIndex":2147483648,"reputation":}
+fromjson {"money":-2147483648,"tasksCompleted":12abc,"perfectScores":1.5,"totalEarned":-0}
+fromjson {"money":12abc,"rankIndex":,"perfectScores":-0,"totalEarned": 42 }
+fromjson { "money":true,"rankIndex":,"totalEarned":-2147483648}
+fromjson { "reputation":99999999999,"tasksCompleted":	7,"perfectScores":12abc,"totalEarned":-}
+fromjson {"tasksCompleted":"12","perfectScores":null,"totalEarned":007}
+fromjson {"reputation":null,"perfectScores":true}
+fromjson {"money":007,"reputation" :-,"tasksCompleted":007,"perfectScores":007,"totalEarned":-}
+fromjson {"reputation":2147483648,"rankIndex": 42 ,"perfectScores":}
+fromjson {"money":true,"reputation" :-0,"tasksCompleted":"12", "perfectScores": 42 }
+fromjson {"money":-,"reputation": 42 , "tasksCompleted":-0,"perfectScores":-2147483649,"totalEarned":null}
+fromjson {"reputation":true,"rankIndex": 42 ,"tasksCompleted":-,"perfectScores":"12"}
+fromjson {"perfectScores":"12","tasksCompleted":1,"rankIndex":99999999999, "reputation":12abc}
+fromjson {"money":2147483647, "reputation":	7,"rankIndex" :-, "perfectScores":007}
+fromjson {"money":true, "reputation":"12","rankIndex":null,"tasksCompleted":	7}
+fromjson {"money":007,"rankIndex":true,"tasksCompleted" :2147483648,"perfectScores":-}
+fromjson {"money":2147483648,"reputation":-0,"tasksCompleted":99999999999}
+fromjson {"money":007,"perfectScores":12abc,"totalEarned" :true}
+fromjson {"money":	7,"reputation":-0, "perfectScores": 42 }
+fromjson {"rankIndex":"12","tasksCompleted":true,"perfectScores":-0}
+fromjson {"money":null,"tasksCompleted":"12","totalEarned":-0}
+fromjson {"perfectScores":12abc,"rankIndex":99999999999,"reputation":-,"money":1.5}
+fromjson {"perfectScores":007,"tasksCompleted":12abc,"rankIndex":-0,"money":12abc}
+fromjson {"reputation":99999999999,"tasksCompleted":99999999999,"totalEarned":true}
+fromjson {"money":99999999999,"rankIndex":-2147483648,"tasksCompleted":,"perfectScores":null}
+fromjson {"money":null,"reputation" :-2147483649,"tasksCompleted":8,"perfectScores":}
+fromjson { "money":-2147483649,"tasksCompleted":1.5, "totalEarned":-0}
+fromjson {"money":	7,"reputation":,"tasksCompleted" :-2147483649,"perfectScores":-0,"totalEarned":}
+fromjson {"reputation":2147483648,"rankIndex":1,"tasksCompleted":1.5}
+fromjson {"perfectScores":null}
+fromjson {"tasksCompleted":1.5,"reputation" :0,"money":"12"}
+fromjson {"rankIndex":12abc,"tasksCompleted":null,"perfectScores" :true}
+fromjson {"money":true,"rankIndex":-0,"tasksCompleted":-,"perfectScores":}
+fromjson {"money": 42 ,"reputation":007,"perfectScores":12abc,"totalEarned" :-0}
+fromjson { "money" :1.5,"tasksCompleted":"12","totalEarned":12abc}
+fromjson {"money":, "reputation":1.5,"tasksCompleted":-0,"totalEarned":007}
+fromjson {"money":2147483647,"reputation" :1.5,"perfectScores":null,"totalEarned":12abc}
+fromjson {"perfectScores":-0,"tasksCompleted":	7,"reputation":1.5}
+fromjson {"perfectScores":99999999999,"tasksCompleted":12abc, "rankIndex":-0,"reputation": 42 }
+fromjson {"money":"12","reputation":-2147483649,"rankIndex" :,"tasksCompleted":"12","totalEarned":007}
+fromjson {"money" :2147483647,"reputation":-1000000000,"rankIndex":1.5,"tasksCompleted":007, "totalEarned":true}
+fromjson {"money" :1.5,"reputation":-6,"rankIndex":0,"perfectScores":	7}
+fromjson {"reputation": 42 ,"rankIndex":-0,"tasksCompleted":null, "perfectScores":007}
+fromjson {"rankIndex":007,"money":-}
+fromjson {"money": 42 ,"reputation":-1,"rankIndex":1.5,"tasksCompleted":-0}
+fromjson {"money":-,"reputation":true,"rankIndex":007,"tasksCompleted":null,"perfectScores":,"totalEarned":true}
+fromjson {"money":	7,"tasksCompleted":	7}
+fromjson { "money":null,"rankIndex":8,"tasksCompleted" :2147483648, "perfectScores":99999999999}
+fromjson {"rankIndex":-0,"tasksCompleted":	7,"perfectScores":true, "totalEarned":null}
+fromjson { "money":12abc, "reputation":,"rankIndex":-2147483649}
+fromjson {"perfectScores" :true,"rankIndex":99999999999,"reputation": 42 ,"money" :007}
+fromjson {"totalEarned": 42 ,"perfectScores":99999999999,"tasksCompleted":007,"rankIndex" : 42 ,"reputation" :null,"money":10}
+fromjson {"money":-35990035,"reputation":true,"totalEarned" :-1}
+fromjson {"reputation":007,"rankIndex": 42 ,"totalEarned":true}
+fromjson {"reputation":"12","rankIndex":,"tasksCompleted":99999999999}
+fromjson {"reputation":-2147483649,"rankIndex": 42 }
+fromjson {"money":1.5,"rankIndex":-2147483649,"tasksCompleted":1.5,"perfectScores":1.5}
+fromjson {"money":-,"tasksCompleted":null,"totalEarned":-2147483649}
+fromjson {"money":,"rankIndex":99999999999,"perfectScores":,"totalEarned":007}
+fromjson {"money":-0,"reputation":	7,"rankIndex":99999999999,"perfectScores":-0,"totalEarned" :-}
+fromjson {"tasksCompleted":5,"reputation":2147483648}
+fromjson { "reputation":, "rankIndex":true}
+fromjson {"tasksCompleted":-0,"totalEarned":}
+fromjson {"money":"12","reputation":12abc,"rankIndex":"12","tasksCompleted":null,"perfectScores":-,"totalEarned":2147483648}
+fromjson { "rankIndex":2147483648,"tasksCompleted":-8}
+fromjson {"rankIndex" :-2147483649,"tasksCompleted":1.5,"perfectScores":-2147483649,"totalEarned":99999999999}
+fromjson { "money":12abc,"rankIndex": 42 ,"tasksCompleted":-2147483649, "perfectScores" :1.5,"totalEarned":1.5}
+fromjson {"money":99999999999,"rankIndex":12abc,"tasksCompleted":99999999999,"perfectScores":2147483648}
+fromjson {"money":-2147483648,"reputation" :-,"perfectScores":-2147483649}
+fromjson {"money":-,"perfectScores":}
+fromjson {"reputation":-10,"rankIndex":213324876,"tasksCompleted":,"perfectScores":}
+fromjson {"money":,"reputation":-1049,"perfectScores":007,"totalEarned":	7}
+fromjson {"perfectScores":-1,"tasksCompleted":99999999999,"rankIndex":null,"money":2147483648}
+fromjson {"money":12abc,"rankIndex" :99999999999,"tasksCompleted":-0,"perfectScores":-1613749549}
+fromjson {"money":-,"reputation": 42 ,"tasksCompleted":	7,"perfectScores": 42 ,"totalEarned":-}
+fromjson {"money":-2147483649,"reputation":"12","tasksCompleted" :-, "totalEarned":}
+fromjson { "totalEarned":12abc,"tasksCompleted":-,"rankIndex":-,"reputation":-,"money":true}
+fromjson { "money":"12","reputation":1.5, "rankIndex":2147483648,"perfectScores":-}
+fromjson {"totalEarned":007,"rankIndex":null,"reputation": 42 }
+fromjson {"perfectScores":null,"tasksCompleted":-,"rankIndex" :"12","money":	7}
+fromjson {"rankIndex":true,"tasksCompleted":1.5,"perfectScores":007}
+fromjson {"perfectScores":-}
+fromjson {"reputation":,"rankIndex":2147483648,"perfectScores":,"totalEarned" :1.5}
+fromjson {"perfectScores":99999999999}
+fromjson {"reputation" : 42 ,"tasksCompleted":1.5,"perfectScores":"12","totalEarned":1571180012}
+fromjson {"money":4799,"reputation":	7,"rankIndex":}
+fromjson {"reputation":10,"rankIndex":-0,"tasksCompleted":10,"perfectScores":	7}
+fromjson {"money":2147483648,"rankIndex":-7,"tasksCompleted":null,"totalEarned":-0}
+fromjson {"tasksCompleted":1.5,"perfectScores":-,"totalEarned":-4}
+fromjson {"money":99999999999,"rankIndex":007,"tasksCompleted":-,"perfectScores":-2147483649}
+fromjson {"reputation":, "rankIndex" :2147483648,"tasksCompleted": 42 ,"perfectScores":"12", "totalEarned":3878}
+fromjson {"money":-0, "rankIndex":2147483648,"tasksCompleted":-0,"perfectScores":}
+fromjson { "money": 42 ,"reputation" :12abc,"rankIndex":12abc,"tasksCompleted":null,"perfectScores":12abc,"totalEarned":-}
+fromjson {"reputation":,"rankIndex":7,"tasksCompleted":null,"perfectScores":007,"totalEarned" :2147483647}
+fromjson {"money":,"reputation": 42 ,"rankIndex":12abc,"tasksCompleted":12abc,"perfectScores":3,"totalEarned":"12"}
+fromjson {"reputation":-,"tasksCompleted":-6,"totalEarned":99999999999}
+fromjson {"reputation":true,"rankIndex":null,"tasksCompleted": 42 ,"totalEarned": 42 }
+fromjson {"money":99999999999,"totalEarned":2093259280}
+fromjson {"totalEarned":true,"perfectScores" : 42 ,"tasksCompleted":	7,"reputation":1.5,"money":true}
+fromjson {"totalEarned":1.5}
+fromjson {}
+fromjson {"reputation":12abc,"rankIndex":1.5,"tasksCompleted":null,"perfectScores":99999999999}
+fromjson { "totalEarned":,"perfectScores":12abc,"rankIndex":1.5,"money":007}
+fromjson {"reputation":null,"rankIndex":7,"tasksCompleted":,"perfectScores": 42 }
+fromjson {"money":null,"rankIndex":-2147483649,"tasksCompleted":-,"perfectScores":, "totalEarned": 42 }
+fromjson {"money":true,"tasksCompleted":	7,"perfectScores":,"totalEarned":null}
+fromjson {"rankIndex":-2147483649,"tasksCompleted": 42 ,"perfectScores":1.5,"totalEarned":	7}
+fromjson {"reputation":2147483648,"tasksCompleted":null}
+fromjson {"reputation":1.5,"rankIndex":null,"perfectScores":007,"totalEarned":-}
+fromjson {"rankIndex":null,"tasksCompleted":007,"perfectScores":12abc,"totalEarned":12abc}
+fromjson {"money":2,"reputation":-5,"tasksCompleted" :12abc,"perfectScores":null}
+fromjson {"money":2147483648,"reputation":"12","rankIndex" :1.5,"tasksCompleted":3}
+fromjson {"rankIndex":-, "tasksCompleted" :"12","perfectScores": 42 }
+fromjson {"reputation":1.5,"tasksCompleted" :}
+fromjson { "money":1371737329,"reputation":12abc,"perfectScores":2147483648,"totalEarned":-}
+fromjson {"money" :2147483648,"reputation":1.5,"perfectScores":-799512022}
+fromjson {"perfectScores":	7, "rankIndex":-10, "reputation":null,"money":true}
+fromjson {"totalEarned":-1,"perfectScores":99999999999,"tasksCompleted":2147483648,"rankIndex":99999999999}
+fromjson {"money":4148,"rankIndex" : 42 , "perfectScores":-}
+fromjson {"money":true,"reputation":-8,"tasksCompleted":99999999999,"perfectScores":12abc}
+fromjson {"money":2147483648,"reputation":-0,"rankIndex":0}
+fromjson {"money":true,"reputation":8,"rankIndex":-,"tasksCompleted":2147483648,"perfectScores":"12","totalEarned":-2147483649}
+fromjson { "perfectScores":,"rankIndex":-0,"money": 42 }
+fromjson {"reputation" :007,"rankIndex":2147483648,"tasksCompleted":1.5}
+fromjson {"money":,"rankIndex":007,"tasksCompleted":"12"}
+fromjson {"money" :null,"reputation" :,"rankIndex":2147483648,"tasksCompleted":2147483648,"totalEarned":-796909518}
+fromjson {"money":007,"tasksCompleted":null}
+fromjson {"money" :true, "reputation": 42 , "totalEarned":0}
+fromjson {"reputation":2147483648,"rankIndex":12abc,"tasksCompleted":-}
+fromjson {"reputation":"12","rankIndex":12abc, "perfectScores" :true}
+fromjson {"money":-2147483649,"tasksCompleted":"12","perfectScores":12abc}
+fromjson {"reputation":1.5,"rankIndex":-1000000001}
+fromjson { "money":	7,"reputation":-2147483649,"perfectScores":-1883737162}
+fromjson {"totalEarned":true,"perfectScores":1.5,"reputation":99999999999,"money":2147483648}
+fromjson {"money": 42 ,"reputation":	7,"rankIndex":2147483648, "perfectScores" :-1000000000}
+fromjson {"money":99999999999,"reputation":	7,"totalEarned":007}
+fromjson {"perfectScores":-1000000000,"reputation":12abc,"money":-2147483649}
+fromjson {"totalEarned" :,"perfectScores" :12abc,"tasksCompleted":5}
+fromjson {"totalEarned":2147483648,"tasksCompleted":1.5,"reputation": 42 }
+fromjson { "reputation":,"tasksCompleted":-1816775726,"totalEarned":007}
+fromjson { "money":,"perfectScores":null,"totalEarned":"12"}
+fromjson {"money":99999999999, "reputation":-5,"rankIndex":null, "perfectScores":12abc,"totalEarned":12abc}
+fromjson {"reputation":-0}
+fromjson {"reputation":null,"tasksCompleted":-0,"perfectScores":007,"totalEarned" :1.5}
+fromjson {"rankIndex":-,"tasksCompleted":-2147483648,"totalEarned":-0}
+fromjson {"money":6,"reputation":-7,"rankIndex": 42 ,"tasksCompleted" :-0,"perfectScores":-2147483649,"totalEarned":12abc}
+fromjson {"totalEarned":-0, "perfectScores":	7,"tasksCompleted":null,"rankIndex":99999999999,"reputation":1.5,"money":	7}
+fromjson {"money":-1000000000, "rankIndex":007,"tasksCompleted" :true,"perfectScores":-}
+fromjson {"rankIndex" : 42 }
+fromjson {"money":	7,"reputation":99999999999,"perfectScores":12abc}
+fromjson {"money":4369,"rankIndex": 42 ,"perfectScores" :99999999999}
+fromjson {"money":12abc,"reputation":007,"rankIndex":-,"tasksCompleted":true,"totalEarned":true}
+fromjson {"money":, "rankIndex":007,"perfectScores":"12","totalEarned":}
+fromjson {"totalEarned":"12","tasksCompleted":12abc,"reputation" :	7,"money":2147483648}
+fromjson {"totalEarned":-0,"tasksCompleted":true,"money":-}
+fromjson {"money":1.5,"rankIndex" :-0,"totalEarned":12abc}
+fromjson { "money":1.5,"reputation":}
+fromjson {"money":true,"rankIndex" :007,"tasksCompleted":-1000000000, "perfectScores":-6}
+fromjson {"totalEarned":true, "reputation":99999999999}
+fromjson {"money":-2147483649,"reputation":007,"rankIndex":1788291796,"tasksCompleted" :-,"perfectScores":2147483648}
+fromjson {"money":	7, "reputation" : 42 ,"rankIndex" :99999999999,"tasksCompleted":-0,"perfectScores":1.5}
+fromjson {"money":-2147483649,"rankIndex":2147483648,"perfectScores" :007,"totalEarned": 42 }
+fromjson {"rankIndex":12abc, "tasksCompleted":-0,"perfectScores":-}
+fromjson { "reputation":99999999999, "perfectScores":,"totalEarned":007}
+fromjson {"money":-0,"perfectScores":	7,"totalEarned" :1.5}
+fromjson {"reputation":1.5,"rankIndex":12abc,"perfectScores":-8}
+fromjson {"money": 42 ,"reputation":-0,"rankIndex":	7, "perfectScores":,"totalEarned":2147483648}
+fromjson {"totalEarned":"12", "tasksCompleted":true, "rankIndex" :-7,"money":12abc}
+fromjson {"money":-8,"reputation":"12","rankIndex":"12","perfectScores" :true}
+fromjson {"money":null,"rankIndex":1,"tasksCompleted":-2124528036, "perfectScores":12abc,"totalEarned":true}
+fromjson {"money":true,"reputation":99999999999,"tasksCompleted":null,"perfectScores":007}
+fromjson {"totalEarned":null,"perfectScores":-,"tasksCompleted":-2147483649,"rankIndex":-1,"money":0}
+fromjson {"money":, "rankIndex":-7,"perfectScores":-,"totalEarned":-9}
+fromjson {"totalEarned":	7, "tasksCompleted":2147483648,"rankIndex":}
+fromjson {"money":1.5,"rankIndex": 42 ,"perfectScores":-1}
+fromjson {"reputation":1.5,"tasksCompleted":	7,"perfectScores":2147483648,"totalEarned":null}
+fromjson {"totalEarned" :true,"perfectScores":99999999999,"reputation" :null,"money" :}
+fromjson {"reputation" :null,"rankIndex":2147483648,"perfectScores":null,"totalEarned" :null}
+fromjson {"perfectScores":1.5,"rankIndex": 42 }
+fromjson {"money":-0,"rankIndex":2147483648,"totalEarned" :-1}
+fromjson {"money": 42 , "reputation":12abc, "rankIndex":1739440284,"tasksCompleted":-,"perfectScores":"12","totalEarned":-1000000001}
+fromjson {"money":12abc,"reputation":99999999999, "rankIndex":-0,"perfectScores":true, "totalEarned":null}
+fromjson {"totalEarned":007, "tasksCompleted":,"rankIndex":007,"money":-2147483649}
+fromjson {"totalEarned":007,"perfectScores":-,"tasksCompleted":1.5,"reputation":}
+fromjson {"money":99999999999,"tasksCompleted":-,"totalEarned":-1000000000}
+fromjson {"reputation":-7,"rankIndex":99999999999}
+fromjson {"reputation":,"perfectScores":true}
+fromjson {"rankIndex":,"tasksCompleted":null, "totalEarned" :null}
+fromjson {"money":2147483648,"reputation":true,"rankIndex":"12","totalEarned":true}
+fromjson {"tasksCompleted":,"rankIndex":	7,"reputation":-2147483649,"money":-965924557}
+fromjson {"tasksCompleted":2147483648,"perfectScores":3213}
+fromjson {"reputation":10,"rankIndex":1.5,"tasksCompleted":-2147483649,"totalEarned":1.5}
+fromjson {"reputation":"12","rankIndex" :-2147483649}
+fromjson {"money": 42 ,"tasksCompleted":2147483648}
+fromjson {"tasksCompleted":99999999999, "perfectScores":-1000000000}
+fromjson {"money":12abc,"reputation":2147483648,"tasksCompleted":,"perfectScores":007}
+fromjson {"reputation":null,"totalEarned":null}
+fromjson {"money":"12","rankIndex":007,"tasksCompleted" :true,"perfectScores" :1.5,"totalEarned":2147483648}
+fromjson {"tasksCompleted":1,"money":}
+fromjson {"money":true,"reputation":007,"totalEarned":	7}
+fromjson {"reputation": 42 ,"rankIndex":99999999999}
+fromjson {"money":-1000000000,"rankIndex":1.5}
+fromjson {"perfectScores": 42 }
+fromjson {"money" :007,"reputation" :-0,"rankIndex":1.5,"perfectScores":922381828}
+fromjson {"money":-0,"perfectScores":1.5,"totalEarned":007}
+fromjson {"money":007,"reputation":null,"rankIndex":2147483648,"tasksCompleted" :}
+fromjson {"totalEarned":2147483648,"perfectScores":"12","tasksCompleted":1.5,"reputation":-2147483649,"money":	7}
+fromjson {"reputation":true,"perfectScores" :null}
+fromjson {"reputation":"12","rankIndex":,"tasksCompleted":2147483648,"totalEarned":-7}
+fromjson {"money":12abc,"reputation":9,"rankIndex":	7,"tasksCompleted":true,"totalEarned":-2147483649}
+fromjson {"money":,"reputation": 42 ,"tasksCompleted":138950838,"totalEarned":true}
+fromjson {"money":-4,"totalEarned":1.5}
+fromjson {"rankIndex":	7,"money":12abc}
+fromjson {"money" :	7,"reputation":99999999999,"rankIndex":99999999999,"tasksCompleted":7,"perfectScores":-4780,"totalEarned":true}
+fromjson {"money" :,"rankIndex":,"tasksCompleted" :007, "perfectScores":1.5,"totalEarned":007}
+fromjson {"money":-,"rankIndex":-,"tasksCompleted":1.5}
+fromjson {"reputation" :007,"rankIndex":,"perfectScores":3,"totalEarned":-}
+fromjson {"money":99999999999,"totalEarned":4}
+fromjson {"tasksCompleted":-0, "rankIndex":, "reputation":null, "money":-5}
+fromjson {"reputation":true,"rankIndex":007,"perfectScores":3439}
+fromjson {"money":	7,"reputation":true,"rankIndex":true,"perfectScores":null}
+fromjson {"money":-2147483649,"reputation":12abc, "rankIndex":12abc, "tasksCompleted":007}
+fromjson {"tasksCompleted":,"rankIndex" :2147483648,"reputation":99999999999,"money":2147483648}
+fromjson {"money":	7,"reputation": 42 ,"tasksCompleted":-7,"perfectScores":1.5,"totalEarned" :-2147483649}
+fromjson {"money":	7,"reputation":,"tasksCompleted":-2147483649}
+fromjson {"perfectScores":true,"rankIndex":null,"reputation":12abc,"money":-0}
+fromjson {"reputation":-0,"rankIndex":-0, "tasksCompleted": 42 ,"perfectScores":007}
+fromjson {"money":12abc,"reputation":2147483648, "tasksCompleted":-,"perfectScores":-2781,"totalEarned":true}
+fromjson {"perfectScores" :007,"rankIndex":-1,"money" :-2147483648}
+fromjson {"money":-2147483649, "reputation":	7,"rankIndex":,"tasksCompleted":-2147483649}
+fromjson {"money":2147483648,"reputation":true,"rankIndex" :null,"tasksCompleted":12abc,"perfectScores":2147483647,"totalEarned":007}
+fromjson {"money":12abc,"reputation":null,"rankIndex":-,"tasksCompleted":4}
+fromjson { "perfectScores":true, "tasksCompleted" :-0}
+fromjson { "reputation":12abc,"perfectScores":1.5,"totalEarned":-1000000000}
+fromjson {"money":	7,"reputation":null,"tasksCompleted":"12","perfectScores" :true,"totalEarned":5}
+fromjson {"perfectScores":-9}
+fromjson {"money":007, "reputation":-2147483649,"tasksCompleted":99999999999,"perfectScores":true,"totalEarned":8}
+fromjson {"rankIndex" :"12","totalEarned":-2147483649}
+fromjson {"money":1,"tasksCompleted":true,"perfectScores":1.5}
+fromjson {"totalEarned":12abc,"perfectScores":null, "tasksCompleted":null, "rankIndex":true,"reputation": 42 }
+fromjson {"money":2147483648,"reputation":1404,"rankIndex":-2,"tasksCompleted":99999999999,"perfectScores":	7,"totalEarned":1.5}
+fromjson {"money" :007,"reputation":,"rankIndex":,"perfectScores":-2147483648,"totalEarned":null}
+fromjson {"money":-2147483649, "rankIndex":	7,"totalEarned":1.5}
+fromjson {"money":, "reputation":-2147483648,"rankIndex" :9,"tasksCompleted":-,"perfectScores" :2147483648,"totalEarned":12abc}
+fromjson {"money":007,"reputation":null,"tasksCompleted":true, "perfectScores":	7,"totalEarned":-1}
+fromjson {"money" : 42 ,"reputation":12abc}
+fromjson {"money":1,"tasksCompleted":"12", "perfectScores":-0, "totalEarned":true}
+fromjson {"tasksCompleted": 42 ,"totalEarned":-2147483649}
+fromjson {"totalEarned":007,"tasksCompleted":	7,"money":99999999999}
+fromjson { "reputation":2147483648,"rankIndex":1.5,"tasksCompleted":-2147483649,"perfectScores":-0,"totalEarned":007}
+fromjson {"money":true,"tasksCompleted":-}
+fromjson {"money":007,"rankIndex":	7,"totalEarned":99999999999}
+fromjson {"money" :"12","rankIndex":,"totalEarned":"12"}
+fromjson {"money":-2147483649,"reputation":2147483648,"rankIndex":-,"tasksCompleted":"12","perfectScores":007}
+fromjson {"rankIndex":true, "perfectScores":007}
+fromjson {"totalEarned":-2147483649,"tasksCompleted":-2147483649,"reputation":2147483648,"money":-2147483649}
+fromjson {"totalEarned":	7, "tasksCompleted":-,"reputation" :1}
+fromjson {"totalEarned":99999999999, "rankIndex":true,"reputation":1.5}
+fromjson { "reputation":12abc,"rankIndex":007,"tasksCompleted":-0,"perfectScores":-2147483649}
+fromjson {"totalEarned": 42 ,"perfectScores":null,"tasksCompleted":-2147483649,"rankIndex":,"reputation" :-1000000001,"money":-0}
+fromjson {"rankIndex":true,"tasksCompleted":12abc, "perfectScores": 42 }
+fromjson {"reputation":007,"rankIndex":-, "tasksCompleted": 42 ,"perfectScores":-2147483649}
+fromjson {"reputation":null,"rankIndex":-0}
+fromjson {"perfectScores":007,"tasksCompleted":null,"reputation":2147483647}
+fromjson {"reputation":007,"rankIndex":99999999999,"perfectScores":0,"totalEarned":2147483648}
+fromjson {"reputation":-2,"money":-2147483649}
+fromjson { "money":	7,"reputation":"12","rankIndex": 42 ,"tasksCompleted":"12"}
+fromjson {"totalEarned":null,"perfectScores":-2,"tasksCompleted":	7, "rankIndex":1.5,"reputation":"12","money" :"12"}
+fromjson {"money":007,"reputation":null,"rankIndex":1.5}
+fromjson { "money" :12abc,"rankIndex":null,"tasksCompleted": 42 ,"perfectScores":1,"totalEarned":}
+fromjson {"perfectScores":007}
+fromjson { "totalEarned":-0,"tasksCompleted":-1}
+fromjson {"money": 42 ,"rankIndex":007,"tasksCompleted":,"perfectScores":-3120}
+fromjson {"money" :true,"tasksCompleted":"12","perfectScores":2147483647,"totalEarned": 42 }
+fromjson {"money":99999999999,"tasksCompleted":-2147483649,"perfectScores":10,"totalEarned":-1000000000}
+fromjson {"money":2147483648,"reputation":	7,"perfectScores":true,"totalEarned" : 42 }
+fromjson { "money":1.5,"rankIndex":007,"tasksCompleted":99999999999,"perfectScores":-}
+fromjson {"totalEarned":-1,"reputation":-2147483649}
+fromjson {"tasksCompleted" : 42 ,"reputation":true,"money" :12abc}
+fromjson {"money":	7,"reputation":-0}
+fromjson {"totalEarned":99999999999,"tasksCompleted":99999999999,"rankIndex":"12","reputation" :1.5,"money": 42 }
+fromjson {"money":"12","rankIndex":12abc,"tasksCompleted":	7,"totalEarned":}
+fromjson {"rankIndex": 42 ,"perfectScores":007,"totalEarned":0}
+fromjson {"money":12abc,"rankIndex":-9,"tasksCompleted":true, "totalEarned":99999999999}
+fromjson {"money":12abc, "reputation":99999999999,"rankIndex":99999999999,"perfectScores":1.5,"totalEarned":99999999999}
+fromjson {"money":null,"reputation":-2147483649,"rankIndex":-0,"tasksCompleted" :null,"perfectScores":2147483648,"totalEarned":1.5}
+fromjson { "money":"12","perfectScores":1.5,"totalEarned":-0}
+fromjson {"money":-0,"rankIndex" :	7,"tasksCompleted":99999999999,"perfectScores":true}
+fromjson {"money":true,"reputation" :,"rankIndex":12abc, "perfectScores":null,"totalEarned":1.5}
+fromjson {"rankIndex":-0,"reputation":99999999999}
+fromjson {"totalEarned":1,"perfectScores":-1000000000,"rankIndex":-0,"reputation":}
+fromjson {"money":-2147483649,"reputation":-5,"rankIndex":null, "tasksCompleted":2147483648,"perfectScores" : 42 ,"totalEarned":2147483648}
+fromjson {"money":-2147483648,"reputation":2147483648, "tasksCompleted" :-0,"totalEarned" :null}
+fromjson {"money":1.5, "reputation":1.5, "tasksCompleted":99999999999,"perfectScores":-0}
+fromjson {"money":1, "rankIndex":007,"tasksCompleted" :	7,"perfectScores":12abc,"totalEarned":}
+fromjson {"money":-2147483649,"tasksCompleted":	7,"perfectScores" :true,"totalEarned": 42 }
+fromjson {"money":-8,"reputation" :12abc,"rankIndex":2147483648,"totalEarned":9}
+fromjson {"money" :10,"reputation":"12","rankIndex":-, "tasksCompleted":true,"perfectScores":-1000000000}
+fromjson {"totalEarned":99999999999,"perfectScores":1.5,"tasksCompleted":12abc, "reputation": 42 ,"money":true}
+fromjson {"money":null,"rankIndex":2147483647,"tasksCompleted":-9,"perfectScores":null}
+fromjson {"totalEarned":	7,"perfectScores":-,"tasksCompleted":-,"rankIndex":2147483648,"money":1}
+fromjson { "reputation":-0, "rankIndex":-0,"perfectScores":-0,"totalEarned":"12"}
+fromjson {"totalEarned":,"perfectScores":,"rankIndex" :-10,"reputation":99999999999}
+fromjson {"reputation":,"rankIndex":5,"perfectScores":true,"totalEarned":-2147483649}
+fromjson {"reputation":-2147483649,"rankIndex" :null,"tasksCompleted":null, "perfectScores":99999999999}
+fromjson {}
+fromjson {"money":-2147483649,"reputation":true,"rankIndex":,"tasksCompleted":	7,"totalEarned": 42 }
+fromjson {"reputation" :-8,"rankIndex":,"perfectScores":1,"totalEarned":007}
+fromjson {"reputation":1.5,"perfectScores":null}
+fromjson {"tasksCompleted":-1000000000,"perfectScores":1.5, "totalEarned":12abc}
+fromjson {"reputation":-0, "tasksCompleted" :12abc}
+fromjson {"money":-2147483649,"reputation" :"12","tasksCompleted":12abc}
+fromjson { "money":-2147483649,"reputation":12abc,"rankIndex":-2147483649,"tasksCompleted" :1.5,"perfectScores":true}
+fromjson {"perfectScores":-0}
+fromjson {"money":"12","reputation":1,"rankIndex":12abc,"tasksCompleted":,"perfectScores":null}
+fromjson {"money":-0,"rankIndex":12abc}
+fromjson {"money":-2,"reputation":007, "rankIndex":null,"perfectScores":-3379,"totalEarned" :12abc}
+fromjson {"reputation":2147483648,"rankIndex":-1,"tasksCompleted":99999999999,"perfectScores":	7}
+fromjson {"money": 42 ,"reputation":"12","rankIndex":-2147483649,"tasksCompleted":-,"perfectScores":-}
+fromjson {"perfectScores":2147483648,"tasksCompleted" :-,"reputation" :-2147483649,"money" :	7}
+fromjson {"money":	7,"rankIndex":-2147483649,"tasksCompleted":-2147483649,"perfectScores":99999999999}
+fromjson {"money":-1000000001,"reputation":	7,"perfectScores":-0}
+fromjson {"money":007,"reputation":12abc,"rankIndex":null,"totalEarned":12abc}
+fromjson {"perfectScores":,"reputation":2147483648,"money":-8}
+fromjson {"money": 42 ,"rankIndex":-1000000000,"tasksCompleted":-2147483649,"totalEarned":}
+fromjson {"totalEarned":,"perfectScores":1,"tasksCompleted":"12","reputation":-0}
+fromjson {"totalEarned" :-2147483648, "tasksCompleted":99999999999,"rankIndex":	7,"reputation":-,"money" :null}
+fromjson { "tasksCompleted":-2147483649,"totalEarned":-}
+fromjson {"tasksCompleted":-2147483649,"rankIndex":12abc,"money":}
+fromjson {"totalEarned" : 42 ,"perfectScores":true,"tasksCompleted":1.5, "money": 42 }
+fromjson {"money":1.5,"reputation":99999999999,"tasksCompleted":-2147483649,"totalEarned":12abc}
+fromjson {"reputation":1.5,"rankIndex":1866453345,"totalEarned": 42 }
+fromjson {"tasksCompleted":5,"rankIndex":-4,"reputation":-0}
+fromjson {}
+fromjson {"money":2147483648,"reputation":12abc,"rankIndex":-7,"totalEarned":"12"}
+fromjson { "money":,"rankIndex":-,"perfectScores":007,"totalEarned":}
+fromjson { "totalEarned":,"perfectScores":007,"tasksCompleted":12abc,"rankIndex":99999999999,"reputation":true,"money":12abc}
+fromjson {"perfectScores":,"tasksCompleted":1.5,"reputation":-2147483649, "money":-2147483649}
+fromjson {"money":-2147483649,"reputation":-2147483649,"rankIndex":-,"tasksCompleted":007,"perfectScores": 42 ,"totalEarned":null}
+fromjson {"rankIndex": 42 ,"totalEarned":2}
+fromjson { "reputation":-2147483648,"rankIndex":,"tasksCompleted":, "totalEarned":-8}
+fromjson {"totalEarned":1.5,"tasksCompleted":,"money":1.5}
+fromjson {"totalEarned":007,"tasksCompleted": 42 ,"rankIndex":null,"reputation":007,"money":"12"}
+fromjson {"rankIndex":,"perfectScores":"12"}
+fromjson {"money":-0,"reputation" :2147483648,"perfectScores": 42 }
+fromjson {"tasksCompleted":-2147483649,"perfectScores":1,"totalEarned":2147483647}
+fromjson {"rankIndex":-10,"perfectScores":-,"totalEarned":null}
+fromjson {"perfectScores":12abc, "tasksCompleted":	7,"reputation":true,"money":-}
+fromjson { "totalEarned":-,"perfectScores":-,"tasksCompleted" :true,"rankIndex":-2147483649,"reputation":12abc,"money":}
+fromjson {"money":1.5,"tasksCompleted":-2147483649,"perfectScores": 42 }
+fromjson {"money":null,"tasksCompleted":007,"perfectScores":007,"totalEarned" :true}
+fromjson {"rankIndex":-,"perfectScores":null,"totalEarned" :12abc}
+fromjson {"money":null,"tasksCompleted":	7, "totalEarned":	7}
+fromjson {"money":1.5,"reputation":1.5,"rankIndex":-2147483649,"tasksCompleted":null,"perfectScores":-,"totalEarned":"12"}
+fromjson {"money":true,"reputation":-1000000000,"rankIndex":-2147483649,"tasksCompleted" :12abc}
+fromjson {"money":99999999999,"reputation":null,"tasksCompleted":0}
+fromjson {"money":"12","rankIndex" :-,"perfectScores":2147483647}
+gen 3337953343 r:8:-20:6,c,t,t
+gen 4211057719 r:10:-16:-9,r:6:-4:5,t,q
+gen 2173722112 r:3:-20:19,q
+gen 1342345922 m,c,q,m,r:-2:2147483647:-2147483648
+gen 3030571148 q,c,m,c,m,m
+gen 3736533732 t,q
+gen 4249201685 q,t
+gen 2070786640 m
+gen 1038607846 p,t
+gen 3677465977 c,p,p
+gen 122008072 m,r:6:-18:20,p,r:14:2239:2147483647
+gen 2366408163 r:9:11:-3,t
+gen 3394608906 p,c
+gen 2178435314 r:1:-17:-9,c,r:12:3:-16,t
+gen 3325449696 r:12:1:-14,t
+gen 710592762 r:22:1:1,m,c
+gen 2836824716 q
+gen 2113339952 r:2:10:9,c
+gen 3448783906 r:7:8:2,c,q
+gen 1751231942 r:12:9:-7,r:6:-5:20,c
+gen 1317274968 m,r:19:-512989799:-2147483648,q,r:3:17:-9,m
+gen 2855469326 r:13:-1000000001:1217850044,q,r:22:-3892:1,r:3:0:0,r:7:-1000000001:-1,r:6:-1014:1
+gen 3585330118 r:3:18:13,r:23:1:1,p,c,q
+gen 924015796 c,c,c,c
+gen 17004792 t,r:11:14:19,c,m,c,q
+gen 3030851247 m,t,t
+gen 3788429540 c,r:6:-2147483648:-1000000001,m,q,r:4:12:1,p
+gen 1755148528 r:7:14:-13,r:11:-17:14,m,m,r:20:0:2879
+gen 3811670520 p,q,p
+gen 1148756789 p,q,t,m
+gen 3212512105 c,m
+gen 3797851021 c,m,q,q,t,r:2:-1:3231
+gen 2909521867 r:9:-13:7,r:8:-8:5,m
+gen 1630893861 p
+gen 2815682833 p,q
+gen 539432966 p,p,r:7:-17:-15,c,m
+gen 1199190579 c,m,p,r:0:-16:19,r:19:-1:0
+gen 1145593845 r:24:-2147483648:1,q,t
+gen 1953560456 p,m,t
+gen 808068397 m,c,r:22:-2143353562:2147483647,t,t
+gen 1769579893 r:12:4:2
+gen 3689861482 t,q
+gen 1301955470 t,r:3:-20:-1,q,p,p
+gen 243703469 q,c,c
+gen 1146667309 c,c
+gen 430880840 c,q,r:6:1:-8
+gen 2735947934 q,p,r:-2:2147483647:-1
+gen 4105004107 t,m,p,r:6:5:-14,r:18:-1673109042:-1000000001,t
+gen 3784687358 q
+gen 4275134786 c,p,m,r:7:-6:9,r:0:9:-20
+gen 720480766 r:17:-1000000001:2770,t
+gen 199410069 c,m
+gen 1999629736 q,r:10:7:14,r:-3:-1000000000:-1000000001,p,r:0:0:-1,p
+gen 2962239447 p
+gen 2705808786 t,t,r:1:11:4,c,r:17:2147483647:-1000000001,r:18:-2147483648:-4523
+gen 3130763031 r:2:7:-7,q,r:7:-13:-20,r:7:12:-11,r:12:5:1,r:4:17:-14
+gen 1213811214 p,p
+gen 500335282 m,t
+gen 1762694679 r:6:3:-2,q,p
+gen 454286109 r:4:-1:-1000000001,q,c,t,m
+gen 3240711547 m,p,c,m,p,p
+gen 1298355134 t,p,c,m,r:7:-1000000001:-1000000001
+gen 1189025385 p,m,m,r:-2:4979:-2147483648,r:7:1:-1,t
+gen 763364440 r:6:-5:-8,p
+gen 4032113130 t,m,t
+gen 289702003 p,r:16:-1000000001:-1000000000,r:7:2147483647:-3469,r:7:-2147483648:-1000000000
+gen 3854121074 c
+gen 2240130437 t,t,m,r:-2:3657:-1000000000,r:7:7:17,q
+gen 3139005809 r:6:169212212:2147483647,p,c
+gen 3858510462 r:11:1:-6,q,t,q
+gen 2916895017 r:11:9:-18,r:1:14:-2,r:1:-2:-2,q,r:0:-1:-6,r:0:-20:-8
+gen 476690715 p,m
+gen 926654726 t,c,r:0:-17:3,r:8:11:0,c
+gen 2013084685 m,c,c,t
+gen 528407755 p,m,t,t,t
+gen 3069228679 p,q,p,r:11:7:5,q
+gen 310215538 t,p,r:4:-2:13,q,t,m
+gen 1847626893 r:10:-1:4312,p,t,t,p
+gen 2071435104 r:13:2147483647:-1000000000,t
+gen 2303253069 r:7:7:-16,p,r:5:13:-12,r:4:-8:-3,r:4:-13:10,m
+gen 44792627 p,q
+gen 363050559 p,p,c
+gen 43871035 r:0:13:18,q
+gen 1740535653 m,c,r:11:-6:-10,r:-1:0:1,c,c
+gen 4189676921 m,r:4:2:-19,m,r:0:16:10,m
+gen 3053628628 r:7:-16:5,m,r:22:2147483647:1,c,q
+gen 1184371860 c,p
+gen 212954337 c,m,t,r:19:2147483647:0
+gen 2884362506 q,t,p,r:3:-4:-20
+gen 295052770 c,q
+gen 2775107479 c
+gen 1983047050 r:23:-1000000001:2147483647,r:-3:2147483647:1,c,m
+gen 3252013346 p,r:6:-2147483648:2147483647,p,r:-3:0:-752179194,c,q
+gen 2850247090 p,p,r:11:-1050:-1,c,t
+gen 1669610041 p,r:-2:-2147483648:-2147483648,r:3:0:0,m,q,c
+gen 2466453793 t,t,p
+gen 313627937 q,m,c,q
+gen 708567884 c,p,r:11:2147483647:-1000000001,c,p
+gen 3707657991 r:16:2147483647:-2147483648,r:6:3:1,q,m
+gen 858586408 r:5:76422139:-1000000001,q,q,c
+gen 3121881855 m,p
+gen 2937630695 r:1:-3:-17,t,q,p
+gen 325594222 r:6:0:-6,c,m,c
+gen 2303701117 p
+gen 3805922419 t,m
+gen 1040324098 t,p,m
+gen 3091413914 p,p,m,q
+gen 659757462 r:4:-9:-7
+gen 2300692760 p,q,r:0:-5:-4,m,r:16:-1000000000:-1000000001,m
+gen 865444171 r:-3:2147483647:-280176385
+gen 2563545230 c,p,t,q,p,r:9:-888:-2147483648
+gen 996840522 m,t,m,r:11:13:-5
+gen 2267983766 q,m,m,r:1:-1568:2147483647,p,t
+gen 1070880901 q,q,c
+gen 2259381298 r:24:-1000000000:0
+gen 1649728512 t,r:8:-1839673507:-4858,m
+gen 19431533 t,m,t,t
+gen 3908472856 r:6:-15:13,p
+gen 2971565738 t,r:5:451783845:-1,p,r:9:-18:-11,p
+gen 4245939351 c,p,c,q,c,m
+gen 518026399 t,q,q,p,r:21:1:-1,q
+gen 30320189 m
+gen 501215174 r:8:11:1
+gen 2990988422 t,p
+gen 3222074896 r:11:-11:-17,r:7:-2036337728:-1000000000,r:5:4:-2,p,p,t
+gen 378769320 t,t,q,r:4:0:12,r:-3:-1000000001:1,p
+gen 293935410 t,c,r:16:1108643260:1403044814,m
+gen 2855026068 t
+gen 679422784 r:11:-15:18
+gen 2335996441 t,c,r:8:-993148380:-449305865,p
+gen 4272902129 q,t,c
+gen 865588542 m
+gen 2810372441 t
+gen 2298031747 r:11:-2147483648:1727290737,c,p
+gen 4011034617 r:-2:-1:-1934,t,r:3:986807096:-1000000001
+gen 1407590824 m,c,c,p
+gen 1964829176 r:22:-4114:-2147483648,c,m,c
+gen 2064551212 r:17:-1000000000:-2147483648
+gen 1499037520 t,r:11:1:-6,r:3:-13:-19,t
+gen 3941059706 p,c,r:6:-1000000000:1,p,t
+gen 1095450897 q,r:2:7:1
+gen 1079073461 q,p,r:24:1:2147483647,r:3:-1:-1,m
+gen 1850620175 q,c,r:8:1:5,t,m,r:11:-2987:2147483647
+gen 756263823 q
+gen 536369735 r:5:10:1,c,r:15:-1000000001:0,p,r:6:-11:-3,p
+gen 4146188707 p,r:6:-1809:-2147483648
+gen 723179255 q,m
+gen 3406273393 r:11:7:0,q,r:8:-14:-15,m
+gen 2169743469 r:8:12:4
+gen 3872460115 m,c,c,t,r:11:19:-11,r:21:-1993355718:-84
+gen 228041195 m
+gen 923257260 c,p,r:2:-10:-5
+gen 3206193764 t,c,q,q
+gen 55348081 p,r:0:-2147483648:-2147483648,r:1:3:5,p,m,p
+gen 3246278785 r:-3:-2147483648:0,t,q,r:25:-1:-1000000001
+gen 691794304 r:18:-2147483648:-1,p,t
+gen 774951181 t
+gen 2932878744 r:14:1:1,q,q
+gen 4212955755 p,p,q
+gen 3615425019 m,p,m,p,c
+gen 1940658038 r:4:13:-3,p,p,c
+gen 1780714088 q,p
+gen 3910788228 m,p,p,t
+gen 1599169500 r:8:-6:-19,m
+gen 1128777823 c,t,q,r:9:4:-6,q
+gen 1311916285 m,p,p
+gen 389403533 m,c,q,t,c,p
+gen 958481213 c,c
+gen 1087072824 c
+gen 3111190418 q,c,p
+gen 1762291768 q,m,c,p
+gen 1800509840 m
+gen 1826788095 q,r:5:-2:0,m,r:12:-1:-16,c
+gen 2485048445 r:9:8:-18,r:4:0:-13,r:7:-9:-7,t,r:13:-1000000000:-1000000001
+gen 1913723979 t,c,r:4:-1000000001:-287826929,q,m,t
+gen 3216480814 m,q,t,c
+gen 2302448025 r:7:0:-6,r:3:-17:8
+gen 880418924 t,m
+gen 666011120 r:-2:-1000000000:2147483647,t,c,p,r:7:-1232491239:1,m
+gen 2462425645 p,q,t,r:7:-2147483648:-1,r:0:-1:-1,p
+gen 432557389 r:19:-1:-1000000000,m,m,q,t,r:4:-6:17
+gen 1525084676 t,r:10:-2:8,r:7:-16:0,m
+gen 1210631048 m
+gen 2378421905 r:0:-1:3639,r:11:0:0,r:21:-1:1,r:4:18:2,r:20:0:1
+gen 3568870119 q,m
+gen 3695740738 r:-1:-2147483648:-1000000000,r:13:-2147483648:2120,t,p,r:18:1:1031622747,r:10:-306777829:-1
+gen 3810912201 c,t
+gen 3135830593 r:-2:-1:0,m,q,c
+gen 129944822 t
+gen 1010305922 r:3:-18:15,r:4:12:0,q,q,q,r:1:-14:5
+gen 1419587601 q,c,r:6:0:1,c,c,q
+gen 1843125898 r:-2:0:-2147483648,p
+gen 4116726582 t,q
+gen 730803940 c,q
+gen 144958025 r:2:9:6
+gen 2488984239 p,q,r:23:-2937:1,q
+gen 2260111999 m,q
+gen 533997243 r:10:14:-15,m,r:-2:2147483647:-1714967917,r:8:1:4135
+gen 358941661 t,r:5:-19:9
+gen 37846975 q,r:0:-2147483648:0
+gen 3874100844 q,c,q,r:17:2147483647:2463
+gen 3261455837 m,t
+gen 980373227 p,c,r:9:-9:-19,r:2:-10:11
+gen 1330141940 t
+gen 1511583665 q,r:11:1:2147483647
+gen 47998017 p,c,p,c,r:13:-2147483648:0,r:9:-2147483648:2147483647
+gen 4217198096 q,t,m,c,m
+gen 3900320101 r:24:178:3598
+gen 1392308062 r:21:-1:1,r:10:17:11,t,r:-1:1:-1000000000,r:23:-2147483648:1407041235
+gen 1717092639 r:16:-2147483648:2147483647,r:14:-1:2147483647
+gen 3440515017 p,p
+gen 1275546952 q
+gen 691719128 t,p,m
+gen 2487198777 m,r:22:-464:-1000000001,r:20:-1000000000:1,r:0:-16:20,t,p
+gen 2249881851 t,m,q,c,r:5:7:11
+gen 1373516429 m,q,q,p,r:5:1:-1000000001,r:19:-1:1977263366
+gen 2339908301 c,c,c,c,r:8:15:-5,p
+gen 2144271283 p,q,r:11:2:-7,m,r:10:-1000000000:-4078,r:24:-2147483648:0
+gen 2336173389 m,r:0:20:-3,m,p,r:18:2147483647:-1590
+gen 29969652 r:7:-9:3,r:12:-4546:1086,r:8:0:-1,t,r:4:12:-10,m
+gen 619887385 r:11:-6:-12,p,r:9:10:5
+gen 4156239950 q,q
+gen 1383339869 r:23:-2147483648:3328
+gen 4107349473 r:2:1:2147483647,r:12:-1000000000:1,m,t
+gen 2641951077 q,c,t,r:16:898585794:1,m
+gen 3962438599 p,r:3:-1000000001:-1000000000
+gen 2969909249 c,m,r:14:-2147483648:1,p,r:8:8:6
+gen 1884046911 c,r:0:-7:5,r:5:-1000000001:-1,p
+gen 256163867 p,m
+gen 1502968040 p,q
+gen 274187116 q,c,q,t
+gen 1831588409 p
+gen 369826942 r:12:1:1,c,t,t
+gen 85354250 t,r:2:10:11,r:7:9:15,c,m
+gen 1863880361 r:1:0:-838,t,m,m,r:11:443251080:-2147483648,q
+gen 3494239233 q,m
+gen 3156946971 q,t,m,c,q
+gen 3759947674 m,r:4:14:-19,r:8:-1:1,m
+gen 284317523 m,p,t,q,r:7:-2128569424:0,c
+gen 1566072436 r:11:-15:-13
+gen 2687952632 r:-2:1:0,m,r:19:2147483647:-1,p,m
+gen 2800286717 r:10:-457959134:-1000000001,p,p,p
+gen 3045915462 q
+gen 3172830213 m
+gen 1737499546 m,m,c,r:9:-649727085:-1,q
+gen 1019496713 r:12:-1809:1,p
+gen 1250252455 c,m,p,m
+gen 3308712868 p,c
+gen 889639101 r:12:-20:1,p,m
+gen 2140778568 p,t,p,p
+gen 560108638 c,r:12:-934:-1,t,c
+gen 862291406 r:-3:-1:-1000000000,r:8:4:-18,q,p,t,c
+gen 825914002 c
+gen 470618587 t,r:15:-2147483648:-1000000000,m,m,q,c
+gen 1010172853 r:11:0:1096
+gen 1755186340 c
+gen 3153726949 m
+gen 3212623067 q,p,q
+gen 2122854248 c,p,t,r:4:-1:-2,r:5:-4:-1
+gen 4270479276 q,p
+gen 1702128569 q
+gen 426791274 c,c,q
+gen 1630068146 m,c,c,r:0:0:1,r:2:9:1
+gen 2548040199 p,c,p,q,c
+gen 545888391 p,r:5:9:12,p
+gen 2827974225 m,r:4:2147483647:1,r:22:-1000000000:-180870989,m
+gen 2101989188 c,q,c,r:0:-1:-1000000000
+gen 2129915347 r:9:-17:-2,r:22:-2147483648:0,r:4:-17:-15,t,r:15:-1:0,q
+gen 3830964559 t,r:4:-1000000000:0,c,q,p,t
+gen 887898318 t
+gen 2496468381 r:8:-1:-2147483648,m,c,r:1:-1:-1000000000
+gen 4026506344 c
+gen 248605493 p,q,t,r:8:-1:2147483647,r:6:8:-9
+gen 920820463 m,t,r:9:-2737:1,c
+gen 228660472 r:4:-9:-8,r:24:-1000000001:-887226894,q
+gen 2198958062 r:3:-17:20,t,c
+gen 3857956269 r:19:3927:-1000000000,p,c,q,t
+gen 225622270 c,c,t
+gen 856720575 c,r:3:18:-15,t,q,c,q
+gen 4245687180 m,q
+gen 3856934506 r:7:-7:10,m,t
+gen 521443041 m,q,r:8:1:-2567,t,q
+gen 504341083 p,m,t,m
+gen 49523541 c,m,r:12:-2147483648:0
+gen 543937701 p,c,r:12:821530731:-2147483648
+gen 602675690 r:10:-15:15,t,t,r:18:-2147483648:1
+gen 3265617414 r:12:0:0,r:0:2147483647:0
+gen 52757313 r:8:8:-15,p,m
+gen 85910141 r:12:-2147483648:-1831,c
+gen 3310862704 r:6:0:0
+gen 1846890475 q,p,r:21:-1:1,r:7:4:2,t
+gen 4104999479 r:-3:0:-1006,q
+gen 1277215873 r:20:2147483647:-1000000001,q
+gen 2598698599 m,r:12:6:13,r:9:11:10,r:10:0:1,c,q
+gen 3576878286 r:5:-1381140625:1,q,r:10:-323167538:-1433315445,t,r:0:-5:-17,m
+gen 1103500608 t
+gen 3299129822 r:1:17:-6,p,r:16:1096489812:0
+gen 1485553355 p,t,q,r:2:-17:-18
+gen 1332256188 q
+gen 3386376623 m,r:15:-4762:1,t,q,t
+gen 3177689184 c,c,r:16:-2147483648:2147483647,r:8:-1279418640:-1000000000,r:0:-1060244305:-2147483648
+gen 1834328893 m,q,q,c,r:0:811119121:-1000000000,q
+gen 240814747 t,p,p
+gen 671737509 c,m
+gen 3332120668 r:6:-1855642135:-2147483648,p,r:11:17:11,q,r:2:20:6,r:9:1:0
+gen 4110920074 q,r:6:-11:-17
+gen 1561583762 t,q,m,t,r:16:-1000000001:0,q
+gen 1472985786 p
+gen 2676813293 t,r:8:-1000000000:0
+gen 1259587146 c,r:-1:0:-1000000000,r:9:-2:-18
+gen 2233057639 c
+gen 2480310089 m,p
+gen 2253939731 q,m
+gen 2164647919 q,t,r:4:1:-11,c
+gen 2043847541 c,q
+gen 2159509282 p,r:20:1964707538:-2147483648,t,c,r:8:15:-17,p
+gen 2513938856 m
+gen 2475869469 r:10:-890103848:1599119061,p,r:0:14:-6,r:19:-1:3024,r:23:-2147483648:1,p
+gen 3607663999 c,t
+gen 2312343024 m,m,r:7:-18:-12
+gen 732248121 m,r:5:19:-5,r:10:-12:20,q,t
+gen 1084499765 t,q,r:7:7:-5
+gen 3066856161 q,q,r:24:-1000000001:-2147483648,q
+gen 3622435703 m,t,r:17:-1:-1000000001
+gen 2289828050 r:7:-1:0,r:13:1:1
+gen 3041679319 q,p,q
+gen 4093844825 p,c,c,c,p,c
+gen 3430661163 m,m,c
+gen 2982723407 c,t,q,t,t,r:19:-698236006:-841727839
+gen 717660830 r:2:17:-12,c,t,r:3:1:0,r:0:-6:19,c
+gen 864912155 c,q,q,p
+gen 399949241 m,m,c
+gen 2441559402 t
+gen 2196444596 r:5:-11:17,t,q,t
+gen 3625750929 r:3:1:0,m
+gen 1283525756 t,p,r:7:-1:-16
+gen 4134378123 r:3:3:9,t,q,m,q
+gen 3797677030 r:16:-3301:-2147483648,c,r:2:-8:16
+gen 2043908805 c,m,c,c,r:11:-1000000000:-1000000000,t
+gen 829168981 r:13:1:-1000000001
+gen 4174172733 q,t,r:8:-15:-15,m
+gen 2166861039 c,p,t,r:24:-2147483648:1118487576,t
+gen 4036753835 r:19:2147483647:1,r:12:-1000000000:4792,m,m
+gen 3130539308 p,r:23:2147483647:4912
+gen 3394509389 m,c
+gen 868095156 q,c,p
+gen 4181854786 r:0:-9:14,r:0:18:14,r:6:-19:5,p,r:1:-1000000001:2147483647,m
+gen 2968449468 q,r:15:-2147483648:731582039,q
+gen 3217739231 p,m,m
+gen 2597883857 m,c,m
+gen 2563729494 r:4:-1:-1000000001,m
+gen 176290900 q,m,q,m,c
+gen 797730441 c,q,r:4:11:18,q
+gen 1869955355 m,p,r:17:-1:2147483647
+gen 716392847 r:23:-1:2147483647,r:12:-1:1,q,q,q,p
+gen 3706867583 t,q,c
+gen 1014033681 r:2:11:20,r:3:-8:1,t,p,p,r:24:-1:2147483647
+gen 1264323705 c,c
+gen 1142752844 q,r:11:-1000000000:2147483647
+gen 999235791 q,m,m,r:6:9:19
+gen 3765107985 t,c,r:10:-14:10,r:2:3:3,m,p
+gen 2537238751 p,r:3:4:12,p
+gen 1772933336 c,r:12:8:5,r:2:-193265759:-2147483648
+gen 1799167690 q,q,p,r:3:-7:-7
+gen 3049306141 r:0:2147483647:222
+gen 1202799011 c
+gen 1153773427 r:10:1:0,r:17:-537:-2147483648,m,m,c,q
+gen 3461594221 r:25:1:-1
+gen 2166602237 p
+gen 1790067167 t,p,c,t,p
+gen 1456242963 r:9:-15:0
+gen 2003818473 q,p,c
+gen 331344806 r:3:1329:-1000000001,r:0:-6:10
+gen 2465462350 m,q,r:7:-15:14,p
+gen 3103591883 t,t
+gen 4164711400 p,q,p,c,r:-3:-1000000000:-1000000000
+gen 4242562196 r:5:17:-14,r:15:-1:-2147483648
+gen 3575838625 p,c,q
+gen 1681887494 t,p,q,r:3:-9:-11,r:3:-13:8,m
+gen 591015776 q,m,q,t,c,t
+gen 4222061428 q,m,r:1:0:-1,r:0:-12:-9,c,p
+gen 3131778157 p,t,t,p
+gen 3053341564 m,q
+gen 974261102 r:8:-10:-3,c,p
+gen 1128887822 r:11:-1:-7,c,t,t,r:1:-10:12
+gen 3377127370 r:18:-1535664090:-1000000001,c,c
+gen 3159964860 c
+gen 108332195 p,c,q,r:12:0:-12,c,r:5:18:-7
+gen 847871015 q,p
+gen 1176347130 r:0:-390:2147483647,t,r:15:-1000000001:-2147483648,p,m,p
+gen 2376662677 c,r:2:0:-2043101026,p
+gen 1595193068 c,r:0:13:16,r:-2:-1000000000:2111059300,r:4:-1534874578:0,t,r:10:-14:14
+gen 871100670 r:7:-5:13,t,r:10:9:-20,t,r:16:-1:1964,q
+gen 2441185594 c,q,q,t,r:23:-1:-1000000000
+gen 370786527 r:2:12:-17
+gen 1464318807 t,q,c
+gen 3283138210 q,p,c,t
+gen 3302492361 p,c,r:16:1:-445207066,p
+gen 2457045720 q
+gen 3543922877 m,c,q,r:2:5:-8,p,r:6:-6:15

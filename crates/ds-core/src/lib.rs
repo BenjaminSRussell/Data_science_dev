@@ -6,5 +6,10 @@
 
 pub mod bank;
 pub mod data_format;
+pub mod data_generator;
+pub mod economy;
+pub mod game_state;
 pub mod js_math;
+pub mod scorer;
+pub mod std_random;
 mod wasm;

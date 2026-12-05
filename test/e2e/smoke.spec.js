@@ -120,3 +120,39 @@ test('bank screen works through the Rust/WASM bank rules', async ({ page }) => {
     expect(after.maxLoan).toBeGreaterThan(0);
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError|bank/i.test(m))).toEqual([]);
 });
+
+test('the ported C++ core API works in the browser', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForFunction(() => window.__DS_CORE__, null, { timeout: 30_000 });
+    const r = await page.evaluate(() => {
+        const c = window.__DS_CORE__;
+        const gs = new c.GameState();
+        gs.addMoney(-250);
+        gs.setRankIndex(9);
+        gs.addReputation(120);
+        const restored = new c.GameState();
+        restored.fromJSON(gs.toJSON());
+        const a = new c.DataGenerator(42);
+        const b = new c.DataGenerator(42);
+        const breakdown = JSON.parse(a.generateCategoryBreakdown());
+        b.generateCategoryBreakdown();
+        const scorer = new c.Scorer(7);
+        const score = scorer.calculateChartScore('quarterly_sales', 'bar', true, true, true);
+        return {
+            version: c.getVersion(),
+            json: restored.toJSON(),
+            pct: breakdown.datasets.Percentage,
+            sameSeedSame: a.generateTrendAnalysis() === b.generateTrendAnalysis(),
+            reward: new c.Economy().calculateReward(new c.TaskSystem().getBaseReward(4), 5, 15),
+            score,
+            stars: scorer.getStarsFromScore(score)
+        };
+    });
+    expect(r.version).toBe('1.0.0');
+    expect(r.json).toBe('{"money":-150,"reputation":120,"rankIndex":0,"tasksCompleted":0,"perfectScores":0,"totalEarned":0}');
+    expect(r.pct.reduce((x, y) => x + y, 0)).toBe(100);
+    expect(r.sameSeedSame).toBe(true);
+    expect(r.reward).toBe(3510);
+    expect(r.score).toBeGreaterThanOrEqual(85);
+    expect(r.stars).toBeGreaterThanOrEqual(4);
+});

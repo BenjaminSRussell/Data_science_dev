@@ -29,5 +29,5 @@ lint, production build, Playwright smoke test, full vitest suite with parity.
 | `data/` (tasks, ranks, shop, locations, ...) | ~41.6k lines | static tables → Rust (serde) | planned |
 | `game/` systems (economy, jobs, crime, education, ...) | ~36.8k lines, 121 files | rules/state → Rust, one system per PR | planned |
 | `store/`, `save/` | ~1.2k lines | state + serialization → Rust; IndexedDB I/O stays JS | planned |
-| `src/cpp` (old Emscripten core, unused by the game) | ~1k lines | port its tests to Rust, then delete | planned |
+| `src/cpp` (old Emscripten core, unused by the game) | ~1k lines + tests | Rust `economy`, `scorer`, `game_state`, `data_generator`, `std_random` (bit-exact mt19937/libstdc++); C++ removed | **Ported** (PR 3) |
 | `ui/`, `charts/`, `audio/`, `camera/`, `effects/`, `visual/`, `characters/`, `assets/`, `dev/`, `interaction/`, `performance/`, `main.js` | rendering/DOM | stay JS (platform shell); pure calculations inside them move to Rust where found | — |
