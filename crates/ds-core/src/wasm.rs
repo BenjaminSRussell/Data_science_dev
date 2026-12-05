@@ -1,7 +1,7 @@
 //! `wasm-bindgen` exports. Thin: argument conversion only, logic lives in
 //! the pure modules.
 
-use crate::{bank, data_format};
+use crate::{bank, data_format, economy_system};
 use wasm_bindgen::prelude::*;
 
 /// Crate version, so the browser smoke test can prove the module loaded.
@@ -339,4 +339,309 @@ impl WasmTaskSystem {
     pub fn get_time_limit_for_difficulty(&self, difficulty: i32) -> i32 {
         crate::economy::time_limit_for_difficulty(difficulty)
     }
+}
+
+// ---- economy system (src/js/game/EconomySystem.js) ----
+
+fn js_rand(f: &js_sys::Function) -> impl FnMut() -> f64 + '_ {
+    move || {
+        f.call0(&JsValue::NULL)
+            .ok()
+            .and_then(|v| v.as_f64())
+            .unwrap_or(f64::NAN)
+    }
+}
+
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+struct JsWeights {
+    chart_appropriateness: f64,
+    visual_clarity: f64,
+    data_accuracy: f64,
+}
+
+impl From<economy_system::Weights> for JsWeights {
+    fn from(w: economy_system::Weights) -> Self {
+        Self {
+            chart_appropriateness: w.chart_appropriateness,
+            visual_clarity: w.visual_clarity,
+            data_accuracy: w.data_accuracy,
+        }
+    }
+}
+
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+struct JsTaste {
+    appropriateness_delta: f64,
+    clarity_delta: f64,
+    weights: JsWeights,
+    preference: Option<&'static str>,
+}
+
+fn to_js<T: serde::Serialize>(v: &T) -> Result<JsValue, JsValue> {
+    v.serialize(&serde_wasm_bindgen::Serializer::new().serialize_missing_as_null(true))
+        .map_err(Into::into)
+}
+
+#[wasm_bindgen(js_name = econRewardRange)]
+pub fn econ_reward_range(potential_reward: f64) -> Vec<f64> {
+    let (base, top) = economy_system::reward_range(potential_reward);
+    vec![base, top]
+}
+
+#[wasm_bindgen(js_name = econEffectiveTimeLimit)]
+pub fn econ_effective_time_limit(base: f64, time_perk: bool, rank_time_perk: bool, speed_bonus: f64) -> f64 {
+    economy_system::effective_time_limit(base, time_perk, rank_time_perk, speed_bonus)
+}
+
+#[wasm_bindgen(js_name = econBossTaste)]
+pub fn econ_boss_taste(
+    liked: bool,
+    disliked: bool,
+    styled: bool,
+    values_creativity: bool,
+    values_clarity: bool,
+) -> Result<JsValue, JsValue> {
+    let t = economy_system::boss_taste(liked, disliked, styled, values_creativity, values_clarity);
+    to_js(&JsTaste {
+        appropriateness_delta: t.appropriateness_delta,
+        clarity_delta: t.clarity_delta,
+        weights: t.weights.into(),
+        preference: t.preference,
+    })
+}
+
+#[wasm_bindgen(js_name = econChartAppropriateness)]
+pub fn econ_chart_appropriateness(
+    is_optimal: bool,
+    is_acceptable: bool,
+    data_type: &str,
+    selected: &str,
+    rand: &js_sys::Function,
+) -> f64 {
+    economy_system::chart_appropriateness(is_optimal, is_acceptable, data_type, selected, &mut js_rand(rand))
+}
+
+#[wasm_bindgen(js_name = econAppropriatenessMatrix)]
+pub fn econ_appropriateness_matrix(data_type: &str, chart: &str) -> Option<f64> {
+    economy_system::appropriateness_matrix(data_type, chart)
+}
+
+#[wasm_bindgen(js_name = econVisualClarity)]
+pub fn econ_visual_clarity(
+    show_legend: bool,
+    show_grid: bool,
+    show_data_labels: bool,
+    has_title: bool,
+    rand: &js_sys::Function,
+) -> f64 {
+    economy_system::visual_clarity(show_legend, show_grid, show_data_labels, has_title, &mut js_rand(rand))
+}
+
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+struct JsBreakdown {
+    chart_type: f64,
+    reading_aid: f64,
+    title: f64,
+    legend: f64,
+}
+
+#[derive(serde::Serialize)]
+struct JsTopTier {
+    score: f64,
+    breakdown: JsBreakdown,
+}
+
+#[wasm_bindgen(js_name = econTopTierAccuracy)]
+#[allow(clippy::too_many_arguments)]
+pub fn econ_top_tier_accuracy(
+    chart_type: &str,
+    is_optimal: bool,
+    is_acceptable: bool,
+    show_data_labels: bool,
+    show_grid: bool,
+    show_legend: bool,
+    title: &str,
+    task_name: &str,
+    subdomain: &str,
+) -> Result<JsValue, JsValue> {
+    let t = economy_system::top_tier_accuracy(
+        chart_type,
+        is_optimal,
+        is_acceptable,
+        show_data_labels,
+        show_grid,
+        show_legend,
+        title,
+        task_name,
+        subdomain,
+    );
+    to_js(&JsTopTier {
+        score: t.score,
+        breakdown: JsBreakdown {
+            chart_type: t.chart_type,
+            reading_aid: t.reading_aid,
+            title: t.title,
+            legend: t.legend,
+        },
+    })
+}
+
+#[wasm_bindgen(js_name = econTitleNamesSubject)]
+pub fn econ_title_names_subject(title: &str, task_name: &str, subdomain: &str) -> bool {
+    economy_system::title_names_subject(title, task_name, subdomain)
+}
+
+#[wasm_bindgen(js_name = econWiringAccuracy)]
+#[allow(clippy::too_many_arguments)]
+pub fn econ_wiring_accuracy(
+    has_type: bool,
+    has_x: bool,
+    has_y: bool,
+    has_datasets: bool,
+    has_data: bool,
+    type_matches: bool,
+    x_matches: bool,
+    y_matches: bool,
+    rand: &js_sys::Function,
+) -> f64 {
+    let w = economy_system::Wiring {
+        has_type,
+        has_x,
+        has_y,
+        has_datasets,
+        has_data,
+        type_matches,
+        x_matches,
+        y_matches,
+    };
+    economy_system::wiring_accuracy(w, &mut js_rand(rand))
+}
+
+#[wasm_bindgen(js_name = econScoreToStars)]
+pub fn econ_score_to_stars(raw: f64) -> f64 {
+    economy_system::score_to_stars(raw)
+}
+
+#[wasm_bindgen(js_name = econMoneyReward)]
+#[allow(clippy::too_many_arguments)]
+pub fn econ_money_reward(
+    base: f64,
+    stars: f64,
+    time_limit: f64,
+    elapsed: Option<f64>,
+    max_bonus_rank: bool,
+    bonus_perk: bool,
+    premium_rank: bool,
+    client_pay: f64,
+) -> f64 {
+    economy_system::money_reward(economy_system::Pay {
+        base,
+        stars,
+        time_limit,
+        elapsed,
+        max_bonus_rank,
+        bonus_perk,
+        premium_rank,
+        client_pay,
+    })
+}
+
+#[wasm_bindgen(js_name = econRepReward)]
+pub fn econ_rep_reward(stars: f64, rep_boost: bool) -> f64 {
+    economy_system::rep_reward(stars, rep_boost)
+}
+
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+struct JsGrade {
+    chart_appropriateness: f64,
+    visual_clarity: f64,
+    data_accuracy: f64,
+    raw_score: f64,
+    stars: f64,
+    preference: Option<&'static str>,
+}
+
+/// Grade three scored components. `taste` flags: liked, disliked, styled,
+/// valuesCreativity, valuesClarity.
+#[wasm_bindgen(js_name = econGrade)]
+#[allow(clippy::too_many_arguments)]
+pub fn econ_grade(
+    appropriateness: f64,
+    clarity: f64,
+    accuracy: f64,
+    software: &[f64],
+    taste: &[u8],
+    strictness: f64,
+    boss_favor_perk: bool,
+    boss_tolerance_rank: bool,
+) -> Result<JsValue, JsValue> {
+    let flag = |i: usize| taste.get(i).is_some_and(|v| *v != 0);
+    let t = economy_system::boss_taste(flag(0), flag(1), flag(2), flag(3), flag(4));
+    let sw = |i: usize| software.get(i).copied().unwrap_or(f64::NAN);
+    let g = economy_system::grade(
+        appropriateness,
+        clarity,
+        accuracy,
+        economy_system::Weights {
+            chart_appropriateness: sw(0),
+            visual_clarity: sw(1),
+            data_accuracy: sw(2),
+        },
+        &t,
+        strictness,
+        boss_favor_perk,
+        boss_tolerance_rank,
+    );
+    to_js(&JsGrade {
+        chart_appropriateness: g.chart_appropriateness,
+        visual_clarity: g.visual_clarity,
+        data_accuracy: g.data_accuracy,
+        raw_score: g.raw_score,
+        stars: g.stars,
+        preference: t.preference,
+    })
+}
+
+#[wasm_bindgen(js_name = econTax)]
+pub fn econ_tax(income: f64) -> f64 {
+    economy_system::calculate_tax(income)
+}
+
+#[wasm_bindgen(js_name = econTransportationCost)]
+pub fn econ_transportation_cost(
+    monthly_upkeep: f64,
+    is_monthly: bool,
+    travel_speed: f64,
+    rand: &js_sys::Function,
+) -> f64 {
+    let v = economy_system::Vehicle {
+        monthly_upkeep,
+        is_monthly,
+        travel_speed,
+    };
+    economy_system::transportation_cost(v, &mut js_rand(rand))
+}
+
+#[wasm_bindgen(js_name = econDailyLiving)]
+pub fn econ_daily_living(at_home: bool, rand: &js_sys::Function) -> f64 {
+    economy_system::daily_living(at_home, &mut js_rand(rand))
+}
+
+#[wasm_bindgen(js_name = econDailyTotal)]
+pub fn econ_daily_total(living: f64, transport: f64) -> f64 {
+    economy_system::daily_total(living, transport)
+}
+
+#[wasm_bindgen(js_name = econDiscountedPrice)]
+pub fn econ_discounted_price(price: f64) -> f64 {
+    economy_system::discounted_price(price)
+}
+
+#[wasm_bindgen(js_name = econSalaryMultiplierFor)]
+pub fn econ_salary_multiplier_for(m: f64) -> f64 {
+    economy_system::salary_multiplier_for(m)
 }
