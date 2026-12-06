@@ -6,6 +6,10 @@
 
 import { grantWorkReward } from '../work/workRewards.js';
 import { libraryRequirementMet, stageWorkMultiplier, cleaningBugChance, CLEANING_BUG_WASTE } from '../LibraryEffects.js';
+import {
+    contractWorkStep, contractWorkFinished, contractCompletionPercent,
+    contractDaysEarly, contractEarlyBonus, contractReputationReward
+} from '../../wasm/core.js';
 
 /**
  * Contract Categories - Different types of work contracts
@@ -597,17 +601,18 @@ export class ContractSystem {
                 contract.cleaningBugs = (contract.cleaningBugs || 0) + 1;
             }
         }
-        contract.progress += amount;
-        
-        // Check completion
-        if (contract.progress >= contract.timeRequired) {
+        // Progress step and completion gate run in Rust (contractWorkStep)
+        const step = contractWorkStep(Number(contract.progress), amount, Number(contract.timeRequired));
+        contract.progress = step.progress;
+
+        if (step.complete) {
             return this.completeContract(contractId, options);
         }
-        
+
         return {
             status: 'working',
-            progress: (contract.progress / contract.timeRequired) * 100,
-            remaining: contract.timeRequired - contract.progress
+            progress: step.percent,
+            remaining: step.remaining
         };
     }
     
@@ -620,11 +625,11 @@ export class ContractSystem {
 
         // No payout until the work is done (#2112, #968)
         const required = Number(contract.timeRequired) || 0;
-        if ((Number(contract.progress) || 0) < required) {
+        if (!contractWorkFinished(Number(contract.progress), required)) {
             return {
                 success: false,
                 reason: 'Contract work is not finished',
-                progress: required > 0 ? ((Number(contract.progress) || 0) / required) * 100 : 0
+                progress: contractCompletionPercent(Number(contract.progress), required)
             };
         }
 
@@ -648,10 +653,9 @@ export class ContractSystem {
         
         // Early completion bonus, in in-game days (#2113). Old saves with only a
         // wall-clock deadline get no early bonus rather than a real-time one.
-        const deadlineDay = Number(contract.deadlineDay);
-        const daysEarly = Number.isFinite(deadlineDay) ? Math.max(0, deadlineDay - this.getCurrentDay()) : 0;
+        const daysEarly = contractDaysEarly(Number(contract.deadlineDay), this.getCurrentDay());
         if (daysEarly > 0 && required > 0) {
-            const earlyBonus = basePay * 0.1 * Math.min(daysEarly / required, 1);
+            const earlyBonus = contractEarlyBonus(basePay, daysEarly, required);
             pay += earlyBonus;
             bonuses.push({ type: 'early_completion', amount: earlyBonus });
         }
@@ -667,13 +671,14 @@ export class ContractSystem {
         
         // Award pay; contract pay is income like task pay, so it's taxed weekly (#1989).
         // Shared with the other work systems (#267)
-        grantWorkReward(this.gameState, { money: pay, reputation: Math.floor((Number(contract.difficulty) || 0) * 10) });
-        
+        const reputation = contractReputationReward(Number(contract.difficulty));
+        grantWorkReward(this.gameState, { money: pay, reputation });
+
         return {
             success: true,
             pay,
             bonuses,
-            reputation: Math.floor((Number(contract.difficulty) || 0) * 10)
+            reputation
         };
     }
     
