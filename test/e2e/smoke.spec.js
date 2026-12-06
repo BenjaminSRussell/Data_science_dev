@@ -589,3 +589,22 @@ test('contract acceptance and bonus checks run through the Rust/WASM contract ru
     expect(r.deadline).toBe(10);
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('project completion reputation and data points run through the Rust/WASM project rules', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return {
+            rep: core.projectReputationChange(3, -4),
+            points: core.projectDataPoints(2, 3)
+        };
+    });
+    expect(r.rep).toBe(22);
+    expect(r.points).toBe(16);
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});

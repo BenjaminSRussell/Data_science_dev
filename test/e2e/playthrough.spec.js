@@ -21,6 +21,13 @@ test('new game starts and the main screens open without page errors', async ({ p
 
     await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
 
+    // index.html shows debug overlays (#diagnostic-panel covers the top-right
+    // nav in CI). Remove them so the flows below click the real controls.
+    await page.evaluate(() => {
+        document.getElementById('diagnostic-panel')?.remove();
+        document.getElementById('js-status-indicator')?.remove();
+    });
+
     const screens = [
         ['#btn-nav-bank', '#screen-bank'],
         ['#btn-nav-map', null],

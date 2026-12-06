@@ -5,7 +5,8 @@
 import { CONTRACTS } from './ProjectDatabase.js';
 import {
     projectIdleCheck, projectStageWork, projectBugChance, projectBuggedWork,
-    projectStageCarry, projectRequirementMet
+    projectStageCarry, projectRequirementMet, projectReputationChange, projectDataPoints,
+    characterTrainingGain
 } from '../wasm/core.js';
 import { grantWorkReward } from './work/workRewards.js';
 import {
@@ -264,11 +265,11 @@ export class ProjectSystem {
         if (project.xpReward && this.gameState?.characterStats) {
             const cs = this.gameState.characterStats;
             // Same calibration as CharacterStats.train(): x10 and luck bonus (#2041)
-            const luckBonus = 1 + ((cs.stats?.luck || 0) * 0.01);
             Object.entries(project.xpReward || {}).forEach(([skill, amount]) => {
                 if (typeof cs.addExperience !== 'function' || typeof amount !== 'number') return;
                 const statId = SKILL_TO_STAT[skill] || skill;
-                const actual = Math.floor(amount * 10 * luckBonus);
+                // Same formula as CharacterStats.train() (characterTrainingGain)
+                const actual = characterTrainingGain(amount, cs.stats?.luck || 0);
                 try {
                     cs.addExperience(statId, actual);
                     xpGained[statId] = (xpGained[statId] || 0) + actual;
@@ -288,15 +289,15 @@ export class ProjectSystem {
 
         // Reputation: shady work (negative ethics) costs reputation instead of
         // earning it like honest work (#1115)
-        let reputationChange = 0;
-        if (project.difficulty) reputationChange += project.difficulty * 10;
-        if (typeof project.ethics === 'number' && project.ethics < 0) {
-            reputationChange += project.ethics * 2;
-        }
+        // Rust: projectReputationChange (NaN ethics = not a number)
+        const reputationChange = projectReputationChange(
+            Number(project.difficulty),
+            typeof project.ethics === 'number' ? project.ethics : NaN
+        );
         if (reputationChange !== 0) grantWorkReward(this.gameState, { reputation: reputationChange });
 
         // Completed projects yield Data Points for training the AI (#1807)
-        const dataPoints = Math.max(1, (project.difficulty || 1) * 5 + (project.stages?.length || 0) * 2);
+        const dataPoints = projectDataPoints(Number(project.difficulty), Number(project.stages?.length));
         if (this.gameState.aiSystem) {
             this.gameState.aiSystem.dataPoints = (this.gameState.aiSystem.dataPoints || 0) + dataPoints;
         }
