@@ -74,6 +74,24 @@ pub fn bug_chance(base: f64, error_cut: f64) -> f64 {
     js_math::max(0.0, base - error_cut)
 }
 
+/// JS completeStage() carry-over: overflow past the finished stage's cap,
+/// never more than one stage's worth into the next stage (`next_max - 1`).
+/// A missing or zero next cap keeps the whole overflow. Inputs are Number()-coerced.
+pub fn stage_carry(progress: f64, max_progress: f64, next_max_progress: f64) -> f64 {
+    let overflow = js_math::max(0.0, js_math::or_zero(progress) - js_math::or_zero(max_progress));
+    if next_max_progress != 0.0 && !next_max_progress.is_nan() {
+        js_math::min(overflow, next_max_progress - 1.0)
+    } else {
+        overflow
+    }
+}
+
+/// One contract requirement: absent requirements pass, otherwise the actual
+/// value must be >= the required one (NaN on either side fails, as in JS).
+pub fn requirement_met(has_requirement: bool, required: f64, actual: f64) -> bool {
+    !has_requirement || actual >= required
+}
+
 /// Work left after a cleaning bug (the caller has already rolled the bug)
 pub fn bugged_work(effective: f64, bugged: bool) -> f64 {
     if bugged {
@@ -121,5 +139,20 @@ mod tests {
         assert!((bug_chance(0.3, 0.1) - 0.2).abs() < 1e-12);
         assert_eq!(bugged_work(10.0, true), 5.0);
         assert_eq!(bugged_work(10.0, false), 10.0);
+    }
+
+    #[test]
+    fn stage_carry_and_requirements() {
+        // 12 of 10 done, next stage cap 100: carry 2
+        assert_eq!(stage_carry(12.0, 10.0, 100.0), 2.0);
+        // Overflow is capped to next_max - 1
+        assert_eq!(stage_carry(50.0, 10.0, 5.0), 4.0);
+        // No next cap keeps the whole overflow; NaN progress carries nothing
+        assert_eq!(stage_carry(12.0, 10.0, f64::NAN), 2.0);
+        assert_eq!(stage_carry(f64::NAN, 10.0, 100.0), 0.0);
+        assert!(requirement_met(false, f64::NAN, 0.0));
+        assert!(requirement_met(true, 5.0, 5.0));
+        assert!(!requirement_met(true, 5.0, 4.9));
+        assert!(!requirement_met(true, f64::NAN, 100.0));
     }
 }

@@ -3,7 +3,10 @@
  * Manages active projects, progress, and stage transitions.
  */
 import { CONTRACTS } from './ProjectDatabase.js';
-import { projectIdleCheck, projectStageWork, projectBugChance, projectBuggedWork } from '../wasm/core.js';
+import {
+    projectIdleCheck, projectStageWork, projectBugChance, projectBuggedWork,
+    projectStageCarry, projectRequirementMet
+} from '../wasm/core.js';
 import { grantWorkReward } from './work/workRewards.js';
 import {
     stageWorkMultiplier,
@@ -86,6 +89,8 @@ export class ProjectSystem {
         if (!libraryRequirementMet(this.gameState, contract)) return false;
         const req = contract?.requirements;
         if (!req) return true;
+        // Comparisons run in Rust (projectRequirementMet); a missing or
+        // non-numeric actual value fails closed (NaN).
         if (req.stat) {
             let value;
             if (req.stat === 'reputation') {
@@ -93,16 +98,18 @@ export class ProjectSystem {
             } else if (typeof this.gameState.characterStats?.getStat === 'function') {
                 value = this.gameState.characterStats.getStat(req.stat);
             }
-            if (typeof value !== 'number' || !(value >= req.value)) return false;
+            const actual = typeof value === 'number' ? value : NaN;
+            if (!projectRequirementMet(true, Number(req.value), actual)) return false;
         }
-        if (req.reputation !== undefined && !((this.gameState.reputation || 0) >= req.reputation)) {
+        const rep = Number(this.gameState.reputation || 0);
+        if (!projectRequirementMet(req.reputation !== undefined, Number(req.reputation), rep)) {
             return false;
         }
         // Complex contracts ask for AI intelligenceRating, not a player stat (#1806).
         // Fail closed when the companion is missing or still too dim.
-        if (req.aiIntelligence !== undefined) {
-            const rating = Number(this.gameState?.aiSystem?.intelligenceRating);
-            if (!(rating >= req.aiIntelligence)) return false;
+        const rating = Number(this.gameState?.aiSystem?.intelligenceRating);
+        if (!projectRequirementMet(req.aiIntelligence !== undefined, Number(req.aiIntelligence), rating)) {
+            return false;
         }
         return true;
     }
@@ -219,7 +226,8 @@ export class ProjectSystem {
         if (!stage) return null;
 
         // Move to next stage, carrying overshoot into it (#1117, #1518, #1789)
-        const overflow = Math.max(0, (this.activeProject.stageProgress || 0) - (stage.maxProgress || 0));
+        const progressBefore = Number(this.activeProject.stageProgress);
+        const stageMax = Number(stage.maxProgress);
         this.activeProject.currentStageIndex = (currentIndex + 1);
         this.activeProject.stageProgress = 0;
 
@@ -229,10 +237,10 @@ export class ProjectSystem {
         }
 
         const nextStage = this.activeProject.stages[this.activeProject.currentStageIndex];
-        // Overflow never completes more than one stage per tick
-        this.activeProject.stageProgress = nextStage?.maxProgress
-            ? Math.min(overflow, nextStage.maxProgress - 1)
-            : overflow;
+        // Overflow never completes more than one stage per tick (projectStageCarry)
+        this.activeProject.stageProgress = projectStageCarry(
+            progressBefore, stageMax, Number(nextStage?.maxProgress)
+        );
         return {
             status: 'stage_complete',
             nextStage: nextStage || null
