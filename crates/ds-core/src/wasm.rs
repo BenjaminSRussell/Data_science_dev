@@ -1,7 +1,9 @@
 //! `wasm-bindgen` exports. Thin: argument conversion only, logic lives in
 //! the pure modules.
 
-use crate::{bank, crime, data_format, economy_system, education, housing, jobs, legal_system, portfolio};
+use crate::{
+    bank, crime, data_format, economy_system, education, housing, jobs, legal_system, portfolio, work_rewards,
+};
 use wasm_bindgen::prelude::*;
 
 /// Crate version, so the browser smoke test can prove the module loaded.
@@ -1331,4 +1333,24 @@ pub fn job_reputation_for(difficulty: f64, explicit: Option<f64>) -> f64 {
 #[wasm_bindgen(js_name = jobReputationOwed)]
 pub fn job_reputation_owed(reputation_full: f64, quality: f64) -> f64 {
     jobs::reputation_owed(reputation_full, quality)
+}
+
+/// Applied money/reputation plus the new values of the fields that change.
+#[wasm_bindgen(js_name = workRewardGrant)]
+pub fn work_reward_grant(
+    money: f64,
+    reputation: f64,
+    money_in: f64,
+    weekly_in: f64,
+    total_in: f64,
+    reputation_in: f64,
+) -> Result<JsValue, JsValue> {
+    to_js(&work_rewards::grant(
+        money,
+        reputation,
+        money_in,
+        weekly_in,
+        total_in,
+        reputation_in,
+    ))
 }

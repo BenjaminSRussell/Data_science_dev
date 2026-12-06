@@ -389,3 +389,26 @@ test('career ladder, reach, pay and reputation run through the Rust/WASM job rul
     expect(r.repOwed).toBe(8);
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('work rewards run through the Rust/WASM bookkeeping rules', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        const pay = core.workRewardGrant(50, 0, 10, 5, 100, 0);
+        const loss = core.workRewardGrant(-20, -50, 100, 5, 100, 20);
+        return { pay, loss };
+    });
+    expect(r.pay.money).toBe(50);
+    expect(r.pay.setMoney).toBe(60);
+    expect(r.pay.setWeeklyIncome).toBe(55);
+    expect(r.pay.setTotalEarned).toBe(150);
+    expect(r.loss.setWeeklyIncome).toBeNull();
+    expect(r.loss.setReputation).toBe(0);
+    expect(r.loss.reputation).toBe(-20);
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});
