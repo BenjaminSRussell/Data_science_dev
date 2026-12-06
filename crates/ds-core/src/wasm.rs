@@ -1571,3 +1571,8 @@ pub fn project_reputation_change(difficulty: f64, ethics: f64) -> f64 {
 pub fn project_data_points(difficulty: f64, stage_count: f64) -> f64 {
     project::data_points(difficulty, stage_count)
 }
+
+#[wasm_bindgen(js_name = contractMultiplierInRange)]
+pub fn contract_multiplier_in_range(n: f64) -> bool {
+    contract::multiplier_in_range(n)
+}
