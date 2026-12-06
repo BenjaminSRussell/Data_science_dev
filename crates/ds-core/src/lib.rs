@@ -6,6 +6,7 @@
 
 pub mod achievements;
 pub mod bank;
+pub mod character;
 pub mod crime;
 pub mod data_format;
 pub mod data_generator;
