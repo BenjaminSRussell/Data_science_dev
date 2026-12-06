@@ -94,6 +94,24 @@ pub fn starting_stat(value: f64, max: f64) -> f64 {
     js_math::max(0.0, js_math::min(max, js_math::round(value)))
 }
 
+/// JS calculateEffects() per-key value: unlock thresholds stay as they are,
+/// per-point rates scale with the stat level (#1722).
+pub fn effect_value(value: f64, level: f64, is_threshold: bool) -> f64 {
+    if is_threshold { value } else { value * level }
+}
+
+/// JS calculateEffects() array rule: an unlock at `threshold` is active once
+/// the level reaches it (`level >= threshold`, false for NaN).
+pub fn threshold_met(threshold: f64, level: f64) -> bool {
+    level >= threshold
+}
+
+/// JS train() XP gain: the activity's base gain times 10, scaled by luck
+/// (`1 + luck * 0.01`), then floored.
+pub fn training_gain(xp_gain: f64, luck: f64) -> f64 {
+    (xp_gain * 10.0 * (1.0 + luck * 0.01)).floor()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -137,5 +155,17 @@ mod tests {
         assert_eq!(starting_stat(7.5, 100.0), 8.0);
         assert_eq!(starting_stat(-4.0, 100.0), 0.0);
         assert_eq!(starting_stat(500.0, 100.0), 100.0);
+    }
+
+    #[test]
+    fn effects_and_training_gain() {
+        assert_eq!(effect_value(3.0, 5.0, true), 3.0);
+        assert_eq!(effect_value(3.0, 5.0, false), 15.0);
+        assert!(threshold_met(10.0, 10.0));
+        assert!(!threshold_met(10.0, 9.0));
+        assert!(!threshold_met(10.0, f64::NAN));
+        assert_eq!(training_gain(2.0, 0.0), 20.0);
+        assert_eq!(training_gain(2.0, 100.0), 40.0);
+        assert_eq!(training_gain(1.0, 33.0), 13.0);
     }
 }
