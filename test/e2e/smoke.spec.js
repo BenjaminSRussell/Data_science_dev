@@ -488,9 +488,17 @@ test('character XP, ethics and bonuses run through the Rust/WASM stat rules', as
             xp: core.characterAddExperience(0, 10, 100, 100, 1000),
             capped: core.characterAddExperience(0, 2, 2, 100, 1e6),
             bonuses: core.characterTotalBonuses(10, 10, 10, 10, 10, 10),
-            start: core.characterStartingStat(7.5, 100)
+            start: core.characterStartingStat(7.5, 100),
+            effectRate: core.characterEffectValue(2, 5, false),
+            effectThreshold: core.characterEffectValue(2, 5, true),
+            met: [core.characterThresholdMet(10, 10), core.characterThresholdMet(10, 9)],
+            gain: core.characterTrainingGain(2, 100)
         };
     });
+    expect(r.effectRate).toBe(10);
+    expect(r.effectThreshold).toBe(2);
+    expect(r.met).toEqual([true, false]);
+    expect(r.gain).toBe(40);
     expect(r.next).toBe(110);
     expect(r.align).toEqual(['good', 'neutral', 'evil']);
     expect(r.ethics).toBe(100);

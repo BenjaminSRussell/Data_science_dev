@@ -6,7 +6,8 @@
  */
 import {
     characterXpForNextLevel, characterAlignment, characterModifyEthics,
-    characterAddExperience, characterTotalBonuses, characterStartingStat
+    characterAddExperience, characterTotalBonuses, characterStartingStat,
+    characterEffectValue, characterThresholdMet, characterTrainingGain
 } from '../wasm/core.js';
 
 // Character stat definitions
@@ -412,9 +413,9 @@ export class CharacterStats {
         const effects = {};
         for (const [key, value] of Object.entries(stat.effects)) {
             if (typeof value === 'number') {
-                effects[key] = THRESHOLD_EFFECTS.has(key) ? value : value * level;
+                effects[key] = characterEffectValue(value, level, THRESHOLD_EFFECTS.has(key));
             } else if (Array.isArray(value)) {
-                effects[key] = value.filter(v => level >= v).length;
+                effects[key] = value.filter(v => characterThresholdMet(v, level)).length;
             }
         }
         return effects;
@@ -452,9 +453,8 @@ export class CharacterStats {
 
         // Apply stat gains
         for (const [statId, xpGain] of Object.entries(activity.stats)) {
-            // XP gain scaled by luck
-            const luckBonus = 1 + (this.stats.luck * 0.01);
-            const actualGain = Math.floor(xpGain * 10 * luckBonus);
+            // XP gain scaled by luck (Rust: characterTrainingGain)
+            const actualGain = characterTrainingGain(xpGain, this.stats.luck);
 
             const result = this.addExperience(statId, actualGain);
             results.gains[statId] = actualGain;
