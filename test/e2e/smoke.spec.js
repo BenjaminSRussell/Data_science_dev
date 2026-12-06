@@ -358,3 +358,34 @@ test('portfolio entries and the portfolio modal run through the Rust/WASM rules'
     expect(r.stats).toEqual({ count: 3, averageStars: 4.3, fiveStar: 1 });
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('career ladder, reach, pay and reputation run through the Rust/WASM job rules', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return {
+            level: core.jobLevelIndex(350, [0, 100, 300, 600]),
+            qualifying: Array.from(core.jobQualifying(150, [0, 100, 300])),
+            reach: core.jobInReach(4, 20, 0),
+            skill: core.jobSkillFactor([50, 200]),
+            pay: core.jobPay(50, 0.5, 1, 1),
+            xp: core.jobXpGain(5, 0.5),
+            repFor: core.jobReputationFor(3, undefined),
+            repOwed: core.jobReputationOwed(15, 0.5)
+        };
+    });
+    expect(r.level).toBe(2);
+    expect(r.qualifying).toEqual([0, 1]);
+    expect(r.reach).toBe(true);
+    expect(r.skill).toBeCloseTo(1, 12);
+    expect(r.pay).toBe(25);
+    expect(r.xp).toBe(2);
+    expect(r.repFor).toBe(15);
+    expect(r.repOwed).toBe(8);
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});

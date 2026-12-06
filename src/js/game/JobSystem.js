@@ -9,12 +9,16 @@
 import { grantWorkReward } from './work/workRewards.js';
 import {
     describeWorkReward,
-    reputationForTask,
     resolveJobRole,
     resolveSkillStat,
     workflowForCareerTask,
     workflowsForJob
 } from './work/jobCatalogLink.js';
+// Rules (ladder, reach, skill factor, pay, XP, reputation) run in Rust (crates/ds-core/src/jobs.rs)
+import {
+    jobClampQuality, jobInReach, jobLevelIndex, jobPay, jobQualifying,
+    jobReputationFor, jobReputationOwed, jobSkillFactor, jobXpGain
+} from '../wasm/core.js';
 
 export const JOB_CATEGORIES = {
     entry_level: {
@@ -313,14 +317,15 @@ export class JobSystem {
 
         // One eligibility model for both methods (#1826): reputation unlocks a
         // category, the player's stats decide which of its tasks are in reach.
-        for (const [categoryId, category] of Object.entries(JOB_CATEGORIES)) {
-            if (reputation >= category.minReputation) {
-                available.push({
-                    category: categoryId,
-                    name: category.name,
-                    tasks: category.tasks.filter(task => this.isTaskInReach(task))
-                });
-            }
+        const entries = Object.entries(JOB_CATEGORIES);
+        const mins = entries.map(([, category]) => category.minReputation);
+        for (const i of jobQualifying(reputation, mins)) {
+            const [categoryId, category] = entries[i];
+            available.push({
+                category: categoryId,
+                name: category.name,
+                tasks: category.tasks.filter(task => this.isTaskInReach(task))
+            });
         }
 
         this.availableJobs = available.map(j => j.category);
@@ -336,10 +341,7 @@ export class JobSystem {
     updateCurrentJob() {
         const reputation = this.gameState.reputation || 0;
         const entries = Object.entries(JOB_CATEGORIES);
-        let level = 0;
-        entries.forEach(([, category], i) => {
-            if (reputation >= category.minReputation) level = i;
-        });
+        const level = jobLevelIndex(reputation, entries.map(([, c]) => c.minReputation));
         const [categoryId, category] = entries[level];
         if (this.currentJob?.category !== categoryId) {
             if (this.currentJob) this.jobHistory.push({ ...this.currentJob, endedAt: Date.now() });
@@ -369,8 +371,7 @@ export class JobSystem {
         const cs = this.gameState.characterStats;
         const playerIntelligence = cs?.getStat?.('intelligence') || 0;
         const playerAnalytics = cs?.getStat?.('analytics') || 0;
-        const maxDifficulty = Math.max(playerIntelligence, playerAnalytics) / 10;
-        return task.difficulty <= maxDifficulty + 2; // Allow slightly harder tasks
+        return jobInReach(task.difficulty, playerIntelligence, playerAnalytics); // Allows slightly harder tasks
     }
 
     /**
@@ -378,7 +379,8 @@ export class JobSystem {
      * or 5 per difficulty point (#1824).
      */
     static reputationFor(task) {
-        return reputationForTask(task);
+        const explicit = Number(task?.reputationReward);
+        return jobReputationFor(Number(task?.difficulty) || 1, Number.isFinite(explicit) ? explicit : undefined);
     }
 
     /**
@@ -437,8 +439,7 @@ export class JobSystem {
         const cs = this.gameState.characterStats;
         const skills = task?.skills || [];
         if (!cs?.getStat || skills.length === 0) return 1;
-        const avg = skills.reduce((sum, s) => sum + (Number(cs.getStat(resolveSkillStat(s))) || 0), 0) / skills.length;
-        return 0.8 + 0.2 * Math.min(1, avg / 50);
+        return jobSkillFactor(skills.map(s => Number(cs.getStat(resolveSkillStat(s)))));
     }
 
     /**
@@ -454,17 +455,17 @@ export class JobSystem {
         if (!active) return { success: false, reason: 'Task was not started' };
         delete this.activeTasks[taskId];
 
-        const q = Math.max(0, Math.min(1, Number.isFinite(Number(quality)) ? Number(quality) : 0));
+        const q = jobClampQuality(Number(quality));
 
         // Calculate pay based on quality and skill fit, boosted by charisma (clientPay bonus)
         const clientPayBonus = 1 + ((this.gameState.characterStats?.getTotalBonuses?.()?.clientPay || 0) / 100);
-        const pay = Math.floor(task.basePay * q * this.getSkillFactor(task) * clientPayBonus);
+        const pay = jobPay(task.basePay, q, this.getSkillFactor(task), clientPayBonus);
 
         // Apply XP rewards. Skill names resolve through the shared map so a
         // tool skill and a character stat are one vocabulary (#1827).
         if (task.xpReward) {
             for (const [stat, amount] of Object.entries(task.xpReward)) {
-                const gained = Math.floor(amount * q);
+                const gained = jobXpGain(amount, q);
                 if (gained === 0) continue;
                 this.gameState.characterStats?.addExperience?.(resolveSkillStat(stat), gained);
             }
@@ -472,7 +473,7 @@ export class JobSystem {
 
         // Same money / weekly income / lifetime earnings / reputation floor
         // as contracts, projects, and workflow tasks (#1824, #267, #1827).
-        const owed = Math.round(JobSystem.reputationFor(task) * q);
+        const owed = jobReputationOwed(JobSystem.reputationFor(task), q);
         const booked = grantWorkReward(this.gameState, { money: pay, reputation: owed });
         const reputation = booked.reputation;
 
