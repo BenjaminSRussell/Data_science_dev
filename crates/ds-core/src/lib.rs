@@ -19,6 +19,7 @@ pub mod housing;
 pub mod jobs;
 pub mod js_math;
 pub mod legal_system;
+pub mod numeric_utils;
 pub mod portfolio;
 pub mod project;
 pub mod scorer;
