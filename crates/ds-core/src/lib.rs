@@ -15,6 +15,7 @@ pub mod game_state;
 pub mod housing;
 pub mod js_math;
 pub mod legal_system;
+pub mod portfolio;
 pub mod scorer;
 pub mod std_random;
 mod wasm;
