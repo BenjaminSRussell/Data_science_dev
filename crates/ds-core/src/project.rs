@@ -92,6 +92,30 @@ pub fn requirement_met(has_requirement: bool, required: f64, actual: f64) -> boo
     !has_requirement || actual >= required
 }
 
+/// JS completeProject() reputation change: difficulty * 10 when difficulty is
+/// truthy (NaN and 0 are falsy), plus ethics * 2 when ethics is a negative
+/// number (shady work costs reputation, #1115). NaN ethics means "not a number".
+pub fn reputation_change(difficulty: f64, ethics: f64) -> f64 {
+    let base = if difficulty.is_nan() || difficulty == 0.0 {
+        0.0
+    } else {
+        difficulty * 10.0
+    };
+    let shady = if ethics < 0.0 { ethics * 2.0 } else { 0.0 };
+    base + shady
+}
+
+/// JS completeProject() Data Points (#1807): max(1, (difficulty || 1) * 5 +
+/// stage count * 2). A falsy difficulty counts as 1.
+pub fn data_points(difficulty: f64, stage_count: f64) -> f64 {
+    let d = if difficulty.is_nan() || difficulty == 0.0 {
+        1.0
+    } else {
+        difficulty
+    };
+    js_math::max(1.0, d * 5.0 + js_math::or_zero(stage_count) * 2.0)
+}
+
 /// Work left after a cleaning bug (the caller has already rolled the bug)
 pub fn bugged_work(effective: f64, bugged: bool) -> f64 {
     if bugged {
@@ -154,5 +178,17 @@ mod tests {
         assert!(requirement_met(true, 5.0, 5.0));
         assert!(!requirement_met(true, 5.0, 4.9));
         assert!(!requirement_met(true, f64::NAN, 100.0));
+    }
+
+    #[test]
+    fn completion_reputation_and_data_points() {
+        assert_eq!(reputation_change(3.0, f64::NAN), 30.0);
+        assert_eq!(reputation_change(3.0, -4.0), 22.0);
+        assert_eq!(reputation_change(0.0, 5.0), 0.0);
+        assert_eq!(reputation_change(f64::NAN, -1.0), -2.0);
+        // Difficulty 2 with 3 stages: max(1, 10 + 6) = 16
+        assert_eq!(data_points(2.0, 3.0), 16.0);
+        // Falsy difficulty counts as 1: max(1, 5 + 0) = 5
+        assert_eq!(data_points(f64::NAN, f64::NAN), 5.0);
     }
 }
