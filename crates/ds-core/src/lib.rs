@@ -19,6 +19,7 @@ pub mod jobs;
 pub mod js_math;
 pub mod legal_system;
 pub mod portfolio;
+pub mod project;
 pub mod scorer;
 pub mod std_random;
 pub mod time;
