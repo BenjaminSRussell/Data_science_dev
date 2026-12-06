@@ -1541,3 +1541,23 @@ pub fn contract_early_bonus(base_pay: f64, days_early: f64, required: f64) -> f6
 pub fn contract_reputation_reward(difficulty: f64) -> f64 {
     contract::reputation_reward(difficulty)
 }
+
+#[wasm_bindgen(js_name = contractNotBelow)]
+pub fn contract_not_below(actual: f64, required: f64) -> bool {
+    contract::not_below(actual, required)
+}
+
+#[wasm_bindgen(js_name = contractMeets)]
+pub fn contract_meets(actual: f64, required: f64) -> bool {
+    contract::meets(actual, required)
+}
+
+#[wasm_bindgen(js_name = contractPerfectQuality)]
+pub fn contract_perfect_quality(quality: f64, bar: f64) -> bool {
+    contract::perfect_quality(quality, bar)
+}
+
+#[wasm_bindgen(js_name = contractAcceptDeadline)]
+pub fn contract_accept_deadline(accepted_day: f64, time_required: f64) -> f64 {
+    contract::acceptance_deadline(accepted_day, time_required)
+}
