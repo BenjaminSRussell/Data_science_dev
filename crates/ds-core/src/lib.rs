@@ -20,5 +20,6 @@ pub mod legal_system;
 pub mod portfolio;
 pub mod scorer;
 pub mod std_random;
+pub mod time;
 mod wasm;
 pub mod work_rewards;
