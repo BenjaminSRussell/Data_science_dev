@@ -2,7 +2,8 @@
 //! the pure modules.
 
 use crate::{
-    bank, crime, data_format, economy_system, education, housing, jobs, legal_system, portfolio, work_rewards,
+    achievements, bank, crime, data_format, economy_system, education, housing, jobs, legal_system, portfolio,
+    work_rewards,
 };
 use wasm_bindgen::prelude::*;
 
@@ -1353,4 +1354,11 @@ pub fn work_reward_grant(
         total_in,
         reputation_in,
     ))
+}
+
+/// Ids of the achievements whose condition now holds and that aren't in `have`.
+#[wasm_bindgen(js_name = achievementsNewlyEarned)]
+pub fn achievements_newly_earned(stats: JsValue, have: Vec<String>) -> Result<Vec<String>, JsValue> {
+    let s: achievements::Stats = serde_wasm_bindgen::from_value(stats)?;
+    Ok(achievements::newly_earned(&s, &have))
 }
