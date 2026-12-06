@@ -28,6 +28,7 @@ lint, production build, Playwright smoke test, full vitest suite with parity.
 | `game/LegalSystem.js` | 175 lines | Rust `legal_system` (license/lawyer catalogs, purchase checks, weekly audit, issue severity); JS keeps the license map, issue log, messages and save/load | **Ported** (PR 5) |
 | `game/Housing.js` | 108 lines | Rust `housing` (home ladder, buying, weekly rent); JS keeps the labels (`toLocaleString`) and game-state writes | **Ported** (PR 6) |
 | `game/CrimeSystem.js` | 286 lines | Rust `crime` (risk and rolls, heat, investigations, arrests, payouts); JS keeps stock-market/money/ethics side effects and messages in the original order | **Ported** (PR 7) |
+| `game/Portfolio.js` | 140 lines | Rust `portfolio` (schema version, migration decision, stars/score rounding, 100-entry cap, filter, domains, stats); JS keeps the input coercion, chart-config copy, entry key order, export JSON and the modal. JobSystem stays JS for now (next PR) | **Ported** (PR 9, partial: JobSystem not yet) |
 | `game/EducationSystem.js` | 256 lines | Rust `education` (course + question catalog, degrees, pass marks, enrollment checks, course/degree rewards, degree progress, save normalisation); JS keeps progress, stats/news/toast side effects and messages | **Ported** (PR 8) |
 | `utils/` (CommonUtils, ValidationUtils, StateSerializer, Positioning*) | ~1.3k lines | pure helpers → Rust; DOMUtils/Logger stay JS | next |
 | `helpers/` (Education, Map, NPC, Project, StockMarket) | ~2.6k lines | logic → Rust | planned |
