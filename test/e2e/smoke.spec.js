@@ -540,3 +540,29 @@ test('project idle reminders and work ticks run through the Rust/WASM project ru
     expect(r.bugChance).toBe(0);
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('contract progress, early bonus and reputation run through the Rust/WASM contract rules', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        const step = core.contractWorkStep(8, 2, 10);
+        return {
+            complete: step.complete,
+            percent: step.percent,
+            finished: core.contractWorkFinished(9, 10),
+            early: core.contractEarlyBonus(1000, core.contractDaysEarly(15, 10), 10),
+            rep: core.contractReputationReward(3.9)
+        };
+    });
+    expect(r.complete).toBe(true);
+    expect(r.percent).toBe(100);
+    expect(r.finished).toBe(false);
+    expect(r.early).toBeCloseTo(50, 9);
+    expect(r.rep).toBe(39);
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});

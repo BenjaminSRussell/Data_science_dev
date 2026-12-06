@@ -2,8 +2,8 @@
 //! the pure modules.
 
 use crate::{
-    achievements, bank, character, crime, data_format, economy_system, education, housing, jobs, legal_system,
-    portfolio, project, time, work_rewards,
+    achievements, bank, character, contract, crime, data_format, economy_system, education, housing, jobs,
+    legal_system, portfolio, project, time, work_rewards,
 };
 use wasm_bindgen::prelude::*;
 
@@ -1510,4 +1510,34 @@ pub fn project_stage_carry(progress: f64, max_progress: f64, next_max_progress: 
 #[wasm_bindgen(js_name = projectRequirementMet)]
 pub fn project_requirement_met(has_requirement: bool, required: f64, actual: f64) -> bool {
     project::requirement_met(has_requirement, required, actual)
+}
+
+#[wasm_bindgen(js_name = contractWorkStep)]
+pub fn contract_work_step(progress: f64, amount: f64, time_required: f64) -> Result<JsValue, JsValue> {
+    to_js(&contract::work_step(progress, amount, time_required))
+}
+
+#[wasm_bindgen(js_name = contractWorkFinished)]
+pub fn contract_work_finished(progress: f64, required: f64) -> bool {
+    contract::work_finished(progress, required)
+}
+
+#[wasm_bindgen(js_name = contractCompletionPercent)]
+pub fn contract_completion_percent(progress: f64, required: f64) -> f64 {
+    contract::completion_percent(progress, required)
+}
+
+#[wasm_bindgen(js_name = contractDaysEarly)]
+pub fn contract_days_early(deadline_day: f64, today: f64) -> f64 {
+    contract::days_early(deadline_day, today)
+}
+
+#[wasm_bindgen(js_name = contractEarlyBonus)]
+pub fn contract_early_bonus(base_pay: f64, days_early: f64, required: f64) -> f64 {
+    contract::early_bonus(base_pay, days_early, required)
+}
+
+#[wasm_bindgen(js_name = contractReputationReward)]
+pub fn contract_reputation_reward(difficulty: f64) -> f64 {
+    contract::reputation_reward(difficulty)
 }
