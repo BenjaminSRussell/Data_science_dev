@@ -853,3 +853,25 @@ test('Hardware totals run through the Rust/WASM hardware rules', async ({ page }
     expect(r.reliability).toBe(1);
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('E-commerce weekly sales run through the Rust/WASM week rules', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return core.ecommerceWeek({ prices: [5, 2], inventory: [4, 50], marketingBudget: 0, reputation: 0 });
+    });
+    expect(r.sales).toBe(20);
+    expect(r.sold).toEqual([4, 10]);
+    expect(r.unitsSold).toBe(14);
+    expect(r.revenue).toBe(40);
+    expect(r.remainingInventory).toEqual([0, 40]);
+    expect(r.expenses).toBe(100);
+    expect(r.profit).toBe(-60);
+    expect(r.reputation).toBe(1);
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});
