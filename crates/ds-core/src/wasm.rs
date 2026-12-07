@@ -1601,3 +1601,18 @@ pub fn utils_map_range(value: f64, in_min: f64, in_max: f64, out_min: f64, out_m
 pub fn utils_format_duration(ms: f64) -> String {
     crate::numeric_utils::format_duration(ms)
 }
+
+#[wasm_bindgen(js_name = utilsIsPositive)]
+pub fn utils_is_positive(value: f64) -> bool {
+    crate::numeric_utils::is_positive(value)
+}
+
+#[wasm_bindgen(js_name = utilsIsNonNegative)]
+pub fn utils_is_non_negative(value: f64) -> bool {
+    crate::numeric_utils::is_non_negative(value)
+}
+
+#[wasm_bindgen(js_name = utilsIsInRange)]
+pub fn utils_is_in_range(value: f64, min: f64, max: f64) -> bool {
+    crate::numeric_utils::is_in_range(value, min, max)
+}

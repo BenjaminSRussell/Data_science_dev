@@ -1,5 +1,6 @@
 //! CommonUtils numeric helpers (src/js/utils/CommonUtils.js): clamp, lerp,
-//! mapRange and the duration label. formatPercent stays JS (toFixed rounding).
+//! mapRange and the duration label, plus the ValidationUtils number predicates
+//! (isPositive, isNonNegative, isInRange). formatPercent stays JS (toFixed rounding).
 
 use crate::js_math;
 
@@ -16,6 +17,21 @@ pub fn lerp(start: f64, end: f64, t: f64) -> f64 {
 /// ((value - inMin) * (outMax - outMin)) / (inMax - inMin) + outMin
 pub fn map_range(value: f64, in_min: f64, in_max: f64, out_min: f64, out_max: f64) -> f64 {
     ((value - in_min) * (out_max - out_min)) / (in_max - in_min) + out_min
+}
+
+/// ValidationUtils.isPositive for a number: not NaN and greater than 0
+pub fn is_positive(value: f64) -> bool {
+    !value.is_nan() && value > 0.0
+}
+
+/// ValidationUtils.isNonNegative for a number: not NaN and at least 0
+pub fn is_non_negative(value: f64) -> bool {
+    !value.is_nan() && value >= 0.0
+}
+
+/// ValidationUtils.isInRange for numbers: value >= min && value <= max
+pub fn is_in_range(value: f64, min: f64, max: f64) -> bool {
+    value >= min && value <= max
 }
 
 /// Format a whole number the way JS template literals do (no trailing ".0",
