@@ -1034,3 +1034,26 @@ test('Jealousy steps run through the Rust/WASM jealousy rules', async ({ page })
     expect(r.floor.newLevel).toBe(0);
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('Roommate rent split runs through the Rust/WASM rent rule', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return {
+            even: core.roommateRentSplit({ total: 1000, rentSplit: 0.5 }),
+            clamped: core.roommateRentSplit({ total: 100, rentSplit: 2 }),
+            rounded: core.roommateRentSplit({ total: 33.33, rentSplit: 0.5 }).roundedPlayer,
+            nan: core.roommateRentSplit({ total: 100, rentSplit: NaN }).player
+        };
+    });
+    expect(r.even).toEqual({ player: 500, roommate: 500, roundedPlayer: 500 });
+    expect(r.clamped.player).toBe(100);
+    expect(r.rounded).toBe(17);
+    expect(r.nan).toBe(50);
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});
