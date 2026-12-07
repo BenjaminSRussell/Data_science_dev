@@ -1582,6 +1582,23 @@ pub fn contract_bonus_amount(base_pay: f64, multiplier: f64) -> f64 {
     contract::bonus_amount(base_pay, multiplier)
 }
 
+#[wasm_bindgen(js_name = contractWorkAmount)]
+pub fn contract_work_amount(
+    work: f64,
+    is_cleaning: bool,
+    stage_multiplier: f64,
+    bug_chance: f64,
+    roll: f64,
+) -> Result<JsValue, JsValue> {
+    to_js(&contract::work_amount(
+        work,
+        is_cleaning,
+        stage_multiplier,
+        bug_chance,
+        roll,
+    ))
+}
+
 #[wasm_bindgen(js_name = contractPayout)]
 pub fn contract_payout(
     base_pay: f64,
