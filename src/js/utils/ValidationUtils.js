@@ -3,6 +3,8 @@
  * Common validation functions
  */
 
+import { utilsIsPositive, utilsIsNonNegative, utilsIsInRange } from '../wasm/core.js';
+
 export class ValidationUtils {
     /**
      * Validate email
@@ -41,14 +43,14 @@ export class ValidationUtils {
      * Validate positive number
      */
     static isPositive(value) {
-        return this.isNumber(value) && value > 0;
+        return this.isNumber(value) && utilsIsPositive(value);
     }
 
     /**
      * Validate non-negative number
      */
     static isNonNegative(value) {
-        return this.isNumber(value) && value >= 0;
+        return this.isNumber(value) && utilsIsNonNegative(value);
     }
 
     /**
@@ -90,6 +92,10 @@ export class ValidationUtils {
      * Validate in range
      */
     static isInRange(value, min, max) {
+        if (typeof value === 'number' && typeof min === 'number' && typeof max === 'number') {
+            return utilsIsInRange(value, min, max);
+        }
+        // Mixed types keep the original JS coercion
         return value >= min && value <= max;
     }
 
