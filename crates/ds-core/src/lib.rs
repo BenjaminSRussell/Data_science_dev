@@ -25,6 +25,7 @@ pub mod portfolio;
 pub mod project;
 pub mod scorer;
 pub mod std_random;
+pub mod stock;
 pub mod time;
 mod wasm;
 pub mod work_rewards;
