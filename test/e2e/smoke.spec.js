@@ -1312,3 +1312,22 @@ test('Boss feedback after a chart task runs through the Rust/WASM rule', async (
     expect(r).toEqual({ great: [53, 30], poor: [49, 20], middling: [50, 20], capped: [100, 100] });
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('Company task progress runs through the Rust/WASM rule', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return {
+            partial: core.companyTaskProgress(10, 4, 2, 5),
+            capped: core.companyTaskProgress(10, 0, 1, 50),
+            notStarted: core.companyTaskProgress(3, 9, 2, 10)
+        };
+    });
+    expect(r).toEqual({ partial: 15, capped: 100, notStarted: 0 });
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});
