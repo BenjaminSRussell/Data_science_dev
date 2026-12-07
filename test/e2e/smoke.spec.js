@@ -735,3 +735,26 @@ test('project work tick advances progress and completes the stage through the Ru
     expect(r.stageComplete).toBe(true);
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('contract bonus conditions decide through the Rust/WASM contract rules', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        const base = { value: 50, achieved: false, quality: NaN, skillValue: NaN, hasSkillStats: false, reputation: 0 };
+        return [
+            core.contractBonusConditionMet({ ...base, kind: 'reputation_threshold', reputation: 60 }),
+            core.contractBonusConditionMet({ ...base, kind: 'reputation_threshold', reputation: NaN }),
+            core.contractBonusConditionMet({ ...base, kind: 'perfect_quality', value: 90, achieved: true }),
+            core.contractBonusConditionMet({ ...base, kind: 'skill_requirement', skillValue: 60, hasSkillStats: true }),
+            core.contractBonusConditionMet({ ...base, kind: 'skill_requirement', skillValue: 60, hasSkillStats: false }),
+            core.contractBonusConditionMet({ ...base, kind: 'early_completion' })
+        ];
+    });
+    expect(r).toEqual([true, false, true, true, false, false]);
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});
