@@ -1659,6 +1659,12 @@ pub fn environment_event_index(input: JsValue) -> Result<JsValue, JsValue> {
     to_js(&crate::environment::event_index(&i))
 }
 
+#[wasm_bindgen(js_name = newsRollProbability)]
+pub fn news_roll_probability(input: JsValue) -> Result<JsValue, JsValue> {
+    let i: crate::news::ProbabilityInput = serde_wasm_bindgen::from_value(input)?;
+    to_js(&crate::news::roll_probability(&i))
+}
+
 #[wasm_bindgen(js_name = libraryEffects)]
 pub fn library_effects(input: JsValue) -> Result<JsValue, JsValue> {
     let i: library::LibraryInput = serde_wasm_bindgen::from_value(input)?;

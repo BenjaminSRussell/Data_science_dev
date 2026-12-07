@@ -24,6 +24,7 @@ pub mod jobs;
 pub mod js_math;
 pub mod legal_system;
 pub mod library;
+pub mod news;
 pub mod numeric_utils;
 pub mod portfolio;
 pub mod project;
