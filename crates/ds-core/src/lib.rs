@@ -21,6 +21,7 @@ pub mod environment;
 pub mod game_state;
 pub mod hardware;
 pub mod housing;
+pub mod jealousy;
 pub mod jobs;
 pub mod js_math;
 pub mod legal_system;
