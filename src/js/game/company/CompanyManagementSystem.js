@@ -5,6 +5,7 @@
 
 import { pickState, applyState } from '../../utils/StateSerializer.js';
 import { companyFeature } from '../settings/GameplaySettings.js';
+import { companyTaskProgress } from '../../wasm/core.js';
 
 export class CompanyManagementSystem {
     /** Staff headcount cap (#1402) */
@@ -242,11 +243,15 @@ export class CompanyManagementSystem {
         }
 
         const task = employee.currentTask;
-        // A task assigned "later" than today (clock reset, bad save) is 0 days in, not negative (#1399)
-        const daysWorking = Math.max(0, (this.gameState.timeManager?.totalDays || 1) - (Number(task.assigned) || 0));
-        const difficulty = Number(task.difficulty) > 0 ? Number(task.difficulty) : 1;
-        const raw = (daysWorking / difficulty) * this.getEffectiveProductivity(employee);
-        const progress = Number.isFinite(raw) ? Math.min(100, Math.max(0, raw)) : 0;
+        // Rust: days since the assignment (never negative, #1399) over the difficulty
+        // (1 unless above zero), times productivity, clamped to 0..100
+        const totalDays = this.gameState.timeManager?.totalDays || 1;
+        const progress = companyTaskProgress(
+            Number(totalDays),
+            Number(task.assigned),
+            Number(task.difficulty),
+            this.getEffectiveProductivity(employee)
+        );
 
         return {
             status: 'working',
