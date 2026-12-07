@@ -4,7 +4,7 @@
  */
 import { CONTRACTS } from './ProjectDatabase.js';
 import {
-    projectIdleCheck, projectStageWork, projectBugChance, projectBuggedWork,
+    projectIdleCheck, projectWorkTick, projectBugChance,
     projectStageCarry, projectRequirementMet, projectReputationChange, projectDataPoints,
     characterTrainingGain
 } from '../wasm/core.js';
@@ -181,27 +181,39 @@ export class ProjectSystem {
         // Learned libraries multiply scraping (static) and cleaning on top (#2418).
         const hardwareMultiplier = this.gameState.hardwareManager?.getProductivityMultiplier?.() || 1;
         const libraryMultiplier = stageWorkMultiplier(this.gameState, stage);
-        let effectiveWork = projectStageWork(
-            Number(workPower), aiBonus, creativityWork, intelligenceWork, hardwareMultiplier, libraryMultiplier
-        );
-
         // A cleaning bug wastes half this tick. RegEx halves how often that happens (#2418).
         // intelligenceRating lowers that chance (#1806). No rng: direct calls stay exact.
-        let bugged = false;
+        const cleaning = isCleaningStage(stage);
         const bugChance = projectBugChance(cleaningBugChance(this.gameState), errorCut);
-        if (isCleaningStage(stage) && typeof rng === 'function' && rng() < bugChance) {
-            bugged = true;
-            effectiveWork = projectBuggedWork(effectiveWork, true);
-            this.activeProject.cleaningBugs = (this.activeProject.cleaningBugs || 0) + 1;
-        }
+        // The rng is only drawn for cleaning stages, as before
+        const roll = cleaning && typeof rng === 'function' ? rng() : NaN;
 
-        this.activeProject.stageProgress += effectiveWork;
+        // Stage work, bug roll, progress totals and the stage check run in Rust (projectWorkTick)
+        const tick = projectWorkTick({
+            workPower: Number(workPower),
+            aiBonus,
+            creativityWork,
+            intelligenceWork,
+            hardwareMultiplier,
+            libraryMultiplier,
+            isCleaningStage: cleaning,
+            roll,
+            bugChance,
+            stageProgress: Number(this.activeProject.stageProgress),
+            totalProgress: Number(this.activeProject.totalProgress),
+            maxProgress: Number(stage.maxProgress)
+        });
+        const bugged = tick.bugged;
+        const effectiveWork = tick.effectiveWork;
+
+        if (bugged) this.activeProject.cleaningBugs = (this.activeProject.cleaningBugs || 0) + 1;
+        this.activeProject.stageProgress = tick.stageProgress;
         if (effectiveWork > 0) this.activeProject.lastWorkedDay = this.currentDay();
         // totalProgress tracks all work put into the project (#1517)
-        this.activeProject.totalProgress = (this.activeProject.totalProgress || 0) + effectiveWork;
+        this.activeProject.totalProgress = tick.totalProgress;
 
         // Check stage completion
-        if (this.activeProject.stageProgress >= stage.maxProgress) {
+        if (tick.stageComplete) {
             const result = this.completeStage();
             this.lastResult = result;
             return result;

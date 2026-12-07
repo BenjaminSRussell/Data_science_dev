@@ -712,3 +712,26 @@ test('contract work amount runs through the Rust/WASM contract rules', async ({ 
     expect(r).toEqual([{ amount: 10, bugged: true }, { amount: 10, bugged: false }, { amount: 0, bugged: false }]);
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('project work tick advances progress and completes the stage through the Rust/WASM rules', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return core.projectWorkTick({
+            workPower: 10, aiBonus: 0, creativityWork: 0, intelligenceWork: 0,
+            hardwareMultiplier: 1, libraryMultiplier: 1, isCleaningStage: false, roll: NaN,
+            bugChance: 0, stageProgress: 40, totalProgress: 100, maxProgress: 50
+        });
+    });
+    expect(r.effectiveWork).toBe(10);
+    expect(r.bugged).toBe(false);
+    expect(r.stageProgress).toBe(50);
+    expect(r.totalProgress).toBe(110);
+    expect(r.stageComplete).toBe(true);
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});
