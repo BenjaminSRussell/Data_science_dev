@@ -758,3 +758,27 @@ test('contract bonus conditions decide through the Rust/WASM contract rules', as
     expect(r).toEqual([true, false, true, true, false, false]);
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('library effects run through the Rust/WASM library rules', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        const base = { owned: [], isStaticScrape: false, isCleaning: false, creativityBase: 3, required: [] };
+        return {
+            pandas: core.libraryEffects({ ...base, owned: ['lib_pandas'], isCleaning: true }).stageWorkMultiplier,
+            regex: core.libraryEffects({ ...base, owned: ['lib_regex'] }).cleaningBugChance,
+            pytorch: core.libraryEffects({ ...base, owned: ['lib_pytorch'] }).effectiveCreativity,
+            missing: core.libraryEffects({ ...base, required: ['lib_soup'] }).requirementMet
+        };
+    });
+    expect(r.pandas).toBe(1.2);
+    expect(r.regex).toBe(0.1);
+    expect(r.pytorch).toBe(5);
+    expect(r.missing).toBe(false);
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});

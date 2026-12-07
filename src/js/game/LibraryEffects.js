@@ -3,7 +3,12 @@
  * Mechanical bonuses for libraries the player has learned (#2418).
  * GameState.unlockedLibraries is the source of truth; nothing here is saved
  * separately, so loading a save cannot stack a bonus twice.
+ *
+ * The bonus rules run in Rust (libraryEffects). This file reads the game state
+ * (owned libraries, the AI companion's creativity getter) and passes plain values.
  */
+
+import { libraryEffects } from '../wasm/core.js';
 
 export const LIBRARY_IDS = {
     SOUP: 'lib_soup',
@@ -34,12 +39,37 @@ export function hasLibrary(gameState, id) {
     return Array.isArray(list) && list.includes(id);
 }
 
+/**
+ * Owned libraries as strings. Non-string entries never match a library id,
+ * so they are dropped before the Rust rule sees the list.
+ */
+function ownedLibraries(gameState) {
+    const list = gameState?.unlockedLibraries;
+    return Array.isArray(list) ? list.filter(id => typeof id === 'string') : [];
+}
+
+/** One Rust call for the rules that depend on the owned libraries */
+function effectsFor(gameState, { stage = null, creativityBase = NaN, required = [] } = {}) {
+    return libraryEffects({
+        owned: ownedLibraries(gameState),
+        isStaticScrape: isStaticScrapeStage(stage),
+        isCleaning: isCleaningStage(stage),
+        creativityBase,
+        required: required.map(String)
+    });
+}
+
 /** Contract or category with no requiresLibrary is open to everyone. */
 export function libraryRequirementMet(gameState, record) {
     const req = record?.requiresLibrary;
     if (!req) return true;
     const ids = Array.isArray(req) ? req : [req];
-    return ids.every(id => hasLibrary(gameState, id));
+    // Non-string requirements compare with the original strict includes(), which
+    // Rust's string list cannot express. Keep that exact in JS.
+    if (!ids.every(id => typeof id === 'string')) {
+        return ids.every(id => hasLibrary(gameState, id));
+    }
+    return effectsFor(gameState, { required: ids }).requirementMet;
 }
 
 /** Static HTML. Dynamic (JS-rendered) pages are not BeautifulSoup's bonus. */
@@ -61,27 +91,20 @@ export function isCreativeStage(stage) {
  * not learned the library, so unaugmented work stays exact.
  */
 export function stageWorkMultiplier(gameState, stage) {
-    if (isStaticScrapeStage(stage) && hasLibrary(gameState, LIBRARY_IDS.SOUP)) {
-        return STATIC_SCRAPE_SPEED;
-    }
-    if (isCleaningStage(stage) && hasLibrary(gameState, LIBRARY_IDS.PANDAS)) {
-        return CLEANING_EFFICIENCY;
-    }
-    return 1;
+    return effectsFor(gameState, { stage }).stageWorkMultiplier;
 }
 
 /** 20% normally, 10% once RegEx is learned. */
 export function cleaningBugChance(gameState) {
-    const base = CLEANING_BUG_CHANCE;
-    return hasLibrary(gameState, LIBRARY_IDS.REGEX) ? base * CLEANING_BUG_FACTOR : base;
+    return effectsFor(gameState).cleaningBugChance;
 }
 
 export function trainingXpMultiplier(gameState) {
-    return hasLibrary(gameState, LIBRARY_IDS.TENSORFLOW) ? TRAINING_EFFECTIVENESS : 1;
+    return effectsFor(gameState).trainingXpMultiplier;
 }
 
 export function creativityBonus(gameState) {
-    return hasLibrary(gameState, LIBRARY_IDS.PYTORCH) ? CREATIVITY_BONUS : 0;
+    return effectsFor(gameState).creativityBonus;
 }
 
 /**
@@ -93,6 +116,5 @@ export function effectiveCreativity(gameState) {
     if (typeof ai?.getEffectiveCreativity === 'function') {
         return ai.getEffectiveCreativity();
     }
-    const base = Number(ai?.creativity);
-    return (Number.isFinite(base) ? base : 0) + creativityBonus(gameState);
+    return effectsFor(gameState, { creativityBase: Number(ai?.creativity) }).effectiveCreativity;
 }
