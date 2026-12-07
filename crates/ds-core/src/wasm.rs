@@ -1699,6 +1699,12 @@ pub fn romance_clamp_score(value: f64) -> f64 {
     crate::romance::clamp_score(value)
 }
 
+#[wasm_bindgen(js_name = romanceDateGate)]
+pub fn romance_date_gate(input: JsValue) -> Result<JsValue, JsValue> {
+    let i: crate::romance_date::GateInput = serde_wasm_bindgen::from_value(input)?;
+    to_js(&crate::romance_date::gate(&i))
+}
+
 #[wasm_bindgen(js_name = romanceMilestones)]
 pub fn romance_milestones(input: JsValue) -> Result<JsValue, JsValue> {
     let i: crate::romance_milestones::MilestoneInput = serde_wasm_bindgen::from_value(input)?;
