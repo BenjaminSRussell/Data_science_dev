@@ -1082,3 +1082,24 @@ test('Romance score clamp and divorce cost run through the Rust/WASM romance rul
     expect(r.negative).toBe(0);
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('Project bonus runs through the Rust/WASM romance project rule', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return {
+            low: core.romanceProjectBonus({ difficulty: 1, fieldMatch: false }),
+            top: core.romanceProjectBonus({ difficulty: 10, fieldMatch: true }),
+            clamped: core.romanceProjectBonus({ difficulty: 99, fieldMatch: false })
+        };
+    });
+    expect(r.low).toBe(1.3);
+    expect(r.top).toBe(1.85);
+    expect(r.clamped).toBe(1.75);
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});
