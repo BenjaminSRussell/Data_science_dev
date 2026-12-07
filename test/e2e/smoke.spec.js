@@ -941,3 +941,24 @@ test('Environment selections run through the Rust/WASM environment rules', async
     expect(r.event).toBe(3);
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('News event probability runs through the Rust/WASM news rule', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return {
+            table: core.newsRollProbability({ probability: 0.3, scaledByCompetition: false, competition: 100 }),
+            doubled: core.newsRollProbability({ probability: 0.04, scaledByCompetition: true, competition: 100 }),
+            capped: core.newsRollProbability({ probability: 0.9, scaledByCompetition: true, competition: 100 })
+        };
+    });
+    expect(r.table).toBe(0.3);
+    expect(r.doubled).toBeCloseTo(0.08, 10);
+    expect(r.capped).toBe(1);
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});
