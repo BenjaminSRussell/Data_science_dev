@@ -1231,3 +1231,24 @@ test('Recent net loss runs through the Rust/WASM loss rule', async ({ page }) =>
     expect(r).toEqual({ loss: 8, partial: 2, gain: 0, empty: 0 });
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('Boss satisfaction change and clamp run through the Rust/WASM rules', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return {
+            hard: core.bossSatisfactionChange(90, true, 90),
+            easyFail: core.bossSatisfactionChange(40, false, 50),
+            unknown: core.bossSatisfactionChange(90, true, NaN),
+            capped: core.bossSatisfactionAfter(95, 15),
+            floored: core.bossSatisfactionAfter(5, -25)
+        };
+    });
+    expect(r).toEqual({ hard: 21, easyFail: -25, unknown: 15, capped: 100, floored: 0 });
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});
