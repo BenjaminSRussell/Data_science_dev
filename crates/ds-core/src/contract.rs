@@ -101,6 +101,37 @@ pub fn bonus_amount(base_pay: f64, multiplier: f64) -> f64 {
     }
 }
 
+/// completeContract payout. `bonus_amounts` has one entry per valid bonus
+/// condition (0 when that condition is not met); `total` is basePay, then each
+/// met bonus in order, then the early bonus
+#[derive(Debug, Clone, PartialEq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Payout {
+    pub bonus_amounts: Vec<f64>,
+    pub total: f64,
+}
+
+/// `multipliers` are already validated (validMultiplier); `met` is 1 when that
+/// condition holds. Pay sums in the same order the JS did, so totals match exactly
+pub fn payout(base_pay: f64, multipliers: &[f64], met: &[u8], early_bonus: f64) -> Payout {
+    let mut total = base_pay;
+    let mut bonus_amounts = Vec::with_capacity(multipliers.len());
+    for (i, &multiplier) in multipliers.iter().enumerate() {
+        let is_met = met.get(i).copied().unwrap_or(0) != 0;
+        let amount = if is_met {
+            bonus_amount(base_pay, multiplier)
+        } else {
+            0.0
+        };
+        if is_met {
+            total += amount;
+        }
+        bonus_amounts.push(amount);
+    }
+    total += early_bonus;
+    Payout { bonus_amounts, total }
+}
+
 /// Reputation granted on completion: floor(difficulty * 10), 0 when missing
 pub fn reputation_reward(difficulty: f64) -> f64 {
     (js_math::or_zero(difficulty) * 10.0).floor()

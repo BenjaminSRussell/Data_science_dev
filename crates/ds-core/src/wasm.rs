@@ -1582,6 +1582,16 @@ pub fn contract_bonus_amount(base_pay: f64, multiplier: f64) -> f64 {
     contract::bonus_amount(base_pay, multiplier)
 }
 
+#[wasm_bindgen(js_name = contractPayout)]
+pub fn contract_payout(
+    base_pay: f64,
+    multipliers: Vec<f64>,
+    met: Vec<u8>,
+    early_bonus: f64,
+) -> Result<JsValue, JsValue> {
+    to_js(&contract::payout(base_pay, &multipliers, &met, early_bonus))
+}
+
 #[wasm_bindgen(js_name = utilsClamp)]
 pub fn utils_clamp(value: f64, min: f64, max: f64) -> f64 {
     crate::numeric_utils::clamp(value, min, max)
