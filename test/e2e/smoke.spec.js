@@ -782,3 +782,24 @@ test('library effects run through the Rust/WASM library rules', async ({ page })
     expect(r.missing).toBe(false);
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('stock price step runs through the Rust/WASM stock rules', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        const base = { oldPrice: 100, baseTrend: 0, sectorEffect: 0, correlationEffect: 0, worldEventEffect: 0, volatility: 0, volatilityMultiplier: 1, noiseRoll: 0.5, volumeRoll: 0 };
+        return {
+            flat: core.stockStep(base),
+            floor: core.stockStep({ ...base, baseTrend: -2 }).price
+        };
+    });
+    expect(r.flat.price).toBe(100);
+    expect(r.flat.lastChange).toBe(0);
+    expect(r.floor).toBe(0.01);
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});
