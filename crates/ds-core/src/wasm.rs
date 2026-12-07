@@ -1874,3 +1874,8 @@ pub fn work_boss_after_task(stars: f64, relationship: f64, readiness: f64) -> Ve
 pub fn company_task_progress(total_days: f64, assigned: f64, difficulty: f64, productivity: f64) -> f64 {
     crate::company_progress::task_progress(total_days, assigned, difficulty, productivity)
 }
+
+#[wasm_bindgen(js_name = companyEffectiveProductivity)]
+pub fn company_effective_productivity(productivity: f64, satisfaction: f64) -> f64 {
+    crate::company_productivity::effective_productivity(productivity, satisfaction)
+}

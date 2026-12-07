@@ -5,7 +5,7 @@
 
 import { pickState, applyState } from '../../utils/StateSerializer.js';
 import { companyFeature } from '../settings/GameplaySettings.js';
-import { companyTaskProgress } from '../../wasm/core.js';
+import { companyTaskProgress, companyEffectiveProductivity } from '../../wasm/core.js';
 
 export class CompanyManagementSystem {
     /** Staff headcount cap (#1402) */
@@ -178,8 +178,10 @@ export class CompanyManagementSystem {
      * Satisfaction scales output: 50 is neutral, 0 halves it, 100 is +50% (#2043)
      */
     getEffectiveProductivity(employee) {
+        // JS keeps the finite check on satisfaction (default 50) and the `|| 0`
+        // on productivity; Rust does the product and the satisfaction factor.
         const satisfaction = Number.isFinite(employee?.satisfaction) ? employee.satisfaction : 50;
-        return (employee?.productivity || 0) * (0.5 + satisfaction / 100);
+        return companyEffectiveProductivity(Number(employee?.productivity || 0), satisfaction);
     }
 
     /**
