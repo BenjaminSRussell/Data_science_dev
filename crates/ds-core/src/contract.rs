@@ -91,6 +91,16 @@ pub fn multiplier_in_range(n: f64) -> bool {
     n.is_finite() && (0.0..=5.0).contains(&n)
 }
 
+/// Bonus paid for one met condition: basePay * multiplier, or 0 when the
+/// multiplier is out of range (ContractSystem.completeContract skips those, #1625)
+pub fn bonus_amount(base_pay: f64, multiplier: f64) -> f64 {
+    if multiplier_in_range(multiplier) {
+        base_pay * multiplier
+    } else {
+        0.0
+    }
+}
+
 /// Reputation granted on completion: floor(difficulty * 10), 0 when missing
 pub fn reputation_reward(difficulty: f64) -> f64 {
     (js_math::or_zero(difficulty) * 10.0).floor()
