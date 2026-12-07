@@ -1611,6 +1611,12 @@ pub fn hardware_totals(input: JsValue) -> Result<JsValue, JsValue> {
     to_js(&crate::hardware::totals(&i))
 }
 
+#[wasm_bindgen(js_name = ecommerceWeek)]
+pub fn ecommerce_week(input: JsValue) -> Result<JsValue, JsValue> {
+    let i: crate::ecommerce::WeekInput = serde_wasm_bindgen::from_value(input)?;
+    to_js(&crate::ecommerce::week(&i))
+}
+
 #[wasm_bindgen(js_name = libraryEffects)]
 pub fn library_effects(input: JsValue) -> Result<JsValue, JsValue> {
     let i: library::LibraryInput = serde_wasm_bindgen::from_value(input)?;
