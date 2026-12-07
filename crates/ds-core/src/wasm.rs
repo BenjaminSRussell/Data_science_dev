@@ -1665,6 +1665,18 @@ pub fn news_roll_probability(input: JsValue) -> Result<JsValue, JsValue> {
     to_js(&crate::news::roll_probability(&i))
 }
 
+#[wasm_bindgen(js_name = relationshipEmotionalModifier)]
+pub fn relationship_emotional_modifier(input: JsValue) -> Result<JsValue, JsValue> {
+    let i: crate::relationship::ModifierInput = serde_wasm_bindgen::from_value(input)?;
+    to_js(&crate::relationship::emotional_modifier(&i))
+}
+
+#[wasm_bindgen(js_name = relationshipChange)]
+pub fn relationship_change(input: JsValue) -> Result<JsValue, JsValue> {
+    let i: crate::relationship::ChangeInput = serde_wasm_bindgen::from_value(input)?;
+    to_js(&crate::relationship::relationship_change(&i))
+}
+
 #[wasm_bindgen(js_name = libraryEffects)]
 pub fn library_effects(input: JsValue) -> Result<JsValue, JsValue> {
     let i: library::LibraryInput = serde_wasm_bindgen::from_value(input)?;
