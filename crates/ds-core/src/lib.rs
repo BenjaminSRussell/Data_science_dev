@@ -11,6 +11,7 @@ pub mod boss_difficulty;
 pub mod boss_evaluation;
 pub mod breakdown_triggers;
 pub mod character;
+pub mod company_productivity;
 pub mod company_progress;
 pub mod contract;
 pub mod crime;
