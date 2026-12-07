@@ -693,3 +693,22 @@ test('contract payout sums base, met bonuses and early bonus through the Rust/WA
     expect(r.amounts).toEqual([50, 0]);
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('contract work amount runs through the Rust/WASM contract rules', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return [
+            core.contractWorkAmount(10, true, 2, 0.5, 0.1),
+            core.contractWorkAmount(10, false, 1, 0, NaN),
+            core.contractWorkAmount(-4, false, 1, 0, NaN)
+        ];
+    });
+    expect(r).toEqual([{ amount: 10, bugged: true }, { amount: 10, bugged: false }, { amount: 0, bugged: false }]);
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});
