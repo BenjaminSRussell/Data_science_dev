@@ -962,3 +962,27 @@ test('News event probability runs through the Rust/WASM news rule', async ({ pag
     expect(r.capped).toBe(1);
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('Relationship changes run through the Rust/WASM relationship rules', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return {
+            betrayal: core.relationshipChange({
+                action: 'betrayal', npcType: 'friend', personality: '', romanceMinEthics: NaN,
+                ethics: 50, currentRel: 80, daysSinceLastTalk: 0, debt: 0
+            }),
+            gain: core.relationshipEmotionalModifier({ change: 10, trust: 100, fear: 0, anger: 0 }),
+            loss: core.relationshipEmotionalModifier({ change: -10, trust: 0, fear: 0, anger: 50 })
+        };
+    });
+    expect(r.betrayal).toBe(-30);
+    expect(r.gain).toBe(15);
+    expect(r.loss).toBe(-15);
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});
