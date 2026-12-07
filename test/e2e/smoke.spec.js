@@ -1211,3 +1211,23 @@ test('Dialogue comparisons run through the Rust/WASM comparison rule', async ({ 
     expect(r).toEqual({ gt: true, gtEq: true, lt: false, eq: true });
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('Recent net loss runs through the Rust/WASM loss rule', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return {
+            loss: core.recentNetLoss([-5, -3]),
+            partial: core.recentNetLoss([-5, 3]),
+            gain: core.recentNetLoss([5, -3]),
+            empty: core.recentNetLoss([])
+        };
+    });
+    expect(r).toEqual({ loss: 8, partial: 2, gain: 0, empty: 0 });
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});

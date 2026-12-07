@@ -32,6 +32,7 @@ pub mod news;
 pub mod numeric_utils;
 pub mod portfolio;
 pub mod project;
+pub mod recent_drop;
 pub mod relationship;
 pub mod relationship_stage;
 pub mod rent_split;

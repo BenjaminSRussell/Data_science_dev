@@ -1699,6 +1699,12 @@ pub fn romance_clamp_score(value: f64) -> f64 {
     crate::romance::clamp_score(value)
 }
 
+#[wasm_bindgen(js_name = recentNetLoss)]
+pub fn recent_net_loss(deltas: JsValue) -> Result<f64, JsValue> {
+    let d: Vec<f64> = serde_wasm_bindgen::from_value(deltas)?;
+    Ok(crate::recent_drop::net_loss(&d))
+}
+
 #[wasm_bindgen(js_name = dialogueCompare)]
 pub fn dialogue_compare(op: &str, value: f64, limit: f64) -> bool {
     crate::dialogue_compare::compare(op, value, limit)
