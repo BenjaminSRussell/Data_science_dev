@@ -829,3 +829,27 @@ test('AI training and stage modifiers run through the Rust/WASM AI rules', async
     expect(r.cleaning).toEqual({ work: 4, errorCut: 0.08 });
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('Hardware totals run through the Rust/WASM hardware rules', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        const part = {
+            cooling: 1, noise: 10, noiseDampening: 2, aesthetics: 3, style: 5, powerDraw: 100,
+            productivity: 1.2, stockProductivity: 1.0, reliability: 0
+        };
+        return core.hardwareTotals({ parts: [part] });
+    });
+    expect(r.aesthetics).toBe(8);
+    expect(r.effectiveNoise).toBe(8);
+    expect(r.thermalBudget).toBe(80);
+    expect(r.overheating).toBe(true);
+    expect(r.productivity).toBeCloseTo(0.96, 10);
+    expect(r.reliability).toBe(1);
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});
