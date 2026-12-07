@@ -1168,3 +1168,26 @@ test('Relationship stage index runs through the Rust/WASM stage rule', async ({ 
     expect(r.nan).toBe(0);
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('Breakdown triggers run through the Rust/WASM breakdown rule', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return {
+            betrayal: core.breakdownTriggers({ cause: 'betrayal', delta: 0, beforeDrop: 0, afterDrop: 0, beforeLevel: null, level: 50 }),
+            drop: core.breakdownTriggers({ cause: '', delta: -5, beforeDrop: 4, afterDrop: 12, beforeLevel: 60, level: 55 }),
+            low: core.breakdownTriggers({ cause: '', delta: -3, beforeDrop: 0, afterDrop: 0, beforeLevel: 21, level: 18 }),
+            none: core.breakdownTriggers({ cause: '', delta: 2, beforeDrop: 0, afterDrop: 0, beforeLevel: 40, level: 42 })
+        };
+    });
+    expect(r.betrayal).toEqual(['betrayal']);
+    expect(r.drop).toEqual(['relationship_drop']);
+    expect(r.low).toEqual(['low_relationship']);
+    expect(r.none).toEqual([]);
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});
