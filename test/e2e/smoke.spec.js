@@ -914,3 +914,30 @@ test('Unemployment rate runs through the Rust/WASM world rules', async ({ page }
     expect(rate).toBeCloseTo(7.5, 10);
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('Environment selections run through the Rust/WASM environment rules', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return {
+            weather: core.environmentWeightedIndex({ weights: [1, 3], unitRoll: 0.5 }),
+            band: core.environmentTimeSlot({ hour: 9, slots: [[6, 7], [9, 10]] }),
+            missBand: core.environmentTimeSlot({ hour: 3, slots: [[6, 7], [9, 10]] }),
+            passes: core.environmentEventPasses({ roll: 0.1, chance: 0.25 }),
+            fails: core.environmentEventPasses({ roll: 0.25, chance: 0.25 }),
+            event: core.environmentEventIndex({ roll: 0.99, count: 4 })
+        };
+    });
+    expect(r.weather).toBe(1);
+    expect(r.band).toBe(1);
+    expect(r.missBand).toBeNull();
+    expect(r.passes).toBe(true);
+    expect(r.fails).toBe(false);
+    expect(r.event).toBe(3);
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});
