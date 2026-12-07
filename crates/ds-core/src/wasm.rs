@@ -1694,6 +1694,16 @@ pub fn roommate_rent_split(input: JsValue) -> Result<JsValue, JsValue> {
     to_js(&crate::rent_split::split(&i))
 }
 
+#[wasm_bindgen(js_name = romanceClampScore)]
+pub fn romance_clamp_score(value: f64) -> f64 {
+    crate::romance::clamp_score(value)
+}
+
+#[wasm_bindgen(js_name = romanceDivorceCost)]
+pub fn romance_divorce_cost(money: f64) -> f64 {
+    crate::romance::divorce_cost(money)
+}
+
 #[wasm_bindgen(js_name = relationshipChange)]
 pub fn relationship_change(input: JsValue) -> Result<JsValue, JsValue> {
     let i: crate::relationship::ChangeInput = serde_wasm_bindgen::from_value(input)?;

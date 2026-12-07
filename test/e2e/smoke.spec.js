@@ -1057,3 +1057,28 @@ test('Roommate rent split runs through the Rust/WASM rent rule', async ({ page }
     expect(r.nan).toBe(50);
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('Romance score clamp and divorce cost run through the Rust/WASM romance rules', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return {
+            high: core.romanceClampScore(900),
+            low: core.romanceClampScore(-10),
+            mid: core.romanceClampScore(250),
+            divorce: core.romanceDivorceCost(1001),
+            negative: core.romanceDivorceCost(-400)
+        };
+    });
+    expect(r.high).toBe(500);
+    expect(r.low).toBe(0);
+    expect(r.mid).toBe(250);
+    expect(r.divorce).toBe(250);
+    expect(r.negative).toBe(0);
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});
