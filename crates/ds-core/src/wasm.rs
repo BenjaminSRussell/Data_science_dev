@@ -1599,6 +1599,12 @@ pub fn contract_work_amount(
     ))
 }
 
+#[wasm_bindgen(js_name = projectWorkTick)]
+pub fn project_work_tick(input: JsValue) -> Result<JsValue, JsValue> {
+    let i: project::TickInput = serde_wasm_bindgen::from_value(input)?;
+    to_js(&project::work_tick(&i))
+}
+
 #[wasm_bindgen(js_name = contractPayout)]
 pub fn contract_payout(
     base_pay: f64,
