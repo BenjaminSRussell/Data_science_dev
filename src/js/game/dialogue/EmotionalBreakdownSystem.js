@@ -5,7 +5,7 @@
  * Only triggers under specific conditions
  */
 
-import { breakdownTriggers } from '../../wasm/core.js';
+import { breakdownTriggers, recentNetLoss } from '../../wasm/core.js';
 
 export class EmotionalBreakdownSystem {
     // How long a rejection/betrayal/relationship drop stays "recent" (ms)
@@ -612,8 +612,8 @@ export class EmotionalBreakdownSystem {
         // Net loss over the recent window, from recordRelationshipChange (#2070)
         const list = this.pruneRecent(this.relationshipEvents.get(npcId) || []);
         this.relationshipEvents.set(npcId, list);
-        const net = list.reduce((sum, e) => sum + e.delta, 0);
-        return net < 0 ? -net : 0;
+        // Rust: recentNetLoss (sums the deltas in order; a net gain or zero is 0)
+        return recentNetLoss(list.map(e => e.delta));
     }
     
     /**
