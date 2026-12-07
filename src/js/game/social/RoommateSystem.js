@@ -6,6 +6,7 @@
 
 import { relationshipStage } from '../../data/relationshipStages.js';
 import { relationshipFeature } from '../settings/GameplaySettings.js';
+import { roommateRentSplit } from '../../wasm/core.js';
 
 export class RoommateSystem {
     constructor(gameState) {
@@ -58,13 +59,11 @@ export class RoommateSystem {
      */
     splitRent(totalRent) {
         const total = Math.max(0, Number(totalRent) || 0);
-        const split = Math.max(0, Math.min(1, Number(this.rentSplit)));
-        const playerShare = total * (Number.isFinite(split) ? split : 0.5);
-        const roommateShare = total - playerShare;
-        
+        // Rust: roommateRentSplit (split clamped to 0..1, non-finite gives 50/50)
+        const s = roommateRentSplit({ total, rentSplit: Number(this.rentSplit) });
         return {
-            player: playerShare,
-            roommate: roommateShare,
+            player: s.player,
+            roommate: s.roommate,
             total
         };
     }
@@ -76,7 +75,7 @@ export class RoommateSystem {
     playerRentShare(totalRent) {
         const total = Math.max(0, Number(totalRent) || 0);
         if (!this.roommate) return total;
-        const share = Math.round(this.splitRent(total).player);
+        const share = roommateRentSplit({ total, rentSplit: Number(this.rentSplit) }).roundedPlayer;
         this.roommate.rentContribution = total - share;
         return share;
     }
