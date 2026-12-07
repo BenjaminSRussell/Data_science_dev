@@ -6,6 +6,7 @@
 
 import { pickState, applyState } from '../../utils/StateSerializer.js';
 import { readGameplayFlag } from '../settings/GameplaySettings.js';
+import { romanceProjectBonus } from '../../wasm/core.js';
 
 // What each bias means; used for the advice text (#123)
 export const PARTNER_BIASES = {
@@ -263,13 +264,13 @@ export class RomanceProgressionSystem {
      * the project's field adds a bit more. Range 1.25x - 1.85x.
      */
     projectBonus(project) {
-        const difficulty = Math.min(10, Math.max(1, Number(project?.difficulty) || 5));
-        let bonus = 1.25 + difficulty * 0.05;
+        const difficulty = Number(project?.difficulty) || 5;
         const field = `${project?.category || ''} ${project?.type || ''} ${project?.title || ''}`.toLowerCase();
         const job = (this.romancePartner?.job || '').toLowerCase();
         const jobWords = job.split(/[^a-z]+/).filter(w => w.length > 3);
-        if (jobWords.some(w => field.includes(w))) bonus += 0.1;
-        return Math.round(bonus * 100) / 100;
+        const fieldMatch = jobWords.some(w => field.includes(w));
+        // Rust: romanceProjectBonus (difficulty clamped 1..10, +0.1 on a field match, two decimals)
+        return romanceProjectBonus({ difficulty, fieldMatch });
     }
     
     /**

@@ -1699,6 +1699,12 @@ pub fn romance_clamp_score(value: f64) -> f64 {
     crate::romance::clamp_score(value)
 }
 
+#[wasm_bindgen(js_name = romanceProjectBonus)]
+pub fn romance_project_bonus(input: JsValue) -> Result<JsValue, JsValue> {
+    let i: crate::romance_project::BonusInput = serde_wasm_bindgen::from_value(input)?;
+    Ok(JsValue::from_f64(crate::romance_project::project_bonus(&i)))
+}
+
 #[wasm_bindgen(js_name = romanceDivorceCost)]
 pub fn romance_divorce_cost(money: f64) -> f64 {
     crate::romance::divorce_cost(money)
