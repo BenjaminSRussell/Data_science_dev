@@ -7,6 +7,7 @@ import { COMPREHENSIVE_DATA_SCIENCE_TASKS } from '../data/comprehensive_datascie
 import { EconomySystem } from './EconomySystem.js';
 import { renderTaskPanel, bossMoodText } from '../ui/taskPanel.js';
 import { isCurrencyColumn, proportionalSplit, boundedPartition } from '../utils/dataFormat.js';
+import { taskDifficultyForRank, taskPotentialReward } from '../wasm/core.js';
 
 export class TaskSystem {
     /**
@@ -115,11 +116,9 @@ export class TaskSystem {
             boss = TaskSystem.pickBossFor(taskTemplate);
         }
 
-        // Calculate reward based on rank and difficulty
+        // Rust: reward from the rank's salary multiplier and the difficulty
         const rank = this.gameState.currentRank;
-        const baseReward = 100 * EconomySystem.salaryMultiplierFor(rank);
-        const difficultyBonus = difficulty * 20;
-        const potentialReward = Math.round(baseReward + difficultyBonus);
+        const potentialReward = taskPotentialReward(EconomySystem.salaryMultiplierFor(rank), difficulty);
 
         // Create the task
         this.gameState.currentTask = {
@@ -161,8 +160,8 @@ export class TaskSystem {
     getDifficultyForRank(rankIndex) {
         // Spread the 7 ranks (0-6) across the task scale 1.0-9.7, so the top
         // ranks get the hard tasks instead of stopping at 4 (#2141)
-        const r = Math.min(TaskSystem.MAX_RANK_INDEX, Math.max(0, Number(rankIndex) || 0));
-        return Math.round((1 + r * TaskSystem.DIFFICULTY_PER_RANK) * 100) / 100;
+        // Rust: clamps the rank to 0..6 and rounds to two decimals
+        return taskDifficultyForRank(Number(rankIndex));
     }
 
     /**
