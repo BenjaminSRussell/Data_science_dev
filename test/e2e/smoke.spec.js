@@ -1350,3 +1350,24 @@ test('Effective company productivity runs through the Rust/WASM rule', async ({ 
     expect(r).toEqual({ neutral: 40, unhappy: 20, happy: 60 });
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('Company weekly satisfaction and retainer run through the Rust/WASM rules', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return {
+            up: core.companySatisfactionStep(50, 5),
+            down: core.companySatisfactionStep(3, -10),
+            full: core.companySatisfactionStep(98, 5),
+            retainer: core.companyRetainerRevenue(5000, 100),
+            halfRetainer: core.companyRetainerRevenue(5000, 50)
+        };
+    });
+    expect(r).toEqual({ up: 55, down: 0, full: 100, retainer: 1250, halfRetainer: 625 });
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});
