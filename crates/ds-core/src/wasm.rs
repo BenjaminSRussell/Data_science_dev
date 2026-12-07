@@ -1605,6 +1605,12 @@ pub fn stock_step(input: JsValue) -> Result<JsValue, JsValue> {
     to_js(&stock::step(&i))
 }
 
+#[wasm_bindgen(js_name = hardwareTotals)]
+pub fn hardware_totals(input: JsValue) -> Result<JsValue, JsValue> {
+    let i: crate::hardware::TotalsInput = serde_wasm_bindgen::from_value(input)?;
+    to_js(&crate::hardware::totals(&i))
+}
+
 #[wasm_bindgen(js_name = libraryEffects)]
 pub fn library_effects(input: JsValue) -> Result<JsValue, JsValue> {
     let i: library::LibraryInput = serde_wasm_bindgen::from_value(input)?;

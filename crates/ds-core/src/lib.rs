@@ -16,6 +16,7 @@ pub mod economy;
 pub mod economy_system;
 pub mod education;
 pub mod game_state;
+pub mod hardware;
 pub mod housing;
 pub mod jobs;
 pub mod js_math;
