@@ -9,8 +9,8 @@ import { libraryRequirementMet, stageWorkMultiplier, cleaningBugChance } from '.
 import {
     contractWorkStep, contractWorkFinished, contractCompletionPercent,
     contractDaysEarly, contractEarlyBonus, contractReputationReward,
-    contractNotBelow, contractMeets, contractPerfectQuality, contractAcceptDeadline,
-    contractMultiplierInRange, contractPayout, contractWorkAmount
+    contractNotBelow, contractAcceptDeadline,
+    contractMultiplierInRange, contractPayout, contractWorkAmount, contractBonusConditionMet
 } from '../../wasm/core.js';
 
 /**
@@ -701,29 +701,20 @@ export class ContractSystem {
      */
     checkBonusCondition(condition, context = {}) {
         if (!condition || !this.gameState) return false;
-        
-        switch (condition.type) {
-            case 'early_completion':
-                // Already handled in completeContract
-                return false;
-            case 'perfect_quality':
-                // Fires when the work is delivered at (or above) the quality
-                // bar; nothing ever set condition.achieved before (#1624)
-                if (condition.achieved) return true;
-                return contractPerfectQuality(Number(context.quality), Number(condition.value));
-            case 'skill_requirement':
-                // Check if player has required skill level
-                if (this.gameState.characterStats) {
-                    const skill = this.gameState.characterStats.getStat?.(condition.skill);
-                    return contractMeets(Number(skill), Number(condition.value) || 0);
-                }
-                return false;
-            case 'reputation_threshold':
-                // Check if player has required reputation
-                return contractMeets(Number(this.gameState.reputation || 0), Number(condition.value) || 0);
-            default:
-                return false;
-        }
+
+        // JS reads the skill stat and reputation; the decision runs in Rust (contractBonusConditionMet).
+        // early_completion is handled in completeContract, and unknown types are never met.
+        const stats = this.gameState.characterStats;
+        const isSkill = condition.type === 'skill_requirement';
+        return contractBonusConditionMet({
+            kind: String(condition.type),
+            value: Number(condition.value),
+            achieved: Boolean(condition.achieved),
+            quality: Number(context.quality),
+            skillValue: isSkill && stats ? Number(stats.getStat?.(condition.skill)) : NaN,
+            hasSkillStats: isSkill && Boolean(stats),
+            reputation: Number(this.gameState.reputation || 0)
+        });
     }
     
     /**
