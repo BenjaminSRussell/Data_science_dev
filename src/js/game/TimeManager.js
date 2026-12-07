@@ -7,7 +7,8 @@
  */
 import {
     timeAdvanceDay, timeUseEnergy, timeRestoreEnergy, timeDrainEnergy,
-    timeHasEnergy, timeActionStatus, timeLoad
+    timeHasEnergy, timeActionStatus, timeLoad,
+    dayPhaseForSlot as wasmDayPhaseForSlot
 } from '../wasm/core.js';
 
 // Time slot definitions
@@ -31,12 +32,8 @@ export function slotStartHour(slot) {
 
 /** Four-phase bucket for a slot: 0-1 morning, 2-3 afternoon, 4 evening, 5 night */
 export function dayPhaseForSlot(slot) {
-    const s = Number(slot);
-    if (!Number.isFinite(s)) return null;
-    if (s <= 1) return 'morning';
-    if (s <= 3) return 'afternoon';
-    if (s === 4) return 'evening';
-    return 'night';
+    // Rust: day_phase::day_phase_for_slot (non-finite slot gives null)
+    return wasmDayPhaseForSlot(Number(slot));
 }
 
 // Number of time slots in a day — derived from TIME_SLOTS so it is defined once (#2174)

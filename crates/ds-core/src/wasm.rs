@@ -1671,6 +1671,11 @@ pub fn relationship_emotional_modifier(input: JsValue) -> Result<JsValue, JsValu
     to_js(&crate::relationship::emotional_modifier(&i))
 }
 
+#[wasm_bindgen(js_name = dayPhaseForSlot)]
+pub fn day_phase_for_slot_js(slot: f64) -> Result<JsValue, JsValue> {
+    to_js(&crate::day_phase::day_phase_for_slot(slot))
+}
+
 #[wasm_bindgen(js_name = relationshipChange)]
 pub fn relationship_change(input: JsValue) -> Result<JsValue, JsValue> {
     let i: crate::relationship::ChangeInput = serde_wasm_bindgen::from_value(input)?;
