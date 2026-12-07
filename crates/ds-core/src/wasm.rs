@@ -3,7 +3,7 @@
 
 use crate::{
     achievements, bank, character, contract, crime, data_format, economy_system, education, housing, jobs,
-    legal_system, portfolio, project, time, work_rewards,
+    legal_system, library, portfolio, project, time, work_rewards,
 };
 use wasm_bindgen::prelude::*;
 
@@ -1580,6 +1580,12 @@ pub fn contract_multiplier_in_range(n: f64) -> bool {
 #[wasm_bindgen(js_name = contractBonusAmount)]
 pub fn contract_bonus_amount(base_pay: f64, multiplier: f64) -> f64 {
     contract::bonus_amount(base_pay, multiplier)
+}
+
+#[wasm_bindgen(js_name = libraryEffects)]
+pub fn library_effects(input: JsValue) -> Result<JsValue, JsValue> {
+    let i: library::LibraryInput = serde_wasm_bindgen::from_value(input)?;
+    to_js(&library::effects(&i))
 }
 
 #[wasm_bindgen(js_name = contractBonusConditionMet)]
