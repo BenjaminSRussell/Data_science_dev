@@ -1011,3 +1011,26 @@ test('Day phase for a slot runs through the Rust/WASM day-phase rule', async ({ 
     expect(r.nan).toBeNull();
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('Jealousy steps run through the Rust/WASM jealousy rules', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return {
+            inc: core.jealousyIncrease({ current: 45, amount: 10 }),
+            cap: core.jealousyIncrease({ current: 95, amount: 20 }),
+            red: core.jealousyReduce({ current: 52, amount: 3 }),
+            floor: core.jealousyReduce({ current: 1, amount: 2 })
+        };
+    });
+    expect(r.inc).toEqual({ newLevel: 55, crossedRelationshipHit: true, crossedStopTalking: false });
+    expect(r.cap.newLevel).toBe(100);
+    expect(r.red).toEqual({ newLevel: 49, calmed: true });
+    expect(r.floor.newLevel).toBe(0);
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});
