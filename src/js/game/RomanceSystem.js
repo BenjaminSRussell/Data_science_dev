@@ -3,7 +3,7 @@
  * Manages dating, marriage, and family mechanics
  */
 import { readGameplayFlag } from './settings/GameplaySettings.js';
-import { romanceClampScore, romanceDivorceCost } from '../wasm/core.js';
+import { romanceClampScore, romanceDivorceCost, romanceDateGate } from '../wasm/core.js';
 
 export class RomanceSystem {
     constructor(gameState) {
@@ -107,10 +107,17 @@ export class RomanceSystem {
         const date = DATE_TYPES[type];
         if (!date) return { success: false, message: "That's not a kind of date." };
 
-        if (this.gameState.money < date.cost) return { success: false, message: "You can't afford that." };
-
+        // Rust: romanceDateGate (money first, then numeric energy only)
         const timeManager = this.gameState.timeManager;
-        if (timeManager && typeof timeManager.energy === 'number' && timeManager.energy < date.energy) {
+        const energy = timeManager && typeof timeManager.energy === 'number' ? timeManager.energy : null;
+        const gate = romanceDateGate({
+            money: Number(this.gameState.money),
+            cost: date.cost,
+            energy,
+            energyCost: date.energy
+        });
+        if (gate === 'cannot_afford') return { success: false, message: "You can't afford that." };
+        if (gate === 'too_tired') {
             return { success: false, message: "You're too tired for a date right now." };
         }
 
