@@ -1145,3 +1145,26 @@ test('Date gate runs through the Rust/WASM romance date rule', async ({ page }) 
     expect(r.ok).toBe('ok');
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('Relationship stage index runs through the Rust/WASM stage rule', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return {
+            stranger: core.relationshipStageIndex(19.9),
+            friendly: core.relationshipStageIndex(20),
+            closeFriend: core.relationshipStageIndex(100),
+            nan: core.relationshipStageIndex(NaN)
+        };
+    });
+    expect(r.stranger).toBe(0);
+    expect(r.friendly).toBe(1);
+    expect(r.closeFriend).toBe(4);
+    expect(r.nan).toBe(0);
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});
