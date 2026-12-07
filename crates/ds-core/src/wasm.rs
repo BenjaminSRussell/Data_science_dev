@@ -1629,6 +1629,12 @@ pub fn world_business_health_step(input: JsValue) -> Result<JsValue, JsValue> {
     to_js(&crate::world_evolution::health_step(&i))
 }
 
+#[wasm_bindgen(js_name = worldUnemploymentRate)]
+pub fn world_unemployment_rate(input: JsValue) -> Result<JsValue, JsValue> {
+    let i: crate::world_evolution::UnemploymentInput = serde_wasm_bindgen::from_value(input)?;
+    to_js(&crate::world_evolution::unemployment_rate(&i))
+}
+
 #[wasm_bindgen(js_name = libraryEffects)]
 pub fn library_effects(input: JsValue) -> Result<JsValue, JsValue> {
     let i: library::LibraryInput = serde_wasm_bindgen::from_value(input)?;
