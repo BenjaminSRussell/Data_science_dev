@@ -1103,3 +1103,24 @@ test('Project bonus runs through the Rust/WASM romance project rule', async ({ p
     expect(r.clamped).toBe(1.75);
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('Romance milestones run through the Rust/WASM milestone rules', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return {
+            dating: core.romanceMilestones({ points: 50, stage: 'none', wasProposable: false }),
+            propose: core.romanceMilestones({ points: 100, stage: 'dating', wasProposable: false }),
+            again: core.romanceMilestones({ points: 120, stage: 'dating', wasProposable: true })
+        };
+    });
+    expect(r.dating).toEqual({ canStartDating: true, canPropose: false, proposeUnlocked: false });
+    expect(r.propose).toEqual({ canStartDating: false, canPropose: true, proposeUnlocked: true });
+    expect(r.again.proposeUnlocked).toBe(false);
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});
