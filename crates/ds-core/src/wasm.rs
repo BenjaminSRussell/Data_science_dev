@@ -1904,3 +1904,8 @@ pub fn company_hire_productivity(skill_levels: &[f64], skill_points: f64, min_pr
 pub fn event_absolute_day(year: f64, month: f64, day: f64) -> f64 {
     crate::event_calendar::absolute_day(year, month, day)
 }
+
+#[wasm_bindgen(js_name = eventDayOfYearToDate)]
+pub fn event_day_of_year_to_date(day_of_year: f64) -> Vec<f64> {
+    crate::event_calendar::day_of_year_to_date(day_of_year).to_vec()
+}
