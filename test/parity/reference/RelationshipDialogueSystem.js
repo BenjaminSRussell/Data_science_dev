@@ -7,6 +7,7 @@
 
 import { npcDialogueLoader } from '../../../src/js/game/dialogue/NPCDialogueLoader.js';
 import { relationshipStage } from '../../../src/js/data/relationshipStages.js';
+import { dialogueCompare } from '../../../src/js/wasm/core.js';
 
 export const PLAYER_START_AGE = 22;
 
@@ -164,13 +165,8 @@ export class RelationshipDialogueSystem {
                 const value = Number(actual);
                 if (!Number.isFinite(value)) return false;
                 const limit = Number(m[2]);
-                switch (m[1]) {
-                    case '>': return value > limit;
-                    case '>=': return value >= limit;
-                    case '<': return value < limit;
-                    case '<=': return value <= limit;
-                    default: return value === limit;
-                }
+                // Rust: dialogueCompare (the operator from the condition string)
+                return dialogueCompare(m[1], value, limit);
             }
         }
         if (expected === true) return Boolean(actual);
