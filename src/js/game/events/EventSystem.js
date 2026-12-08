@@ -5,7 +5,7 @@
 
 import { pickState, applyState } from '../../utils/StateSerializer.js';
 import { relationshipFeature } from '../settings/GameplaySettings.js';
-import { eventAbsoluteDay, eventDayOfYearToDate, eventNextRecurringDay } from '../../wasm/core.js';
+import { eventAbsoluteDay, eventDayOfYearToDate, eventNextRecurringDay, eventNpcAvailable } from '../../wasm/core.js';
 
 export class EventSystem {
     constructor(gameState) {
@@ -238,10 +238,7 @@ export class EventSystem {
         if (share === undefined || share >= 1) return true;
         if (share <= 0) return false;
         const today = this.gameState?.timeManager?.totalDays ?? 0;
-        const key = `${npcId}:${today}`;
-        let h = 0;
-        for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
-        return (h % 100) < share * 100;
+        return eventNpcAvailable(`${npcId}:${today}`, Number(share));
     }
 
     /**
