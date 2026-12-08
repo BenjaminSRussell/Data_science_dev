@@ -2029,3 +2029,8 @@ pub fn credit_available_formula(reputation: f64, credit_score: f64, loan: f64) -
 pub fn stage_percent_wasm(progress: f64, max_progress: f64) -> f64 {
     crate::stage_percent::stage_percent(progress, max_progress)
 }
+
+#[wasm_bindgen(js_name = libraryRankMet)]
+pub fn library_rank_met_wasm(rank_index: f64, req_level: f64) -> bool {
+    crate::library_rank::rank_met(rank_index, req_level)
+}

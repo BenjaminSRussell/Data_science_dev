@@ -1753,3 +1753,18 @@ test('Stage fill percentage runs through the Rust/WASM rule', async ({ page }) =
     expect(r).toEqual({ quarter: 25, capped: 100, none: 0 });
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('libraryRankMet WASM export compares rank against requirement (#3078)', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', err => pageErrors.push(err.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return { open: core.libraryRankMet(0, 1), locked: core.libraryRankMet(2, 4), edge: core.libraryRankMet(3, 4) };
+    });
+    expect(r).toEqual({ open: true, locked: false, edge: true });
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});
