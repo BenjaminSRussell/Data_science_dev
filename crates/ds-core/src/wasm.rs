@@ -1944,3 +1944,18 @@ pub fn event_random_day(r: f64) -> f64 {
 pub fn crime_paper_gain(before: f64, after: f64, owned: f64) -> f64 {
     crate::crime_paper_gain::paper_gain(before, after, owned)
 }
+
+#[wasm_bindgen(js_name = ideProjectPay)]
+pub fn ide_project_pay(base_pay: f64, quality: f64) -> f64 {
+    crate::ide_payout::project_pay(base_pay, quality)
+}
+
+#[wasm_bindgen(js_name = ideXpPerSkill)]
+pub fn ide_xp_per_skill(difficulty: f64, quality: f64, skill_count: f64) -> f64 {
+    crate::ide_payout::xp_per_skill(difficulty, quality, skill_count)
+}
+
+#[wasm_bindgen(js_name = ideQualityCap)]
+pub fn ide_quality_cap(quality: f64) -> f64 {
+    crate::ide_payout::quality_cap(quality)
+}
