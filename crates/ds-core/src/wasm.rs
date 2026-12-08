@@ -1939,3 +1939,8 @@ pub fn event_bull_boost(r: f64) -> f64 {
 pub fn event_random_day(r: f64) -> f64 {
     crate::event_market::random_day(r)
 }
+
+#[wasm_bindgen(js_name = crimePaperGain)]
+pub fn crime_paper_gain(before: f64, after: f64, owned: f64) -> f64 {
+    crate::crime_paper_gain::paper_gain(before, after, owned)
+}
