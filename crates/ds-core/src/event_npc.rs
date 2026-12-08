@@ -39,7 +39,7 @@ mod tests {
     fn hash_wraps_at_32_bits() {
         let long = "x".repeat(20);
         let h = npc_hash(&long);
-        assert!(h >= 0.0 && h < 4294967296.0);
+        assert!((0.0..4294967296.0).contains(&h));
     }
 
     #[test]
