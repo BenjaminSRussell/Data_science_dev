@@ -1984,3 +1984,8 @@ pub fn github_stat_gain(xp: f64) -> f64 {
 pub fn rank_progress_wasm(reputation: f64, current_req: f64, next_req: f64) -> f64 {
     crate::rank_progress::rank_progress(reputation, current_req, next_req)
 }
+
+#[wasm_bindgen(js_name = portfolioProfitPercent)]
+pub fn portfolio_profit_percent(profit: f64, initial_investment: f64) -> f64 {
+    crate::portfolio_profit::profit_percent(profit, initial_investment)
+}
