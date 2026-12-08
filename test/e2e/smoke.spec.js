@@ -1588,3 +1588,18 @@ test('AI training epoch count runs through the Rust/WASM rule', async ({ page })
     expect(r).toEqual({ half: 4, nearly: 7, none: 0 });
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('GitHub issue stat gain runs through the Rust/WASM rule', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return { rounded: core.githubStatGain(6.67), half: core.githubStatGain(2.5), floor: core.githubStatGain(0.2) };
+    });
+    expect(r).toEqual({ rounded: 7, half: 3, floor: 1 });
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});

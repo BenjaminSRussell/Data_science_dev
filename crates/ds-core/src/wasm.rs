@@ -1974,3 +1974,8 @@ pub fn ai_threshold_for_level(level: f64) -> f64 {
 pub fn ai_epoch_for_progress(progress: f64, epochs: f64) -> f64 {
     crate::ai::epoch_for_progress(progress, epochs)
 }
+
+#[wasm_bindgen(js_name = githubStatGain)]
+pub fn github_stat_gain(xp: f64) -> f64 {
+    crate::issue_xp::stat_gain(xp)
+}
