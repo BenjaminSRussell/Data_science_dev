@@ -5,7 +5,7 @@
 
 import { pickState, applyState } from '../../utils/StateSerializer.js';
 import { relationshipFeature } from '../settings/GameplaySettings.js';
-import { eventAbsoluteDay, eventDayOfYearToDate } from '../../wasm/core.js';
+import { eventAbsoluteDay, eventDayOfYearToDate, eventNextRecurringDay } from '../../wasm/core.js';
 
 export class EventSystem {
     constructor(gameState) {
@@ -389,9 +389,9 @@ export class EventSystem {
             const d = EventSystem.absoluteDay(event.year, event.month, event.day);
             return d >= fromDay ? d : null;
         }
-        const year = Math.floor((Math.max(1, fromDay) - 1) / EventSystem.DAYS_PER_YEAR) + 1;
-        const thisYear = EventSystem.absoluteDay(year, event.month, event.day);
-        return thisYear >= fromDay ? thisYear : EventSystem.absoluteDay(year + 1, event.month, event.day);
+        // Rust: this game year's occurrence, or next year's once it has passed.
+        // JS keeps the defaults for the month and day (0 and 1) and the Number() of fromDay.
+        return eventNextRecurringDay(Number(event.month) || 0, Number(event.day) || 1, Number(fromDay));
     }
 
     /**

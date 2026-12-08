@@ -1909,3 +1909,8 @@ pub fn event_absolute_day(year: f64, month: f64, day: f64) -> f64 {
 pub fn event_day_of_year_to_date(day_of_year: f64) -> Vec<f64> {
     crate::event_calendar::day_of_year_to_date(day_of_year).to_vec()
 }
+
+#[wasm_bindgen(js_name = eventNextRecurringDay)]
+pub fn event_next_recurring_day(month: f64, day: f64, from_day: f64) -> f64 {
+    crate::event_calendar::next_recurring_day(month, day, from_day)
+}

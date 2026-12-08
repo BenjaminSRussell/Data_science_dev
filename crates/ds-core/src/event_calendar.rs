@@ -20,9 +20,41 @@ pub fn day_of_year_to_date(day_of_year: f64) -> [f64; 2] {
     [(d / DAYS_PER_MONTH).floor(), (d % DAYS_PER_MONTH) + 1.0]
 }
 
+/// Day of a recurring event on or after `from_day`: this game year's occurrence,
+/// or next year's once it has passed. A NaN `from_day` never passes, so it gives
+/// this year's day. A NaN year reads as year 1 (as absoluteDay does), for both years.
+pub fn next_recurring_day(month: f64, day: f64, from_day: f64) -> f64 {
+    let from = js_math::max(1.0, from_day);
+    let year = ((from - 1.0) / DAYS_PER_YEAR).floor() + 1.0;
+    let (this_year, next_year) = if year.is_nan() { (1.0, 1.0) } else { (year, year + 1.0) };
+    let this_day = absolute_day(this_year, month, day);
+    if this_day >= from_day {
+        this_day
+    } else {
+        absolute_day(next_year, month, day)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn recurring_day_is_this_year_when_still_ahead() {
+        assert_eq!(next_recurring_day(3.0, 1.0, 1.0), 91.0);
+        assert_eq!(next_recurring_day(0.0, 1.0, 361.0), 361.0);
+    }
+
+    #[test]
+    fn recurring_day_rolls_to_next_year_once_passed() {
+        assert_eq!(next_recurring_day(0.0, 1.0, 100.0), 361.0);
+        assert_eq!(next_recurring_day(0.0, 1.0, 362.0), 721.0);
+    }
+
+    #[test]
+    fn nan_from_day_gives_this_years_day() {
+        assert_eq!(next_recurring_day(2.0, 5.0, f64::NAN), 65.0);
+    }
 
     #[test]
     fn day_of_year_splits_into_month_and_day() {
