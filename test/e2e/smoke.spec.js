@@ -1513,3 +1513,18 @@ test('Stock event sizing runs through the Rust/WASM rule', async ({ page }) => {
     expect(r).toEqual({ crash0: 20, crash_half: 45, bull_half: 25 });
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('Stock event day pick runs through the Rust/WASM rule', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return { start: core.eventRandomDay(0), half: core.eventRandomDay(0.5), last: core.eventRandomDay(0.999999) };
+    });
+    expect(r).toEqual({ start: 0, half: 182, last: 364 });
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});

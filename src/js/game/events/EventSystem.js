@@ -5,7 +5,7 @@
 
 import { pickState, applyState } from '../../utils/StateSerializer.js';
 import { relationshipFeature } from '../settings/GameplaySettings.js';
-import { eventAbsoluteDay, eventDayOfYearToDate, eventNextRecurringDay, eventNpcAvailable, eventNpcAvailabilityMerge, eventCrashSeverity, eventBullBoost } from '../../wasm/core.js';
+import { eventAbsoluteDay, eventDayOfYearToDate, eventNextRecurringDay, eventNpcAvailable, eventNpcAvailabilityMerge, eventCrashSeverity, eventBullBoost, eventRandomDay } from '../../wasm/core.js';
 
 export class EventSystem {
     constructor(gameState) {
@@ -99,7 +99,7 @@ export class EventSystem {
     scheduleStockEvents() {
         // Random stock market crashes (rare)
         for (let i = 0; i < 5; i++) {
-            const randomDay = Math.floor(Math.random() * 365);
+            const randomDay = eventRandomDay(Math.random());
             this.upcomingEvents.push({
                 id: `crash_${i}`,
                 name: 'Stock Market Crash',
@@ -112,7 +112,7 @@ export class EventSystem {
         
         // Bull markets (positive events)
         for (let i = 0; i < 3; i++) {
-            const randomDay = Math.floor(Math.random() * 365);
+            const randomDay = eventRandomDay(Math.random());
             this.upcomingEvents.push({
                 id: `bull_${i}`,
                 name: 'Bull Market',
