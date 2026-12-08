@@ -1543,3 +1543,18 @@ test('Paper gain rounding runs through the Rust/WASM rule', async ({ page }) => 
     expect(r).toEqual({ gain: 10, loss: -10, cents: 0.01 });
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('IDE project payout runs through the Rust/WASM rule', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return { pay: core.ideProjectPay(100, 0.75), xp: core.ideXpPerSkill(3, 0.8, 2), cap: core.ideQualityCap(1.3) };
+    });
+    expect(r).toEqual({ pay: 75, xp: 12, cap: 1 });
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});
