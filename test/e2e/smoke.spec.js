@@ -1723,3 +1723,18 @@ test('Heat meter clamp runs through the Rust/WASM rule', async ({ page }) => {
     expect(r).toEqual({ floored: 42, low: 0, high: 100 });
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('Bank available credit runs through the Rust/WASM rule', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return { neutral: core.creditAvailableFormula(0, 500, 200), rep: core.creditAvailableFormula(5, 500, 0), floor: core.creditAvailableFormula(0, 500, 5000) };
+    });
+    expect(r).toEqual({ neutral: 800, rep: 1500, floor: 0 });
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});
