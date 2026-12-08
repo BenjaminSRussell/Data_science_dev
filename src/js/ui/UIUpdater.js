@@ -928,8 +928,9 @@ export class UIUpdater {
         if (savingsEl) savingsEl.textContent = `$${savings.toLocaleString()}`;
         if (loanEl) loanEl.textContent = `$${loan.toLocaleString()}`;
         if (creditScoreEl) creditScoreEl.textContent = creditScore;
-        if (loanLimitEl) loanLimitEl.textContent = `$${available.toLocaleString()}`;
-        if (netWorthEl) netWorthEl.textContent = `$${netWorth.toLocaleString()}`;
+        // formatMoney puts the sign first (-$641), like the top bar; a bare "$" template gave "$-641"
+        if (loanLimitEl) loanLimitEl.textContent = CommonUtils.formatMoney(available);
+        if (netWorthEl) netWorthEl.textContent = CommonUtils.formatMoney(netWorth);
 
         this.renderBankTransactions();
     }
