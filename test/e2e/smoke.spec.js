@@ -1558,3 +1558,18 @@ test('IDE project payout runs through the Rust/WASM rule', async ({ page }) => {
     expect(r).toEqual({ pay: 75, xp: 12, cap: 1 });
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('AI level thresholds run through the Rust/WASM rule', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return { next: core.aiNextThreshold(100), lvl1: core.aiThresholdForLevel(1), lvl3: core.aiThresholdForLevel(3) };
+    });
+    expect(r).toEqual({ next: 150, lvl1: 100, lvl3: 225 });
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});

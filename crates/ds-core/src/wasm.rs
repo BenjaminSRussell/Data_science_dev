@@ -1959,3 +1959,13 @@ pub fn ide_xp_per_skill(difficulty: f64, quality: f64, skill_count: f64) -> f64 
 pub fn ide_quality_cap(quality: f64) -> f64 {
     crate::ide_payout::quality_cap(quality)
 }
+
+#[wasm_bindgen(js_name = aiNextThreshold)]
+pub fn ai_next_threshold(threshold: f64) -> f64 {
+    crate::ai::next_threshold(threshold)
+}
+
+#[wasm_bindgen(js_name = aiThresholdForLevel)]
+pub fn ai_threshold_for_level(level: f64) -> f64 {
+    crate::ai::threshold_for_level(level)
+}

@@ -4,7 +4,7 @@
  */
 
 import { trainingXpMultiplier, creativityBonus } from './LibraryEffects.js';
-import { aiProcessingPower, aiStageModifiers, aiTrain } from '../wasm/core.js';
+import { aiProcessingPower, aiStageModifiers, aiTrain, aiNextThreshold, aiThresholdForLevel } from '../wasm/core.js';
 
 /** Cleaning-bug chance removed per intelligenceRating point (#1806). */
 export const INTELLIGENCE_ERROR_CUT = 0.02;
@@ -110,7 +110,7 @@ export class AISystem {
         if (this.xp >= this.xpToNextLevel) {
             this.level++;
             this.xp -= this.xpToNextLevel;
-            this.xpToNextLevel = Math.floor(this.xpToNextLevel * 1.5);
+            this.xpToNextLevel = aiNextThreshold(Number(this.xpToNextLevel));
 
             // Random Stat Increase
             const roll = Math.random();
@@ -165,9 +165,7 @@ export class AISystem {
         // Older saves didn't store xpToNextLevel; derive it from level instead of
         // keeping the level-1 default (#1804)
         if (data.xpToNextLevel === undefined) {
-            let threshold = 100;
-            for (let lvl = 1; lvl < (this.level || 1); lvl++) threshold = Math.floor(threshold * 1.5);
-            this.xpToNextLevel = threshold;
+            this.xpToNextLevel = aiThresholdForLevel(Number(this.level) || 1);
         }
     }
 }
