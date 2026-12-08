@@ -1919,3 +1919,8 @@ pub fn event_next_recurring_day(month: f64, day: f64, from_day: f64) -> f64 {
 pub fn event_npc_available(key: &str, share: f64) -> bool {
     crate::event_npc::npc_available(key, share)
 }
+
+#[wasm_bindgen(js_name = eventNpcAvailabilityMerge)]
+pub fn event_npc_availability_merge(prev: f64, next: f64) -> f64 {
+    crate::event_npc::merge_availability(prev, next)
+}
