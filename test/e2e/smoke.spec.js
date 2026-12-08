@@ -1445,3 +1445,22 @@ test('Event day of year splits into month and day through the Rust/WASM rule', a
     expect(r).toEqual({ start: [0, 1], monthOne: [1, 13], wrap: [0, 6], clamp: [0, 1] });
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('Recurring event day runs through the Rust/WASM rule', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return {
+            ahead: core.eventNextRecurringDay(3, 1, 1),
+            passed: core.eventNextRecurringDay(0, 1, 100),
+            nanStart: core.eventNextRecurringDay(2, 5, NaN)
+        };
+    });
+    expect(r).toEqual({ ahead: 91, passed: 361, nanStart: 65 });
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});
