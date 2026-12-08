@@ -5,7 +5,7 @@
 
 import { pickState, applyState } from '../../utils/StateSerializer.js';
 import { companyFeature } from '../settings/GameplaySettings.js';
-import { companyTaskProgress, companyEffectiveProductivity, companySatisfactionStep, companyRetainerRevenue, companyHireSalary } from '../../wasm/core.js';
+import { companyTaskProgress, companyEffectiveProductivity, companySatisfactionStep, companyRetainerRevenue, companyHireSalary, companyHireProductivity } from '../../wasm/core.js';
 
 export class CompanyManagementSystem {
     /** Staff headcount cap (#1402) */
@@ -157,15 +157,12 @@ export class CompanyManagementSystem {
      * Calculate productivity based on skills
      */
     calculateProductivity(candidate) {
-        let productivity = 0;
-        this.skills.forEach(skill => {
-            const level = Number(candidate?.skills?.[skill]) || 0;
-            productivity += level;
-        });
-        // Skills learned at events (conferences, workshops) boost productivity
-        const skillBonus = (this.playerCompany?.skillPoints || 0) * 0.5;
-        const value = productivity / this.skills.length + skillBonus;
-        return Math.min(100, Math.max(CompanyManagementSystem.MIN_PRODUCTIVITY, value));
+        // JS reads each skill level (a missing value counts as 0) and the skill points
+        // (conferences, workshops). Rust: average level plus half the points, kept
+        // between the minimum productivity and 100.
+        const levels = this.skills.map(skill => Number(candidate?.skills?.[skill]) || 0);
+        const skillPoints = Number(this.playerCompany?.skillPoints || 0);
+        return companyHireProductivity(new Float64Array(levels), skillPoints, CompanyManagementSystem.MIN_PRODUCTIVITY);
     }
 
     /**
