@@ -19,6 +19,11 @@ pub fn npc_available(key: &str, share: f64) -> bool {
     (npc_hash(key) % 100.0) < share * 100.0
 }
 
+/// Lowest availability share recorded so far for the day (Math.min in recordEffects).
+pub fn merge_availability(prev: f64, next: f64) -> f64 {
+    crate::js_math::min(prev, next)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -48,6 +53,13 @@ mod tests {
         let pick = npc_hash(key) % 100.0;
         assert!(npc_available(key, (pick + 1.0) / 100.0));
         assert!(!npc_available(key, pick / 100.0));
+    }
+
+    #[test]
+    fn merge_keeps_the_lower_share() {
+        assert_eq!(merge_availability(0.5, 0.3), 0.3);
+        assert_eq!(merge_availability(0.2, 0.9), 0.2);
+        assert!(merge_availability(0.5, f64::NAN).is_nan());
     }
 
     #[test]

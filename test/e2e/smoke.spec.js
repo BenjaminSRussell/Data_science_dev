@@ -1483,3 +1483,18 @@ test('NPC daily availability runs through the Rust/WASM hash', async ({ page }) 
     expect(r).toEqual({ key: expect.any(Boolean), hashed: true, none: false });
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('NPC availability merge runs through the Rust/WASM min', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return { lower: core.eventNpcAvailabilityMerge(0.5, 0.3), keep: core.eventNpcAvailabilityMerge(0.2, 0.9) };
+    });
+    expect(r).toEqual({ lower: 0.3, keep: 0.2 });
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});
