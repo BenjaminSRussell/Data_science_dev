@@ -928,8 +928,10 @@ export class UIUpdater {
         if (savingsEl) savingsEl.textContent = `$${savings.toLocaleString()}`;
         if (loanEl) loanEl.textContent = `$${loan.toLocaleString()}`;
         if (creditScoreEl) creditScoreEl.textContent = creditScore;
-        if (loanLimitEl) loanLimitEl.textContent = `$${available.toLocaleString()}`;
-        if (netWorthEl) netWorthEl.textContent = `$${netWorth.toLocaleString()}`;
+        // The sign goes before the dollar sign (-$641, as in the top bar); a bare "$" template gave "$-641"
+        const signedDollars = (n) => `${n < 0 ? '-' : ''}$${Math.abs(n).toLocaleString()}`;
+        if (loanLimitEl) loanLimitEl.textContent = signedDollars(available);
+        if (netWorthEl) netWorthEl.textContent = signedDollars(netWorth);
 
         this.renderBankTransactions();
     }

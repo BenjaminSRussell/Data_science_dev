@@ -57,7 +57,10 @@ describe('UIUpdater.updateBankScreen available credit parity', () => {
                 savings: pick(x => Math.round(x() * 500000) / 100, 0),
                 money: pick(x => Math.round(x() * 100000) / 100, 0)
             };
-            expect(screen(LiveUI, input)).toBe(screen(RefUI, input));
+            // Negative net worth and credit room are intentionally written as -$50 now (playtest fix);
+            // the frozen reference still writes $-50, so normalise only those two spans' sign placement.
+            const ref = screen(RefUI, input).replace(/(id="bank-(?:net-worth|loan-limit)">)\$-([\d,.]+)/g, '$1-$$$2');
+            expect(screen(LiveUI, input)).toBe(ref);
         }
     });
 });

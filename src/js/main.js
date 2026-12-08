@@ -1129,10 +1129,11 @@ export class MainGame {
         // Bank Actions
         const handleBankAction = (action, inputId) => {
             const input = document.getElementById(inputId);
-            const amount = parseInt(input?.value || 0);
+            // Number, not parseInt: parseInt('1e3') read 1 and parseInt('12.9') read 12 without a word
+            const amount = Number(input?.value || 0);
 
             if (!this.bankSystem) return;
-            if (isNaN(amount) || amount <= 0) {
+            if (!Number.isInteger(amount) || amount <= 0) {
                 this.showToast('Invalid amount', 'error');
                 return;
             }
