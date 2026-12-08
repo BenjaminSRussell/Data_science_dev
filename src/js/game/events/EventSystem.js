@@ -5,7 +5,7 @@
 
 import { pickState, applyState } from '../../utils/StateSerializer.js';
 import { relationshipFeature } from '../settings/GameplaySettings.js';
-import { eventAbsoluteDay, eventDayOfYearToDate, eventNextRecurringDay, eventNpcAvailable, eventNpcAvailabilityMerge } from '../../wasm/core.js';
+import { eventAbsoluteDay, eventDayOfYearToDate, eventNextRecurringDay, eventNpcAvailable, eventNpcAvailabilityMerge, eventCrashSeverity, eventBullBoost } from '../../wasm/core.js';
 
 export class EventSystem {
     constructor(gameState) {
@@ -105,7 +105,7 @@ export class EventSystem {
                 name: 'Stock Market Crash',
                 ...EventSystem.dayOfYearToDate(randomDay),
                 type: 'crash',
-                severity: Math.random() * 50 + 20, // 20-70% drop
+                severity: eventCrashSeverity(Math.random()), // 20-70% drop
                 description: 'Major market downturn'
             });
         }
@@ -118,7 +118,7 @@ export class EventSystem {
                 name: 'Bull Market',
                 ...EventSystem.dayOfYearToDate(randomDay),
                 type: 'bull',
-                boost: Math.random() * 30 + 10, // 10-40% gain
+                boost: eventBullBoost(Math.random()), // 10-40% gain
                 description: 'Strong market performance'
             });
         }

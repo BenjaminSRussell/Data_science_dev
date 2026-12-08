@@ -1924,3 +1924,13 @@ pub fn event_npc_available(key: &str, share: f64) -> bool {
 pub fn event_npc_availability_merge(prev: f64, next: f64) -> f64 {
     crate::event_npc::merge_availability(prev, next)
 }
+
+#[wasm_bindgen(js_name = eventCrashSeverity)]
+pub fn event_crash_severity(r: f64) -> f64 {
+    crate::event_market::crash_severity(r)
+}
+
+#[wasm_bindgen(js_name = eventBullBoost)]
+pub fn event_bull_boost(r: f64) -> f64 {
+    crate::event_market::bull_boost(r)
+}
