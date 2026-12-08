@@ -4,7 +4,7 @@
  */
 
 import { pickState, applyState } from '../utils/StateSerializer.js';
-import { ideProjectPay, ideXpPerSkill, ideQualityCap } from '../wasm/core.js';
+import { ideProjectPay, ideXpPerSkill, ideQualityCap, ideCooldownRemaining } from '../wasm/core.js';
 
 /** Intelligence needed per point of project difficulty (#1738) */
 export const INTELLIGENCE_PER_DIFFICULTY = 10;
@@ -144,7 +144,7 @@ function createDashboard(data) {
     getCooldownRemaining(projectId) {
         const last = [...this.completedProjects].reverse().find(c => c.projectId === projectId);
         if (!last || !Number.isFinite(last.day)) return 0;
-        return Math.max(0, last.day + PROJECT_COOLDOWN_DAYS - this.getToday());
+        return ideCooldownRemaining(last.day, PROJECT_COOLDOWN_DAYS, Number(this.getToday()));
     }
 
     startProject(projectId) {

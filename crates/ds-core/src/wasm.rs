@@ -1989,3 +1989,8 @@ pub fn rank_progress_wasm(reputation: f64, current_req: f64, next_req: f64) -> f
 pub fn portfolio_profit_percent(profit: f64, initial_investment: f64) -> f64 {
     crate::portfolio_profit::profit_percent(profit, initial_investment)
 }
+
+#[wasm_bindgen(js_name = ideCooldownRemaining)]
+pub fn ide_cooldown_remaining(last_day: f64, cooldown: f64, today: f64) -> f64 {
+    crate::ide_payout::cooldown_remaining(last_day, cooldown, today)
+}
