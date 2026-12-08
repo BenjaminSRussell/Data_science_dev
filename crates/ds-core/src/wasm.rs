@@ -2009,3 +2009,8 @@ pub fn breakdown_clamp_qte(v: f64, min: f64, max: f64) -> f64 {
 pub fn player_age_wasm(start_age: f64, days: f64) -> f64 {
     crate::player_age::player_age(start_age, days)
 }
+
+#[wasm_bindgen(js_name = giftGainRounded)]
+pub fn gift_gain_rounded(gain: f64) -> f64 {
+    crate::gift_gain::round_tenth(gain)
+}
