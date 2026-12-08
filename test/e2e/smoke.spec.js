@@ -1573,3 +1573,18 @@ test('AI level thresholds run through the Rust/WASM rule', async ({ page }) => {
     expect(r).toEqual({ next: 150, lvl1: 100, lvl3: 225 });
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('AI training epoch count runs through the Rust/WASM rule', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return { half: core.aiEpochForProgress(50, 8), nearly: core.aiEpochForProgress(99, 8), none: core.aiEpochForProgress(0, 8) };
+    });
+    expect(r).toEqual({ half: 4, nearly: 7, none: 0 });
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});

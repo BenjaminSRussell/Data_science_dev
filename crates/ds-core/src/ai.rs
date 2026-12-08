@@ -179,3 +179,21 @@ mod threshold_tests {
         assert_eq!(threshold_for_level(0.0), 100.0);
     }
 }
+
+/// Completed training epochs at a progress percentage: floor((progress / 100) x epochs)
+/// (AITrainingStoryline.updateTrainingProgress).
+pub fn epoch_for_progress(progress: f64, epochs: f64) -> f64 {
+    ((progress / 100.0) * epochs).floor()
+}
+
+#[cfg(test)]
+mod epoch_tests {
+    use super::*;
+
+    #[test]
+    fn epochs_floor_the_share_of_progress() {
+        assert_eq!(epoch_for_progress(50.0, 8.0), 4.0);
+        assert_eq!(epoch_for_progress(99.0, 8.0), 7.0);
+        assert_eq!(epoch_for_progress(0.0, 8.0), 0.0);
+    }
+}
