@@ -14,6 +14,8 @@ export const ISSUE_REWARDS = {
 };
 
 // Which character stat an issue skill trains (#932); anything unlisted trains intelligence
+import { githubStatGain } from '../../wasm/core.js';
+
 export const SKILL_STATS = {
     memory_optimization: 'focus',
     optimization: 'focus',
@@ -299,7 +301,7 @@ export class GitHubIssuesSystem {
             gains[stat] = (gains[stat] || 0) + perSkill;
         }
         for (const [stat, xp] of Object.entries(gains)) {
-            gains[stat] = Math.max(1, Math.round(xp));
+            gains[stat] = githubStatGain(xp);
             this.gameState.characterStats?.addExperience?.(stat, gains[stat]);
         }
         return gains;
