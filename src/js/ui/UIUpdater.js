@@ -20,7 +20,7 @@ import { renderTaskPanel, bossPreferenceText } from './taskPanel.js';
 import { logger } from '../utils/Logger.js';
 import { NEWS_CATEGORIES } from '../game/NewsManager.js';
 import { housingActivityLabel } from '../game/Housing.js';
-import { heatDisplay, creditAvailableFormula, stagePercent } from '../wasm/core.js';
+import { heatDisplay, creditAvailableFormula, stagePercent, libraryRankMet } from '../wasm/core.js';
 
 // Moved to taskPanel.js with the rest of the task panel (#1133)
 export { bossPreferenceText };
@@ -42,7 +42,7 @@ export class UIUpdater {
      * Whether the player's rank meets a library's reqLevel (1-based)
      */
     static libraryRankMet(lib, rankIndex) {
-        return (Number(rankIndex) || 0) >= ((Number(lib?.reqLevel) || 1) - 1);
+        return libraryRankMet(Number(rankIndex) || 0, Number(lib?.reqLevel) || 1);
     }
 
     constructor(game) {
