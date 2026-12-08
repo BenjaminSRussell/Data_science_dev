@@ -45,6 +45,7 @@ pub mod news;
 pub mod numeric_utils;
 pub mod portfolio;
 pub mod project;
+pub mod rank_progress;
 pub mod recent_drop;
 pub mod relationship;
 pub mod relationship_stage;
