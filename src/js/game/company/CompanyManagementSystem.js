@@ -5,7 +5,7 @@
 
 import { pickState, applyState } from '../../utils/StateSerializer.js';
 import { companyFeature } from '../settings/GameplaySettings.js';
-import { companyTaskProgress, companyEffectiveProductivity, companySatisfactionStep, companyRetainerRevenue } from '../../wasm/core.js';
+import { companyTaskProgress, companyEffectiveProductivity, companySatisfactionStep, companyRetainerRevenue, companyHireSalary } from '../../wasm/core.js';
 
 export class CompanyManagementSystem {
     /** Staff headcount cap (#1402) */
@@ -146,17 +146,11 @@ export class CompanyManagementSystem {
      * Calculate salary based on skills
      */
     calculateSalary(candidate) {
-        let baseSalary = 500;
-        let skillBonus = 0;
-
-        this.skills.forEach(skill => {
-            const level = Number(candidate?.skills?.[skill]) || 0;
-            skillBonus += level * 100;
-        });
-
-        // Missing experience counts as 0 instead of producing NaN (#1011)
+        // JS reads each skill level and the experience (a missing value counts as 0, #1011);
+        // Rust: base 500, 100 per skill level, 50 per year of experience
+        const levels = this.skills.map(skill => Number(candidate?.skills?.[skill]) || 0);
         const experience = Number(candidate?.experience) || 0;
-        return baseSalary + skillBonus + (experience * 50);
+        return companyHireSalary(new Float64Array(levels), experience);
     }
 
     /**
