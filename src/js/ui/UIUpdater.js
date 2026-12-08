@@ -20,6 +20,7 @@ import { renderTaskPanel, bossPreferenceText } from './taskPanel.js';
 import { logger } from '../utils/Logger.js';
 import { NEWS_CATEGORIES } from '../game/NewsManager.js';
 import { housingActivityLabel } from '../game/Housing.js';
+import { heatDisplay } from '../wasm/core.js';
 
 // Moved to taskPanel.js with the rest of the task panel (#1133)
 export { bossPreferenceText };
@@ -972,7 +973,7 @@ export class UIUpdater {
      */
     updateHeatMeter() {
         const crime = this.gameState?.crimeSystem;
-        const heat = Math.max(0, Math.min(100, Math.floor(crime?.heat || 0)));
+        const heat = heatDisplay(Number(crime?.heat || 0));
 
         const heatValue = document.getElementById('heat-value');
         if (heatValue) heatValue.textContent = heat;
