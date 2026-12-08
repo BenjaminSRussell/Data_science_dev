@@ -3,6 +3,11 @@
  * Manages active projects, progress, and stage transitions.
  */
 import { CONTRACTS } from './ProjectDatabase.js';
+import {
+    projectIdleCheck, projectWorkTick, projectBugChance,
+    projectStageCarry, projectRequirementMet, projectReputationChange, projectDataPoints,
+    characterTrainingGain
+} from '../wasm/core.js';
 import { grantWorkReward } from './work/workRewards.js';
 import {
     stageWorkMultiplier,
@@ -10,8 +15,7 @@ import {
     effectiveCreativity,
     isCreativeStage,
     isCleaningStage,
-    libraryRequirementMet,
-    CLEANING_BUG_WASTE
+    libraryRequirementMet
 } from './LibraryEffects.js';
 
 /**
@@ -86,6 +90,8 @@ export class ProjectSystem {
         if (!libraryRequirementMet(this.gameState, contract)) return false;
         const req = contract?.requirements;
         if (!req) return true;
+        // Comparisons run in Rust (projectRequirementMet); a missing or
+        // non-numeric actual value fails closed (NaN).
         if (req.stat) {
             let value;
             if (req.stat === 'reputation') {
@@ -93,16 +99,18 @@ export class ProjectSystem {
             } else if (typeof this.gameState.characterStats?.getStat === 'function') {
                 value = this.gameState.characterStats.getStat(req.stat);
             }
-            if (typeof value !== 'number' || !(value >= req.value)) return false;
+            const actual = typeof value === 'number' ? value : NaN;
+            if (!projectRequirementMet(true, Number(req.value), actual)) return false;
         }
-        if (req.reputation !== undefined && !((this.gameState.reputation || 0) >= req.reputation)) {
+        const rep = Number(this.gameState.reputation || 0);
+        if (!projectRequirementMet(req.reputation !== undefined, Number(req.reputation), rep)) {
             return false;
         }
         // Complex contracts ask for AI intelligenceRating, not a player stat (#1806).
         // Fail closed when the companion is missing or still too dim.
-        if (req.aiIntelligence !== undefined) {
-            const rating = Number(this.gameState?.aiSystem?.intelligenceRating);
-            if (!(rating >= req.aiIntelligence)) return false;
+        const rating = Number(this.gameState?.aiSystem?.intelligenceRating);
+        if (!projectRequirementMet(req.aiIntelligence !== undefined, Number(req.aiIntelligence), rating)) {
+            return false;
         }
         return true;
     }
@@ -173,25 +181,39 @@ export class ProjectSystem {
         // Learned libraries multiply scraping (static) and cleaning on top (#2418).
         const hardwareMultiplier = this.gameState.hardwareManager?.getProductivityMultiplier?.() || 1;
         const libraryMultiplier = stageWorkMultiplier(this.gameState, stage);
-        let effectiveWork = Math.max(0, ((Number(workPower) || 0) + aiBonus + creativityWork + intelligenceWork) * hardwareMultiplier * libraryMultiplier);
-
         // A cleaning bug wastes half this tick. RegEx halves how often that happens (#2418).
         // intelligenceRating lowers that chance (#1806). No rng: direct calls stay exact.
-        let bugged = false;
-        const bugChance = Math.max(0, cleaningBugChance(this.gameState) - errorCut);
-        if (isCleaningStage(stage) && typeof rng === 'function' && rng() < bugChance) {
-            effectiveWork *= CLEANING_BUG_WASTE;
-            bugged = true;
-            this.activeProject.cleaningBugs = (this.activeProject.cleaningBugs || 0) + 1;
-        }
+        const cleaning = isCleaningStage(stage);
+        const bugChance = projectBugChance(cleaningBugChance(this.gameState), errorCut);
+        // The rng is only drawn for cleaning stages, as before
+        const roll = cleaning && typeof rng === 'function' ? rng() : NaN;
 
-        this.activeProject.stageProgress += effectiveWork;
+        // Stage work, bug roll, progress totals and the stage check run in Rust (projectWorkTick)
+        const tick = projectWorkTick({
+            workPower: Number(workPower),
+            aiBonus,
+            creativityWork,
+            intelligenceWork,
+            hardwareMultiplier,
+            libraryMultiplier,
+            isCleaningStage: cleaning,
+            roll,
+            bugChance,
+            stageProgress: Number(this.activeProject.stageProgress),
+            totalProgress: Number(this.activeProject.totalProgress),
+            maxProgress: Number(stage.maxProgress)
+        });
+        const bugged = tick.bugged;
+        const effectiveWork = tick.effectiveWork;
+
+        if (bugged) this.activeProject.cleaningBugs = (this.activeProject.cleaningBugs || 0) + 1;
+        this.activeProject.stageProgress = tick.stageProgress;
         if (effectiveWork > 0) this.activeProject.lastWorkedDay = this.currentDay();
         // totalProgress tracks all work put into the project (#1517)
-        this.activeProject.totalProgress = (this.activeProject.totalProgress || 0) + effectiveWork;
+        this.activeProject.totalProgress = tick.totalProgress;
 
         // Check stage completion
-        if (this.activeProject.stageProgress >= stage.maxProgress) {
+        if (tick.stageComplete) {
             const result = this.completeStage();
             this.lastResult = result;
             return result;
@@ -217,7 +239,8 @@ export class ProjectSystem {
         if (!stage) return null;
 
         // Move to next stage, carrying overshoot into it (#1117, #1518, #1789)
-        const overflow = Math.max(0, (this.activeProject.stageProgress || 0) - (stage.maxProgress || 0));
+        const progressBefore = Number(this.activeProject.stageProgress);
+        const stageMax = Number(stage.maxProgress);
         this.activeProject.currentStageIndex = (currentIndex + 1);
         this.activeProject.stageProgress = 0;
 
@@ -227,10 +250,10 @@ export class ProjectSystem {
         }
 
         const nextStage = this.activeProject.stages[this.activeProject.currentStageIndex];
-        // Overflow never completes more than one stage per tick
-        this.activeProject.stageProgress = nextStage?.maxProgress
-            ? Math.min(overflow, nextStage.maxProgress - 1)
-            : overflow;
+        // Overflow never completes more than one stage per tick (projectStageCarry)
+        this.activeProject.stageProgress = projectStageCarry(
+            progressBefore, stageMax, Number(nextStage?.maxProgress)
+        );
         return {
             status: 'stage_complete',
             nextStage: nextStage || null
@@ -254,11 +277,11 @@ export class ProjectSystem {
         if (project.xpReward && this.gameState?.characterStats) {
             const cs = this.gameState.characterStats;
             // Same calibration as CharacterStats.train(): x10 and luck bonus (#2041)
-            const luckBonus = 1 + ((cs.stats?.luck || 0) * 0.01);
             Object.entries(project.xpReward || {}).forEach(([skill, amount]) => {
                 if (typeof cs.addExperience !== 'function' || typeof amount !== 'number') return;
                 const statId = SKILL_TO_STAT[skill] || skill;
-                const actual = Math.floor(amount * 10 * luckBonus);
+                // Same formula as CharacterStats.train() (characterTrainingGain)
+                const actual = characterTrainingGain(amount, cs.stats?.luck || 0);
                 try {
                     cs.addExperience(statId, actual);
                     xpGained[statId] = (xpGained[statId] || 0) + actual;
@@ -278,15 +301,15 @@ export class ProjectSystem {
 
         // Reputation: shady work (negative ethics) costs reputation instead of
         // earning it like honest work (#1115)
-        let reputationChange = 0;
-        if (project.difficulty) reputationChange += project.difficulty * 10;
-        if (typeof project.ethics === 'number' && project.ethics < 0) {
-            reputationChange += project.ethics * 2;
-        }
+        // Rust: projectReputationChange (NaN ethics = not a number)
+        const reputationChange = projectReputationChange(
+            Number(project.difficulty),
+            typeof project.ethics === 'number' ? project.ethics : NaN
+        );
         if (reputationChange !== 0) grantWorkReward(this.gameState, { reputation: reputationChange });
 
         // Completed projects yield Data Points for training the AI (#1807)
-        const dataPoints = Math.max(1, (project.difficulty || 1) * 5 + (project.stages?.length || 0) * 2);
+        const dataPoints = projectDataPoints(Number(project.difficulty), Number(project.stages?.length));
         if (this.gameState.aiSystem) {
             this.gameState.aiSystem.dataPoints = (this.gameState.aiSystem.dataPoints || 0) + dataPoints;
         }
@@ -328,14 +351,16 @@ export class ProjectSystem {
     checkIdleWork(day = this.currentDay()) {
         const p = this.activeProject;
         if (!p) return null;
+        // Rust decides the reminder (projectIdleCheck, crates/ds-core/src/project.rs)
+        const r = projectIdleCheck(
+            Number(day), Number(p.lastWorkedDay), Number(p.startDay), Number(p.lastIdleReminderDay)
+        );
         // Projects from older saves start their idle clock now
         if (!Number.isFinite(Number(p.lastWorkedDay))) {
             p.lastWorkedDay = Number.isFinite(Number(p.startDay)) ? Number(p.startDay) : day;
         }
-        const idleDays = day - Number(p.lastWorkedDay);
-        if (idleDays < ProjectSystem.IDLE_DAYS) return null;
-        const last = Number(p.lastIdleReminderDay);
-        if (Number.isFinite(last) && day - last < ProjectSystem.IDLE_REMIND_EVERY) return null;
+        if (!r.remind) return null;
+        const idleDays = r.idleDays;
         p.lastIdleReminderDay = day;
         const stage = Array.isArray(p.stages) ? p.stages[p.currentStageIndex]?.name : null;
         return {

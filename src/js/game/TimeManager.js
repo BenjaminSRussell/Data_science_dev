@@ -1,7 +1,15 @@
 /**
  * Time System - Day/night cycle and time slot management
  * Each day has 6 time slots, activities consume time
+ * The calendar step, energy rules and save-load validation run in Rust
+ * (crates/ds-core/src/time.rs); this file keeps the slot loop, sleep, the
+ * event objects and the date strings.
  */
+import {
+    timeAdvanceDay, timeUseEnergy, timeRestoreEnergy, timeDrainEnergy,
+    timeHasEnergy, timeActionStatus, timeLoad,
+    dayPhaseForSlot as wasmDayPhaseForSlot
+} from '../wasm/core.js';
 
 // Time slot definitions
 export const TIME_SLOTS = [
@@ -24,12 +32,8 @@ export function slotStartHour(slot) {
 
 /** Four-phase bucket for a slot: 0-1 morning, 2-3 afternoon, 4 evening, 5 night */
 export function dayPhaseForSlot(slot) {
-    const s = Number(slot);
-    if (!Number.isFinite(s)) return null;
-    if (s <= 1) return 'morning';
-    if (s <= 3) return 'afternoon';
-    if (s === 4) return 'evening';
-    return 'night';
+    // Rust: day_phase::day_phase_for_slot (non-finite slot gives null)
+    return wasmDayPhaseForSlot(Number(slot));
 }
 
 // Number of time slots in a day — derived from TIME_SLOTS so it is defined once (#2174)
@@ -138,33 +142,34 @@ export class TimeManager {
      */
     advanceDay() {
         const events = [];
+        // Same week numbering as every other system: floor(totalDays / 7) (#1463)
+        const step = timeAdvanceDay(this.calendar());
+        const c = step.calendar;
+        this.day = c.day;
+        this.dayOfWeek = c.dayOfWeek;
+        this.month = c.month;
+        this.year = c.year;
+        this.totalDays = c.totalDays;
+        // Restore energy on new day (Rust: min(maxEnergy, energy + 50))
+        this.energy = c.energy;
 
-        this.day++;
-        this.dayOfWeek = (this.dayOfWeek + 1) % 7;
-        this.totalDays++;
-
-        // Restore energy on new day
-        this.energy = Math.min(this.maxEnergy, this.energy + 50);
-
-        // Check for month change (30 days per month)
-        if (this.day > DAYS_PER_MONTH) {
-            this.day = 1;
-            events.push(...this.advanceMonth());
+        // A month change (30 days per month) comes first, and a year change inside it
+        if (step.monthRolled) {
+            if (step.yearRolled) events.push({ type: 'new_year', data: { year: this.year } });
+            events.push({ type: 'new_month', data: { month: MONTHS[this.month] } });
         }
 
         events.push({ type: 'new_day', data: { day: this.totalDays } });
 
-        // Check for new week (Monday)
-        if (this.dayOfWeek === 0) {
-            // Same week numbering as every other system: Math.floor(totalDays / 7) (#1463)
-            events.push({ type: 'new_week', data: { week: Math.floor(this.totalDays / 7) } });
-        }
+        // New week on Monday
+        if (step.newWeek != null) events.push({ type: 'new_week', data: { week: step.newWeek } });
 
         return events;
     }
 
     /**
-     * Advance to next month
+     * Advance to next month (kept for direct callers; advanceDay() uses the
+     * Rust calendar step, and the parity suite covers both paths)
      */
     advanceMonth() {
         const events = [];
@@ -191,6 +196,20 @@ export class TimeManager {
         return [{ type: 'new_year', data: { year: this.year } }];
     }
 
+    /** The calendar and energy fields the Rust rules read, as numbers. */
+    calendar() {
+        return {
+            timeSlot: Number(this.timeSlot),
+            day: Number(this.day),
+            dayOfWeek: Number(this.dayOfWeek),
+            month: Number(this.month),
+            year: Number(this.year),
+            totalDays: Number(this.totalDays),
+            energy: Number(this.energy),
+            maxEnergy: Number(this.maxEnergy)
+        };
+    }
+
     /**
      * Skip to next day (rest/sleep)
      */
@@ -209,21 +228,12 @@ export class TimeManager {
      * Use energy
      */
     useEnergy(amount) {
-        const cost = Number(amount);
-        if (!Number.isFinite(cost)) {
-            return { success: false, reason: 'Invalid energy amount' };
-        }
         // Negative costs (e.g. Meditation's energyCost: -10) restore energy,
-        // but never past maxEnergy (#1460)
-        if (cost < 0) {
-            this.restoreEnergy(-cost);
-            return { success: true, remaining: this.energy };
-        }
-        if (this.energy < cost) {
-            return { success: false, reason: 'Not enough energy' };
-        }
-
-        this.energy -= cost;
+        // but never past maxEnergy (#1460). Rust: timeUseEnergy.
+        const r = timeUseEnergy(Number(this.energy), Number(this.maxEnergy), Number(amount));
+        if (r.status === 'invalid') return { success: false, reason: 'Invalid energy amount' };
+        if (r.status === 'short') return { success: false, reason: 'Not enough energy' };
+        this.energy = r.energy;
         return { success: true, remaining: this.energy };
     }
 
@@ -231,8 +241,7 @@ export class TimeManager {
      * Whether the player has at least `amount` energy (#1458)
      */
     hasEnergy(amount = 0) {
-        const cost = Number(amount) || 0;
-        return this.energy >= cost;
+        return timeHasEnergy(Number(this.energy), Number(amount));
     }
 
     /**
@@ -241,18 +250,16 @@ export class TimeManager {
      * @returns {number} energy actually lost
      */
     drainEnergy(amount) {
-        const loss = Math.max(0, Number(amount) || 0);
-        const before = this.energy;
-        this.energy = Math.max(0, this.energy - loss);
-        return before - this.energy;
+        const r = timeDrainEnergy(Number(this.energy), Number(amount));
+        this.energy = r.energy;
+        return r.lost;
     }
 
     /**
      * Restore energy (eating, coffee, etc.)
      */
     restoreEnergy(amount) {
-        const gain = Math.max(0, Number(amount) || 0);
-        this.energy = Math.max(0, Math.min(this.maxEnergy, this.energy + gain));
+        this.energy = timeRestoreEnergy(Number(this.energy), Number(this.maxEnergy), Number(amount));
         return this.energy;
     }
 
@@ -278,12 +285,9 @@ export class TimeManager {
         // Activities longer than a full day are multi-day commitments that roll
         // over into following days; only same-day activities must fit in
         // the remaining slots (#2174)
-        if (timeSlots <= SLOTS_PER_DAY && this.getRemainingSlots() < timeSlots) {
-            return { can: false, reason: 'Not enough time today' };
-        }
-        if (energyCost > 0 && this.energy < energyCost) {
-            return { can: false, reason: 'Not enough energy' };
-        }
+        const s = timeActionStatus(this.getRemainingSlots(), Number(timeSlots), Number(this.energy), Number(energyCost));
+        if (s === 'time') return { can: false, reason: 'Not enough time today' };
+        if (s === 'energy') return { can: false, reason: 'Not enough energy' };
         return { can: true };
     }
 
@@ -310,21 +314,24 @@ export class TimeManager {
         if (!data || typeof data !== 'object') return;
         // Validate every field before trusting it — a corrupted save must not
         // soft-lock the player with an out-of-range slot or day (#1461)
-        const int = (v, min, max, fallback) => {
-            const n = Number(v);
-            if (!Number.isFinite(n)) return fallback;
-            return Math.min(max, Math.max(min, Math.floor(n)));
-        };
-        this.timeSlot = int(data.timeSlot, 0, SLOTS_PER_DAY - 1, 0);
-        this.day = int(data.day, 1, DAYS_PER_MONTH, 1);
-        this.dayOfWeek = int(data.dayOfWeek, 0, DAYS.length - 1, 0);
-        this.month = int(data.month, 0, MONTHS.length - 1, 0);
-        this.year = int(data.year, 1, Number.MAX_SAFE_INTEGER, 1);
-        this.totalDays = int(data.totalDays, 1, Number.MAX_SAFE_INTEGER, 1);
-        this.maxEnergy = int(data.maxEnergy, 1, Number.MAX_SAFE_INTEGER, 100);
-        const energy = Number(data.energy);
-        this.energy = Number.isFinite(energy)
-            ? Math.min(this.maxEnergy, Math.max(0, energy))
-            : this.maxEnergy;
+        // Rust: timeLoad clamps each field (fallback when not finite)
+        const c = timeLoad({
+            timeSlot: Number(data.timeSlot),
+            day: Number(data.day),
+            dayOfWeek: Number(data.dayOfWeek),
+            month: Number(data.month),
+            year: Number(data.year),
+            totalDays: Number(data.totalDays),
+            maxEnergy: Number(data.maxEnergy),
+            energy: Number(data.energy)
+        });
+        this.timeSlot = c.timeSlot;
+        this.day = c.day;
+        this.dayOfWeek = c.dayOfWeek;
+        this.month = c.month;
+        this.year = c.year;
+        this.totalDays = c.totalDays;
+        this.maxEnergy = c.maxEnergy;
+        this.energy = c.energy;
     }
 }

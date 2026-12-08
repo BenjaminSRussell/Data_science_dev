@@ -1,7 +1,14 @@
 /**
  * Character Stats System - RPG-style character progression
  * Stats affect gameplay outcomes and unlock abilities
+ * The XP curve, level-up loop, ethics clamp, alignment, derived bonuses and
+ * starting-stat clamp run in Rust (crates/ds-core/src/character.rs).
  */
+import {
+    characterXpForNextLevel, characterAlignment, characterModifyEthics,
+    characterAddExperience, characterTotalBonuses, characterStartingStat,
+    characterEffectValue, characterThresholdMet, characterTrainingGain
+} from '../wasm/core.js';
 
 // Character stat definitions
 export const STATS = {
@@ -281,10 +288,7 @@ export class CharacterStats {
      * @returns {'good'|'neutral'|'evil'}
      */
     getAlignment() {
-        const ethics = Number(this.ethics) || 0;
-        if (ethics > CharacterStats.ALIGNMENT_THRESHOLD) return 'good';
-        if (ethics < -CharacterStats.ALIGNMENT_THRESHOLD) return 'evil';
-        return 'neutral';
+        return characterAlignment(Number(this.ethics));
     }
 
     checkEvolution(netWorth, visualProgressionSystem) {
@@ -328,7 +332,7 @@ export class CharacterStats {
     modifyEthics(amount) {
         amount = Number(amount);
         if (!Number.isFinite(amount)) return;
-        this.ethics = Math.max(-100, Math.min(100, (Number(this.ethics) || 0) + amount));
+        this.ethics = characterModifyEthics(Number(this.ethics), amount);
         // Update visuals based on ethics?
         if (this.ethics < -50) this.visuals.clothes = 'expensive_suit'; // Evil rich
     }
@@ -371,41 +375,30 @@ export class CharacterStats {
      * Calculate XP needed for next level
      */
     getXPForNextLevel(statId) {
-        const level = this.stats[statId];
-        return Math.floor(this.xpPerLevel * Math.pow(1.1, level));
+        return characterXpForNextLevel(this.xpPerLevel, this.stats[statId]);
     }
 
     /**
      * Add experience to a stat
      */
     addExperience(statId, amount) {
-        if (!STATS[statId]) return { leveled: false };
+        // Own stat ids only: an inherited name such as "hasOwnProperty" used to pass this guard and corrupt xp (declared deviation)
+        if (!Object.prototype.hasOwnProperty.call(STATS, statId)) return { leveled: false };
         // Negative/NaN XP would drain or poison the pool
         amount = Number(amount);
         if (!Number.isFinite(amount) || amount <= 0) {
             return { leveled: false, levelsGained: 0, newLevel: this.stats[statId] };
         }
 
-        if (!this.xp[statId]) this.xp[statId] = 0;
-        this.xp[statId] += amount;
-
-        let leveled = false;
-        let levelsGained = 0;
-
-        // Check for level ups
-        while (this.xp[statId] >= this.getXPForNextLevel(statId)) {
-            if (this.stats[statId] >= STATS[statId].maxLevel) {
-                this.xp[statId] = this.getXPForNextLevel(statId);
-                break;
-            }
-
-            this.xp[statId] -= this.getXPForNextLevel(statId);
-            this.stats[statId]++;
-            leveled = true;
-            levelsGained++;
-        }
-
-        return { leveled, levelsGained, newLevel: this.stats[statId] };
+        // Rust: xp (|| 0) + amount, then level ups up to maxLevel
+        const r = characterAddExperience(
+            Number(this.xp[statId]), Number(this.stats[statId]), STATS[statId].maxLevel,
+            Number(this.xpPerLevel), amount
+        );
+        this.xp[statId] = r.xp;
+        // Only a level-up writes the level (matches the original's `stats[id]++`)
+        if (r.levelsGained > 0) this.stats[statId] = r.level;
+        return { leveled: r.leveled, levelsGained: r.levelsGained, newLevel: this.stats[statId] };
     }
 
     /**
@@ -420,9 +413,9 @@ export class CharacterStats {
         const effects = {};
         for (const [key, value] of Object.entries(stat.effects)) {
             if (typeof value === 'number') {
-                effects[key] = THRESHOLD_EFFECTS.has(key) ? value : value * level;
+                effects[key] = characterEffectValue(value, level, THRESHOLD_EFFECTS.has(key));
             } else if (Array.isArray(value)) {
-                effects[key] = value.filter(v => level >= v).length;
+                effects[key] = value.filter(v => characterThresholdMet(v, level)).length;
             }
         }
         return effects;
@@ -440,7 +433,7 @@ export class CharacterStats {
             const n = Number(raw);
             if (!Number.isFinite(n)) continue;
             const max = STATS[id]?.maxLevel ?? 100;
-            this.stats[id] = Math.max(0, Math.min(max, Math.round(n)));
+            this.stats[id] = characterStartingStat(n, max);
         }
     }
 
@@ -460,9 +453,8 @@ export class CharacterStats {
 
         // Apply stat gains
         for (const [statId, xpGain] of Object.entries(activity.stats)) {
-            // XP gain scaled by luck
-            const luckBonus = 1 + (this.stats.luck * 0.01);
-            const actualGain = Math.floor(xpGain * 10 * luckBonus);
+            // XP gain scaled by luck (Rust: characterTrainingGain)
+            const actualGain = characterTrainingGain(xpGain, this.stats.luck);
 
             const result = this.addExperience(statId, actualGain);
             results.gains[statId] = actualGain;
@@ -490,14 +482,11 @@ export class CharacterStats {
      * Calculate total stat-based bonuses
      */
     getTotalBonuses() {
-        return {
-            chartQuality: this.stats.intelligence * 0.5 + this.stats.analytics * 0.3,
-            taskSpeed: this.stats.focus * 0.8 + this.stats.stamina * 0.2,
-            clientPay: this.stats.charisma * 0.5,
-            bonusChance: this.stats.luck * 1,
-            maxEnergy: 100 + this.stats.stamina,
-            workSlots: 6 + Math.floor(this.stats.stamina / 20)
-        };
+        const s = this.stats;
+        return characterTotalBonuses(
+            Number(s.intelligence), Number(s.analytics), Number(s.focus),
+            Number(s.stamina), Number(s.charisma), Number(s.luck)
+        );
     }
 
     /**

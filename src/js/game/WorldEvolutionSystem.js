@@ -3,6 +3,8 @@
  * World changes: businesses closing, new ones opening, economic shifts
  */
 
+import { worldClimateStep, worldBusinessHealthStep, worldUnemploymentRate } from '../wasm/core.js';
+
 /** Cap on the persistent world-event log */
 const MAX_EVENTS = 50;
 
@@ -88,50 +90,35 @@ export class WorldEvolutionSystem {
      * Update economic climate
      */
     updateEconomicClimate() {
-        const week = this.worldState.week;
-        const random = Math.random();
-
-        // Economic cycles
-        if (week % 20 === 0 && random > 0.7) {
-            // Recession hits
-            this.worldState.economicClimate = 'recession';
-        } else if (week % 15 === 0 && random > 0.6) {
-            // Economic boom
-            this.worldState.economicClimate = 'boom';
-        } else if (week % 10 === 0) {
-            // Return to stability
-            this.worldState.economicClimate = 'stable';
-        }
+        // Rust: worldClimateStep applies the cycle schedule (recession every 20th
+        // week, boom every 15th, stable every 10th). The one random draw happens here.
+        const { climate } = worldClimateStep({
+            week: Number(this.worldState.week),
+            roll: Math.random()
+        });
+        if (climate !== null) this.worldState.economicClimate = climate;
     }
 
     /**
      * Update business health
      */
     updateBusinessHealth(business) {
-        const climate = this.worldState.economicClimate;
-        let healthChange = 0;
-
-        // Economic impact
-        if (climate === 'recession') {
-            healthChange -= 5 + Math.random() * 5;
-        } else if (climate === 'boom') {
-            healthChange += 3 + Math.random() * 3;
-        } else {
-            healthChange += (Math.random() - 0.5) * 2; // Small random variation
-        }
-
-        // Business type vulnerability
-        if (business.type === 'startup' && climate === 'recession') {
-            healthChange -= 10; // Startups are vulnerable
-        }
-        if (business.type === 'retail' && climate === 'recession') {
-            healthChange -= 8; // Retail suffers
-        }
-
-        business.health = Math.max(0, Math.min(100, business.health + healthChange));
+        // Rust: worldBusinessHealthStep applies the climate and business-type
+        // changes, the 0..100 clamp, and the layoff count. The one random draw
+        // for the health change happens here. Health is coerced with Number()
+        // (declared deviation: a string health used to concatenate).
+        const step = worldBusinessHealthStep({
+            // Missing climate/type match no rule in the original either
+            climate: String(this.worldState.economicClimate ?? ''),
+            businessType: String(business.type ?? ''),
+            health: Number(business.health),
+            employees: Number(business.employees),
+            roll: Math.random()
+        });
+        business.health = step.health;
 
         // Check for business closure
-        if (business.health <= 0 && !business.closed) {
+        if (step.closes && !business.closed) {
             business.closed = true;
             business.closedWeek = this.worldState.week;
             return {
@@ -146,11 +133,9 @@ export class WorldEvolutionSystem {
         }
 
         // Check for layoffs
-        if (business.health < 30 && business.health > 0 && Math.random() > 0.7) {
-            // At least 1 when any staff exist — floor(0.1*N) was 0 for N<10 (#2632)
-            const layoffs = business.employees > 0
-                ? Math.max(1, Math.floor(business.employees * 0.1))
-                : 0;
+        // At least 1 when any staff exist — floor(0.1*N) was 0 for N<10 (#2632)
+        if (step.layoffEligible && Math.random() > 0.7) {
+            const layoffs = step.layoffs;
             if (layoffs === 0) return null;
             business.employees -= layoffs;
             this.worldState.laidOff = (this.worldState.laidOff || 0) + layoffs;
@@ -226,14 +211,18 @@ export class WorldEvolutionSystem {
      * at businesses that stayed open (#1084); new businesses rehire some.
      */
     updateUnemploymentRate() {
-        const closedEmployees = this.businesses.filter(b => b.closed).reduce((sum, b) => sum + b.employees, 0);
-        const newJobs = this.businesses.filter(b => b.spawned && !b.closed).reduce((sum, b) => sum + b.employees, 0);
-        const jobless = Math.max(0, closedEmployees + (this.worldState.laidOff || 0) - newJobs);
-
-        // Simplified unemployment calculation
-        const baseRate = 5.0;
-        const unemployment = (jobless / 1000) * 10; // Rough estimate
-        this.worldState.unemploymentRate = Math.min(20, baseRate + unemployment);
+        // Rust: worldUnemploymentRate sums staff lost to closures and layoffs,
+        // less new-business jobs, and applies the 5..20% rate. Employee counts
+        // and laid-off staff are coerced with Number() (declared deviation: a
+        // string count used to concatenate in the original sum).
+        this.worldState.unemploymentRate = worldUnemploymentRate({
+            businesses: this.businesses.map(b => ({
+                employees: Number(b.employees),
+                closed: Boolean(b.closed),
+                spawned: Boolean(b.spawned)
+            })),
+            laidOff: Number(this.worldState.laidOff || 0)
+        });
     }
 
     /**

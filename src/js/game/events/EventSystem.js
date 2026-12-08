@@ -5,6 +5,7 @@
 
 import { pickState, applyState } from '../../utils/StateSerializer.js';
 import { relationshipFeature } from '../settings/GameplaySettings.js';
+import { eventAbsoluteDay, eventDayOfYearToDate, eventNextRecurringDay, eventNpcAvailable, eventNpcAvailabilityMerge, eventCrashSeverity, eventBullBoost, eventRandomDay } from '../../wasm/core.js';
 
 export class EventSystem {
     constructor(gameState) {
@@ -20,8 +21,8 @@ export class EventSystem {
 
     /** Absolute game day (TimeManager.totalDays numbering) for a year/month/day */
     static absoluteDay(year, month, day) {
-        return (Math.max(1, Number(year) || 1) - 1) * EventSystem.DAYS_PER_YEAR
-            + (Number(month) || 0) * 30 + (Number(day) || 1);
+        // JS keeps the defaults for missing parts (year 1, month 0, day 1); Rust sums them
+        return eventAbsoluteDay(Number(year) || 1, Number(month) || 0, Number(day) || 1);
     }
     
     /**
@@ -98,26 +99,26 @@ export class EventSystem {
     scheduleStockEvents() {
         // Random stock market crashes (rare)
         for (let i = 0; i < 5; i++) {
-            const randomDay = Math.floor(Math.random() * 365);
+            const randomDay = eventRandomDay(Math.random());
             this.upcomingEvents.push({
                 id: `crash_${i}`,
                 name: 'Stock Market Crash',
                 ...EventSystem.dayOfYearToDate(randomDay),
                 type: 'crash',
-                severity: Math.random() * 50 + 20, // 20-70% drop
+                severity: eventCrashSeverity(Math.random()), // 20-70% drop
                 description: 'Major market downturn'
             });
         }
         
         // Bull markets (positive events)
         for (let i = 0; i < 3; i++) {
-            const randomDay = Math.floor(Math.random() * 365);
+            const randomDay = eventRandomDay(Math.random());
             this.upcomingEvents.push({
                 id: `bull_${i}`,
                 name: 'Bull Market',
                 ...EventSystem.dayOfYearToDate(randomDay),
                 type: 'bull',
-                boost: Math.random() * 30 + 10, // 10-40% gain
+                boost: eventBullBoost(Math.random()), // 10-40% gain
                 description: 'Strong market performance'
             });
         }
@@ -131,9 +132,9 @@ export class EventSystem {
      * @returns {{month: number, day: number}}
      */
     static dayOfYearToDate(dayOfYear) {
-        const DAYS_PER_MONTH = 30;
-        const d = Math.max(0, Math.floor(Number(dayOfYear) || 0)) % (DAYS_PER_MONTH * 12);
-        return { month: Math.floor(d / DAYS_PER_MONTH), day: (d % DAYS_PER_MONTH) + 1 };
+        // JS keeps the Number() || 0 of the input; Rust floors, wraps and splits it
+        const [month, day] = eventDayOfYearToDate(Number(dayOfYear) || 0);
+        return { month, day };
     }
 
     /**
@@ -208,7 +209,7 @@ export class EventSystem {
         for (const [k, v] of Object.entries(effects)) {
             if (k === 'npcAvailability') {
                 const prev = this.todayEffects.npcAvailability;
-                this.todayEffects.npcAvailability = prev === undefined ? v : Math.min(prev, v);
+                this.todayEffects.npcAvailability = prev === undefined ? v : eventNpcAvailabilityMerge(Number(prev), Number(v));
             } else {
                 this.todayEffects[k] = v;
             }
@@ -237,10 +238,7 @@ export class EventSystem {
         if (share === undefined || share >= 1) return true;
         if (share <= 0) return false;
         const today = this.gameState?.timeManager?.totalDays ?? 0;
-        const key = `${npcId}:${today}`;
-        let h = 0;
-        for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
-        return (h % 100) < share * 100;
+        return eventNpcAvailable(`${npcId}:${today}`, Number(share));
     }
 
     /**
@@ -388,9 +386,9 @@ export class EventSystem {
             const d = EventSystem.absoluteDay(event.year, event.month, event.day);
             return d >= fromDay ? d : null;
         }
-        const year = Math.floor((Math.max(1, fromDay) - 1) / EventSystem.DAYS_PER_YEAR) + 1;
-        const thisYear = EventSystem.absoluteDay(year, event.month, event.day);
-        return thisYear >= fromDay ? thisYear : EventSystem.absoluteDay(year + 1, event.month, event.day);
+        // Rust: this game year's occurrence, or next year's once it has passed.
+        // JS keeps the defaults for the month and day (0 and 1) and the Number() of fromDay.
+        return eventNextRecurringDay(Number(event.month) || 0, Number(event.day) || 1, Number(fromDay));
     }
 
     /**

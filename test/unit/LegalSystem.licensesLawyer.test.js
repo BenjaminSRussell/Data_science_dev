@@ -2,6 +2,11 @@
  * Lawyers, extra licenses and legal-trouble audits (#1281 #1535 #1536 #1538)
  */
 import { describe, it, expect, beforeEach, vi } from 'vitest';
+
+// Importing main.js would boot the game and leave retry timers running after
+// the environment is torn down ("document is not defined" in the full run)
+vi.hoisted(() => { globalThis.__DSD_NO_AUTOBOOT__ = true; });
+
 import { LegalSystem, LAWYER_TIERS, getLawyerReduction } from '../../src/js/game/LegalSystem.js';
 import { WorldMap } from '../../src/js/game/WorldMap.js';
 import { handleArrest } from '../../src/js/helpers/StockMarketHelpers.js';

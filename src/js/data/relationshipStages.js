@@ -1,3 +1,5 @@
+import { relationshipStageIndex } from '../wasm/core.js';
+
 /**
  * The one relationship-stage scale for every 0-100 relationship number
  * (#916, #566). Stage names, order and floors follow the character design
@@ -19,11 +21,6 @@ export const RELATIONSHIP_STAGES = Object.freeze([
  * @returns {{tier: string, label: string, min: number, color: string}}
  */
 export function relationshipStage(level) {
-    const value = Number(level);
-    const v = Number.isFinite(value) ? value : 0;
-    let stage = RELATIONSHIP_STAGES[0];
-    for (const s of RELATIONSHIP_STAGES) {
-        if (v >= s.min) stage = s;
-    }
-    return stage;
+    // Rust: relationshipStageIndex (last tier whose floor is reached; non-finite counts as 0)
+    return RELATIONSHIP_STAGES[relationshipStageIndex(Number(level))];
 }
