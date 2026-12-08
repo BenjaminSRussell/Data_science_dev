@@ -1693,3 +1693,18 @@ test('Player age from the day count runs through the Rust/WASM rule', async ({ p
     expect(r).toEqual({ first: 22, yearOn: 23, before: 22 });
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('Gift gain rounding runs through the Rust/WASM rule', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return { quarter: core.giftGainRounded(2.25), negative: core.giftGainRounded(-1.04), whole: core.giftGainRounded(3) };
+    });
+    expect(r).toEqual({ quarter: 2.3, negative: -1, whole: 3 });
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});

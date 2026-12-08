@@ -8,6 +8,7 @@ import { getNPCImage, getNPCFallback } from '../../utils/NPCImageMapper.js';
 import { ThreeCharacterRenderer } from '../../characters/ThreeCharacterRenderer.js';
 import { GIFT_COSTS } from '../NPCManager.js';
 import { loadGiftReaction } from '../../helpers/NPCHelpers.js';
+import { giftGainRounded } from '../../wasm/core.js';
 
 // Spoken reactions in dialogue files that aren't gifts (#2318)
 const SOCIAL_ACTIONS = [
@@ -339,7 +340,7 @@ export class ConversationScreen {
         }
         const fallback = result.liked ? 'Wow! I love this! Thanks!' : 'Oh... thanks, I guess.';
         this.setDialogueText(line || fallback);
-        const gain = Math.round((result.relationshipGain || 0) * 10) / 10;
+        const gain = giftGainRounded(Number(result.relationshipGain || 0));
         this.game.showToast?.(
             `Gift given (-$${result.cost}): Relationship ${gain >= 0 ? '+' : ''}${gain}`,
             result.liked ? 'success' : 'info'
