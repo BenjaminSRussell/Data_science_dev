@@ -143,3 +143,39 @@ mod tests {
         assert_eq!(out.levels_gained, 0.0);
     }
 }
+
+/// Next level threshold: the current one grown 1.5x and floored (AISystem.checkLevelUp).
+pub fn next_threshold(threshold: f64) -> f64 {
+    (threshold * 1.5).floor()
+}
+
+/// Threshold for a level, from the base of 100 grown once per level below it
+/// (AISystem.fromJSON for saves without xpToNextLevel). Levels of 1 or less keep 100.
+pub fn threshold_for_level(level: f64) -> f64 {
+    let mut threshold = 100.0;
+    let mut lvl = 1.0;
+    while lvl < level {
+        threshold = next_threshold(threshold);
+        lvl += 1.0;
+    }
+    threshold
+}
+
+#[cfg(test)]
+mod threshold_tests {
+    use super::*;
+
+    #[test]
+    fn next_threshold_grows_and_floors() {
+        assert_eq!(next_threshold(100.0), 150.0);
+        assert_eq!(next_threshold(151.0), 226.0);
+    }
+
+    #[test]
+    fn threshold_for_level_grows_once_per_level_below() {
+        assert_eq!(threshold_for_level(1.0), 100.0);
+        assert_eq!(threshold_for_level(2.0), 150.0);
+        assert_eq!(threshold_for_level(3.0), 225.0);
+        assert_eq!(threshold_for_level(0.0), 100.0);
+    }
+}
