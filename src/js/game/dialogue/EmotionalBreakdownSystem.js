@@ -5,7 +5,7 @@
  * Only triggers under specific conditions
  */
 
-import { breakdownTriggers, recentNetLoss } from '../../wasm/core.js';
+import { breakdownTriggers, recentNetLoss, breakdownClampQte } from '../../wasm/core.js';
 
 export class EmotionalBreakdownSystem {
     // How long a rejection/betrayal/relationship drop stays "recent" (ms)
@@ -105,7 +105,7 @@ export class EmotionalBreakdownSystem {
         const { DEFAULT_QTE_SECONDS, MIN_QTE_SECONDS, MAX_QTE_SECONDS } = EmotionalBreakdownSystem;
         const v = Number(s.breakdownQteSeconds);
         if (!Number.isFinite(v) || v <= 0) return DEFAULT_QTE_SECONDS;
-        return Math.max(MIN_QTE_SECONDS, Math.min(MAX_QTE_SECONDS, v));
+        return breakdownClampQte(v, MIN_QTE_SECONDS, MAX_QTE_SECONDS);
     }
 
     /** The unresolved breakdown for this NPC, if any (#1021) */

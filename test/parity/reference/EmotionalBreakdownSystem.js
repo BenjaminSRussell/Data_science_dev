@@ -5,6 +5,8 @@
  * Only triggers under specific conditions
  */
 
+import { breakdownTriggers, recentNetLoss } from '../../../src/js/wasm/core.js';
+
 export class EmotionalBreakdownSystem {
     // How long a rejection/betrayal/relationship drop stays "recent" (ms)
     static RECENT_WINDOW_MS = 10 * 60 * 1000;
@@ -68,16 +70,19 @@ export class EmotionalBreakdownSystem {
         if (cause === 'rejection') this.recordRejection(npcId);
         if (cause === 'betrayal') this.recordBetrayal(npcId);
 
-        const triggers = [];
-        if (cause === 'betrayal' || cause === 'rejection' || cause === 'jealousy') triggers.push(cause);
-        if (d < 0) {
-            // Same lines as getBreakdownConditions: a 10-point recent loss, or
-            // falling through the low-relationship line of 20.
-            const afterDrop = this.checkRecentRelationshipDrop(npcId);
-            if (beforeDrop < 10 && afterDrop >= 10) triggers.push('relationship_drop');
-            if (beforeLevel !== null && beforeLevel >= 20 && level < 20) triggers.push('low_relationship');
-        }
-        return triggers;
+        // Same lines as getBreakdownConditions: a 10-point recent loss, or
+        // falling through the low-relationship line of 20. The drop is read
+        // after the change is recorded, as before.
+        const afterDrop = d < 0 ? this.checkRecentRelationshipDrop(npcId) : 0;
+        // Rust: breakdownTriggers (cause first, then the drop and low-level rules)
+        return breakdownTriggers({
+            cause: String(cause ?? ''),
+            delta: d,
+            beforeDrop,
+            afterDrop,
+            beforeLevel,
+            level
+        });
     }
 
     pruneRecent(list) {
@@ -607,8 +612,8 @@ export class EmotionalBreakdownSystem {
         // Net loss over the recent window, from recordRelationshipChange (#2070)
         const list = this.pruneRecent(this.relationshipEvents.get(npcId) || []);
         this.relationshipEvents.set(npcId, list);
-        const net = list.reduce((sum, e) => sum + e.delta, 0);
-        return net < 0 ? -net : 0;
+        // Rust: recentNetLoss (sums the deltas in order; a net gain or zero is 0)
+        return recentNetLoss(list.map(e => e.delta));
     }
     
     /**

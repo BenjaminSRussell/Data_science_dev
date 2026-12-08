@@ -79,3 +79,21 @@ mod tests {
         assert!(run("", -3.0, 0.0, 0.0, None, 18.0).is_empty());
     }
 }
+
+/// Clamp of a breakdown answer window to [min, max] seconds
+/// (EmotionalBreakdownSystem.getQuickTimeSeconds).
+pub fn clamp_qte(v: f64, min: f64, max: f64) -> f64 {
+    crate::js_math::max(min, crate::js_math::min(max, v))
+}
+
+#[cfg(test)]
+mod qte_tests {
+    use super::*;
+
+    #[test]
+    fn qte_clamps_to_the_window() {
+        assert_eq!(clamp_qte(2.0, 3.0, 30.0), 3.0);
+        assert_eq!(clamp_qte(12.5, 3.0, 30.0), 12.5);
+        assert_eq!(clamp_qte(45.0, 3.0, 30.0), 30.0);
+    }
+}
