@@ -1498,3 +1498,18 @@ test('NPC availability merge runs through the Rust/WASM min', async ({ page }) =
     expect(r).toEqual({ lower: 0.3, keep: 0.2 });
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('Stock event sizing runs through the Rust/WASM rule', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return { crash0: core.eventCrashSeverity(0), crash_half: core.eventCrashSeverity(0.5), bull_half: core.eventBullBoost(0.5) };
+    });
+    expect(r).toEqual({ crash0: 20, crash_half: 45, bull_half: 25 });
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});
