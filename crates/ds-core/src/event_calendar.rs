@@ -13,9 +13,31 @@ pub fn absolute_day(year: f64, month: f64, day: f64) -> f64 {
     (js_math::max(1.0, year) - 1.0) * DAYS_PER_YEAR + month * DAYS_PER_MONTH + day
 }
 
+/// Month (0-based) and day (1-based) for a day of the year on the 12 x 30 calendar.
+/// The day is floored, clamped at 0 and wrapped at 360. A non-finite day gives NaN parts.
+pub fn day_of_year_to_date(day_of_year: f64) -> [f64; 2] {
+    let d = js_math::max(0.0, day_of_year.floor()) % DAYS_PER_YEAR;
+    [(d / DAYS_PER_MONTH).floor(), (d % DAYS_PER_MONTH) + 1.0]
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn day_of_year_splits_into_month_and_day() {
+        assert_eq!(day_of_year_to_date(0.0), [0.0, 1.0]);
+        assert_eq!(day_of_year_to_date(29.0), [0.0, 30.0]);
+        assert_eq!(day_of_year_to_date(30.0), [1.0, 1.0]);
+        assert_eq!(day_of_year_to_date(42.0), [1.0, 13.0]);
+        assert_eq!(day_of_year_to_date(365.0), [0.0, 6.0]);
+    }
+
+    #[test]
+    fn day_of_year_clamps_negative_and_floors_fractions() {
+        assert_eq!(day_of_year_to_date(-5.0), [0.0, 1.0]);
+        assert_eq!(day_of_year_to_date(31.9), [1.0, 2.0]);
+    }
 
     #[test]
     fn first_day_of_the_first_year_is_one() {
