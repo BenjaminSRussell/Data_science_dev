@@ -1390,3 +1390,23 @@ test('Company hiring salary runs through the Rust/WASM rule', async ({ page }) =
     expect(r).toEqual({ base: 500, skilled: 900, star: 1000 });
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('Company hiring productivity runs through the Rust/WASM rule', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return {
+            points: core.companyHireProductivity(new Float64Array(7), 16, 5),
+            average: core.companyHireProductivity(new Float64Array([7, 7, 7, 7, 7, 7, 7]), 0, 5),
+            floor: core.companyHireProductivity(new Float64Array(7), 0, 5),
+            cap: core.companyHireProductivity(new Float64Array([100, 100, 100, 100, 100, 100, 100]), 0, 5)
+        };
+    });
+    expect(r).toEqual({ points: 8, average: 7, floor: 5, cap: 100 });
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});

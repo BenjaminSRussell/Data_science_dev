@@ -1894,3 +1894,8 @@ pub fn company_retainer_revenue(budget: f64, satisfaction: f64) -> f64 {
 pub fn company_hire_salary(skill_levels: &[f64], experience: f64) -> f64 {
     crate::company_salary::hire_salary(skill_levels, experience)
 }
+
+#[wasm_bindgen(js_name = companyHireProductivity)]
+pub fn company_hire_productivity(skill_levels: &[f64], skill_points: f64, min_productivity: f64) -> f64 {
+    crate::company_hire_productivity::hire_productivity(skill_levels, skill_points, min_productivity)
+}
