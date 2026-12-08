@@ -1603,3 +1603,18 @@ test('GitHub issue stat gain runs through the Rust/WASM rule', async ({ page }) 
     expect(r).toEqual({ rounded: 7, half: 3, floor: 1 });
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('Rank progress runs through the Rust/WASM rule', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return { mid: core.rankProgress(50, 0, 200), below: core.rankProgress(-10, 0, 200), above: core.rankProgress(300, 0, 200) };
+    });
+    expect(r).toEqual({ mid: 25, below: 0, above: 100 });
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});

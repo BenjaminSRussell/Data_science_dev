@@ -1979,3 +1979,8 @@ pub fn ai_epoch_for_progress(progress: f64, epochs: f64) -> f64 {
 pub fn github_stat_gain(xp: f64) -> f64 {
     crate::issue_xp::stat_gain(xp)
 }
+
+#[wasm_bindgen(js_name = rankProgress)]
+pub fn rank_progress_wasm(reputation: f64, current_req: f64, next_req: f64) -> f64 {
+    crate::rank_progress::rank_progress(reputation, current_req, next_req)
+}
