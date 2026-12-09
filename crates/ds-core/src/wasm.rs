@@ -2054,3 +2054,73 @@ pub fn npc_week_index_wasm(total_days: f64) -> f64 {
 pub fn time_remaining_slots_wasm(time_slot: f64) -> f64 {
     crate::remaining_slots::remaining_slots(time_slot)
 }
+
+#[wasm_bindgen(js_name = newsWeekIndex)]
+pub fn news_week_index_wasm(total_days: f64) -> f64 {
+    crate::weekly_news::week_index(total_days)
+}
+
+#[wasm_bindgen(js_name = newsWeekNumber)]
+pub fn news_week_number_wasm(total_days: f64) -> f64 {
+    crate::weekly_news::week_number(total_days)
+}
+
+#[wasm_bindgen(js_name = newsHeadlineSlot)]
+pub fn news_headline_slot_wasm(week: f64) -> f64 {
+    crate::weekly_news::headline_slot(week)
+}
+
+#[wasm_bindgen(js_name = newsStoryIndex)]
+pub fn news_story_index_wasm(week: f64) -> f64 {
+    crate::weekly_news::story_index(week)
+}
+
+#[wasm_bindgen(js_name = newsDecisionRecent)]
+pub fn news_decision_recent_wasm(current_week: f64, decision_week: f64) -> bool {
+    crate::weekly_news::decision_recent(current_week, decision_week)
+}
+
+#[wasm_bindgen(js_name = newsDecisionStory)]
+pub fn news_decision_story_wasm(band: &str, choice: &str, decision_id: &str) -> i32 {
+    crate::weekly_news::decision_story(band, choice, decision_id)
+}
+
+#[wasm_bindgen(js_name = newsWorldChanges)]
+pub fn news_world_changes_wasm(week: f64) -> u32 {
+    crate::weekly_news::world_changes(week)
+}
+
+#[wasm_bindgen(js_name = newsMarketShiftBooms)]
+pub fn news_market_shift_booms_wasm(draw: f64) -> bool {
+    crate::weekly_news::market_shift_booms(draw)
+}
+
+#[wasm_bindgen(js_name = newsMarketShiftMagnitude)]
+pub fn news_market_shift_magnitude_wasm(draw: f64) -> f64 {
+    crate::weekly_news::market_shift_magnitude(draw)
+}
+
+#[wasm_bindgen(js_name = newsNewLocationIndex)]
+pub fn news_new_location_index_wasm(week: f64, count: f64) -> f64 {
+    crate::weekly_news::new_location_index(week, count)
+}
+
+#[wasm_bindgen(js_name = newsWeekChange)]
+pub fn news_week_change_wasm(price: f64, base: f64) -> f64 {
+    crate::weekly_news::week_change(price, base)
+}
+
+#[wasm_bindgen(js_name = newsMean)]
+pub fn news_mean_wasm(values: Vec<f64>, or_zero: bool) -> f64 {
+    crate::weekly_news::mean(&values, or_zero)
+}
+
+#[wasm_bindgen(js_name = newsTrend)]
+pub fn news_trend_wasm(average: f64) -> i32 {
+    crate::weekly_news::trend(average)
+}
+
+#[wasm_bindgen(js_name = newsStorylineSteps)]
+pub fn news_storyline_steps_wasm(week: f64) -> Vec<f64> {
+    crate::weekly_news::storyline_steps(week).to_vec()
+}
