@@ -2430,6 +2430,8 @@ html.quality-no-animations *::after {
 .university-courses .location-actions-label {
     flex-basis: 100%;
     font-weight: 600;
+}
+
 /* Gameplay settings. Classes are only present when a toggle leaves its default (#2276). */
 .gameplay-settings-heading {
     margin: var(--space-3) 0 var(--space-2);
