@@ -348,6 +348,7 @@ export class WorldMap {
         this.currentLocation = 'home';
         this.currentVehicle = 'walking';
         this.ownedVehicles = new Set(['walking']); // Use Set for O(1) lookups
+        this.reputationPaidVehicles = new Set(); // Vehicles whose purchase reputation is already earned
         this.visitedLocations = new Set(['home']); // Use Set for O(1) lookups
         this.locationOverrides = {};
         // Session pins added by map progression. Same shape as LOCATIONS (#2014).
@@ -705,10 +706,16 @@ export class WorldMap {
         // Invalidate cache (vehicle change affects accessibility)
         this._invalidateCache();
 
-        // Add reputation
-        this.gameState.reputation += vehicle.reputation;
+        // Reputation is earned once per vehicle. Selling and rebuying used to pay it again
+        // (+5 for a net $2,500 on the Used Honda), so reputation could be farmed (playtest).
+        let reputationGained = 0;
+        if (!this.reputationPaidVehicles.has(vehicleId)) {
+            this.reputationPaidVehicles.add(vehicleId);
+            reputationGained = vehicle.reputation;
+            this.gameState.reputation += reputationGained;
+        }
 
-        return { success: true, vehicle, switched };
+        return { success: true, vehicle, switched, reputationGained };
     }
 
     /**
@@ -776,6 +783,7 @@ export class WorldMap {
             currentLocation: this.currentLocation,
             currentVehicle: this.currentVehicle,
             ownedVehicles: Array.from(this.ownedVehicles), // Convert Set to Array
+            rewardedVehicles: Array.from(this.reputationPaidVehicles),
             visitedLocations: Array.from(this.visitedLocations), // Convert Set to Array
             locationOverrides: this.locationOverrides
         };
@@ -790,6 +798,10 @@ export class WorldMap {
         const owned = (Array.isArray(data.ownedVehicles) ? data.ownedVehicles : ['walking'])
             .filter(id => VEHICLES_MAP.has(id));
         this.ownedVehicles = new Set(['walking', ...owned]);
+        // Saves from before this field: every vehicle they own already paid its reputation
+        this.reputationPaidVehicles = Array.isArray(data.rewardedVehicles)
+            ? new Set(data.rewardedVehicles.filter(id => VEHICLES_MAP.has(id)))
+            : new Set(owned);
         const cv = data.currentVehicle;
         this.currentVehicle = (cv && VEHICLES_MAP.has(cv) && this.ownedVehicles.has(cv)) ? cv : 'walking';
         this.currentLocation = LOCATIONS_MAP.has(data.currentLocation) ? data.currentLocation : 'home';
