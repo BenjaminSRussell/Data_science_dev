@@ -22,3 +22,22 @@ test('header buttons are 44px touch targets on a 768px tablet', async ({ page })
         expect(w, `${id} width`).toBeGreaterThanOrEqual(44);
     }
 });
+
+test('main-screen grey and primary buttons are 44px tall on touch tablets', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#btn-new-game').tap();
+    await page.waitForTimeout(1500);
+    await page.evaluate(() => document.getElementById('btn-skip-video')?.click());
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+    const short = {};
+    for (const s of ['screen-game', 'screen-map', 'screen-bank', 'screen-stock-market', 'screen-library', 'screen-career', 'screen-office', 'screen-shop', 'screen-stats', 'screen-clients', 'screen-datasets', 'screen-staff', 'screen-newspaper']) {
+        await page.evaluate((s) => window.game.screenManager.showScreen(s), s);
+        await page.waitForTimeout(120);
+        const bad = await page.evaluate(() => [...document.querySelectorAll('.screen-container .btn-grey, .screen-container .btn')]
+            .filter(b => b.offsetParent !== null && b.getBoundingClientRect().height > 0)
+            .filter(b => b.getBoundingClientRect().height < 44)
+            .map(b => b.id || b.textContent.trim().slice(0, 20)));
+        if (bad.length) short[s] = bad;
+    }
+    expect(short).toEqual({});
+});

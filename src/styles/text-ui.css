@@ -31,8 +31,9 @@
 
 /* Small screens: single column */
 @media (max-width: 600px) {
+    /* minmax(0, 1fr): a column may not grow to fit its content, so a wide ASCII box cannot push the page sideways */
     .modular-panel {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
     }
 
     .text-ui-heading {
@@ -43,7 +44,7 @@
 /* Medium screens: two columns */
 @media (min-width: 601px) and (max-width: 1024px) {
     .modular-panel {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
 

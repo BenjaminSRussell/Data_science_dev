@@ -612,6 +612,12 @@
     transition: all var(--transition-base);
 }
 
+/* The static placeholder cards also carry .modular-panel, whose three-column grid (1025px and up)
+   overflowed the card and widened the office screen. Equipment cards stay flex columns. */
+.equipment-card.modular-panel {
+    display: flex;
+}
+
 .equipment-card:hover {
     border-color: var(--color-accent-primary);
     transform: translateY(-2px);
