@@ -2,10 +2,70 @@
  * WeeklyNewsSystem.js
  * Generates weekly newspapers with evolving world storylines
  * Each week has a main story arc that progresses
+ *
+ * The week, headline and story picks, decision rewrites, world-change cadence, office
+ * pick, market-update maths and storyline advances come from Rust/WASM
+ * (crates/ds-core/src/weekly_news.rs); this file keeps the texts, the random draws and
+ * the stock sort.
  */
 
 import { ethicsBand } from '../data/ethics.js';
 import { OFFICE_LOCATIONS } from '../data/locations.js';
+import {
+    newsWeekIndex, newsWeekNumber, newsHeadlineSlot, newsStoryIndex, newsDecisionRecent,
+    newsDecisionStory, newsWorldChanges, newsMarketShiftBooms, newsMarketShiftMagnitude,
+    newsNewLocationIndex, newsWeekChange, newsMean, newsTrend, newsStorylineSteps,
+} from '../wasm/core.js';
+
+// Four phases of four, in week order (newsHeadlineSlot indexes this).
+const HEADLINES = [
+    "Tech Industry Sees Record Hiring",
+    "New Data Science Bootcamp Opens Downtown",
+    "Local Startup Raises $5M Series A",
+    "University Launches AI Research Center",
+    "Major Tech Company Announces Expansion",
+    "Data Privacy Regulations Take Effect",
+    "AI Tools Become Standard in Business",
+    "Freelance Market Grows 30% This Quarter",
+    "Market Volatility Hits Tech Stocks",
+    "Corporate Layoffs Sweep Industry",
+    "New Regulations Challenge Data Practices",
+    "Competition Intensifies in Analytics Market",
+    "AI Revolution Transforms Data Industry",
+    "Major Acquisition Shakes Up Market",
+    "New Technology Disrupts Traditional Methods",
+    "Industry Leaders Face Regulatory Scrutiny"
+];
+
+// The two stories each band's last recent decision can rewrite to (newsDecisionStory).
+const DECISION_STORIES = {
+    dark: [
+        "Reports surface of illegal data trading operations. Authorities are investigating...",
+        "A major data scandal remains hidden. Those who know stay silent..."
+    ],
+    righteous: [
+        "A brave data scientist exposed unethical practices, sparking industry-wide reform...",
+        "Professionals who stand by their ethics are gaining recognition in the industry..."
+    ],
+    neutral: [
+        "Professionals are finding creative ways to balance ethics and opportunity...",
+        "Companies are handling ethical concerns internally, with mixed results..."
+    ]
+};
+
+const STORYLINE_KEYS = ['techRevolution', 'marketCrash', 'corporateScandal', 'startupBoom', 'aiRegulation'];
+
+/** The story a band's last recent decision rewrites to, or null. */
+function decisionStory(band, recentDecisions) {
+    if (recentDecisions.length === 0) return null;
+    const lastDecision = recentDecisions[recentDecisions.length - 1];
+    // majorDecisions are already-made decisions, which getDecision()
+    // (available decisions only) never returns, so match the id (#1418)
+    const decisionId = lastDecision.decisionId;
+    if (!decisionId || typeof decisionId !== 'string' || typeof lastDecision.choice !== 'string') return null;
+    const k = newsDecisionStory(band, lastDecision.choice, decisionId);
+    return k < 0 ? null : DECISION_STORIES[band][k];
+}
 
 const DEFAULT_STORYLINES = {
     techRevolution: 0,
@@ -27,7 +87,7 @@ export class WeeklyNewsSystem {
      * Generate weekly newspaper
      */
     generateWeeklyNews() {
-        this.weekNumber = Math.floor((this.gameState.timeManager?.totalDays || 0) / 7) + 1;
+        this.weekNumber = newsWeekNumber(Number(this.gameState.timeManager?.totalDays || 0));
         
         const paper = {
             week: this.weekNumber,
@@ -51,49 +111,7 @@ export class WeeklyNewsSystem {
      * Generate main headline based on week and storyline
      */
     generateHeadline() {
-        const week = this.weekNumber;
-        
-        // Week 1-4: Introduction phase
-        if (week <= 4) {
-            const headlines = [
-                "Tech Industry Sees Record Hiring",
-                "New Data Science Bootcamp Opens Downtown",
-                "Local Startup Raises $5M Series A",
-                "University Launches AI Research Center"
-            ];
-            return headlines[week - 1] || headlines[0];
-        }
-        
-        // Week 5-8: Growth phase
-        if (week <= 8) {
-            const headlines = [
-                "Major Tech Company Announces Expansion",
-                "Data Privacy Regulations Take Effect",
-                "AI Tools Become Standard in Business",
-                "Freelance Market Grows 30% This Quarter"
-            ];
-            return headlines[(week - 5) % 4];
-        }
-        
-        // Week 9-12: Conflict phase
-        if (week <= 12) {
-            const headlines = [
-                "Market Volatility Hits Tech Stocks",
-                "Corporate Layoffs Sweep Industry",
-                "New Regulations Challenge Data Practices",
-                "Competition Intensifies in Analytics Market"
-            ];
-            return headlines[(week - 9) % 4];
-        }
-        
-        // Week 13+: Advanced phase
-        const advancedHeadlines = [
-            "AI Revolution Transforms Data Industry",
-            "Major Acquisition Shakes Up Market",
-            "New Technology Disrupts Traditional Methods",
-            "Industry Leaders Face Regulatory Scrutiny"
-        ];
-        return advancedHeadlines[(week - 13) % 4];
+        return HEADLINES[newsHeadlineSlot(this.weekNumber)];
     }
 
     /**
@@ -128,94 +146,49 @@ export class WeeklyNewsSystem {
         
         const decisions = storylineManager.majorDecisions || [];
         const timeManager = this.gameState.timeManager;
-        const currentWeek = timeManager ? Math.floor((timeManager.totalDays || 0) / 7) : 0;
+        const currentWeek = timeManager ? newsWeekIndex(Number(timeManager.totalDays || 0)) : 0;
         
         // Get decisions from last 2 weeks
-        return decisions.filter(d => {
-            const decisionWeek = d.week || 0;
-            return currentWeek - decisionWeek <= 2;
-        });
+        return decisions.filter(d => newsDecisionRecent(currentWeek, Number(d.week || 0)));
     }
 
     generateCriminalStory(week, recentDecisions) {
-        // Reference specific player decisions
-        if (recentDecisions.length > 0) {
-            const lastDecision = recentDecisions[recentDecisions.length - 1];
-            // majorDecisions are already-made decisions, which getDecision()
-            // (available decisions only) never returns, so match the id (#1418)
-            const decisionId = lastDecision.decisionId;
-            
-            if (decisionId) {
-                if (lastDecision.choice === 'accept' && decisionId === 'criminal_opportunity') {
-                    return "Reports surface of illegal data trading operations. Authorities are investigating...";
-                }
-                if (lastDecision.choice === 'stay_quiet' && decisionId === 'whistleblower') {
-                    return "A major data scandal remains hidden. Those who know stay silent...";
-                }
-            }
-        }
-        
+        const rewritten = decisionStory('dark', recentDecisions);
+        if (rewritten) return rewritten;
+
         const stories = [
             "Underground data markets see increased activity as regulations tighten...",
             "Whistleblower reports emerge about data manipulation schemes...",
             "Authorities investigate suspicious trading patterns...",
             "Dark web data brokers face increased scrutiny..."
         ];
-        return stories[(week - 1) % stories.length];
+        return stories[newsStoryIndex(week)];
     }
 
     generateEthicalStory(week, recentDecisions) {
-        // Reference specific player decisions
-        if (recentDecisions.length > 0) {
-            const lastDecision = recentDecisions[recentDecisions.length - 1];
-            // majorDecisions are already-made decisions, which getDecision()
-            // (available decisions only) never returns, so match the id (#1418)
-            const decisionId = lastDecision.decisionId;
-            
-            if (decisionId) {
-                if (lastDecision.choice === 'expose' && decisionId === 'whistleblower') {
-                    return "A brave data scientist exposed unethical practices, sparking industry-wide reform...";
-                }
-                if (lastDecision.choice === 'reject' && decisionId === 'first_job_offer') {
-                    return "Professionals who stand by their ethics are gaining recognition in the industry...";
-                }
-            }
-        }
-        
+        const rewritten = decisionStory('righteous', recentDecisions);
+        if (rewritten) return rewritten;
+
         const stories = [
             "Ethical data practices gain recognition in the industry...",
             "Transparency initiatives show positive results...",
             "Community celebrates responsible data science leaders...",
             "New standards promote ethical AI development..."
         ];
-        return stories[(week - 1) % stories.length];
+        return stories[newsStoryIndex(week)];
     }
 
     generateNeutralStory(week, recentDecisions) {
-        // Reference specific player decisions
-        if (recentDecisions.length > 0) {
-            const lastDecision = recentDecisions[recentDecisions.length - 1];
-            // majorDecisions are already-made decisions, which getDecision()
-            // (available decisions only) never returns, so match the id (#1418)
-            const decisionId = lastDecision.decisionId;
-            
-            if (decisionId) {
-                if (lastDecision.choice === 'negotiate' && decisionId === 'first_job_offer') {
-                    return "Professionals are finding creative ways to balance ethics and opportunity...";
-                }
-                if (lastDecision.choice === 'internal_report' && decisionId === 'whistleblower') {
-                    return "Companies are handling ethical concerns internally, with mixed results...";
-                }
-            }
-        }
-        
+        const rewritten = decisionStory('neutral', recentDecisions);
+        if (rewritten) return rewritten;
+
         const stories = [
             "The data science industry continues to evolve rapidly...",
             "New tools and technologies reshape the landscape...",
             "Professionals adapt to changing market demands...",
             "Innovation drives growth across all sectors..."
         ];
-        return stories[(week - 1) % stories.length];
+        return stories[newsStoryIndex(week)];
     }
 
     /**
@@ -261,8 +234,9 @@ export class WeeklyNewsSystem {
         const changes = [];
         const week = this.weekNumber;
         
+        const due = newsWorldChanges(week);
         // Every 4 weeks, something significant happens
-        if (week % 4 === 0) {
+        if (due & 1) {
             changes.push({
                 type: 'new_location',
                 location: this.generateNewLocation(week)
@@ -270,11 +244,11 @@ export class WeeklyNewsSystem {
         }
         
         // Market changes
-        if (week % 2 === 0) {
+        if (due & 2) {
             changes.push({
                 type: 'market_shift',
-                effect: Math.random() > 0.5 ? 'boom' : 'bust',
-                magnitude: 0.1 + Math.random() * 0.2
+                effect: newsMarketShiftBooms(Math.random()) ? 'boom' : 'bust',
+                magnitude: newsMarketShiftMagnitude(Math.random())
             });
         }
         
@@ -286,7 +260,7 @@ export class WeeklyNewsSystem {
         // OfficeManager), not invented ids nothing recognises (#1192)
         const locations = OFFICE_LOCATIONS.filter(l => !l.hidden);
         if (locations.length === 0) return null;
-        const index = Math.max(0, Math.floor(week / 4) - 1) % locations.length;
+        const index = newsNewLocationIndex(week, locations.length);
         const loc = locations[index];
         return { id: loc.id, name: loc.name, type: 'office', rankRequired: loc.rankRequired ?? 0 };
     }
@@ -302,16 +276,15 @@ export class WeeklyNewsSystem {
         }
         const weekChange = (s) => {
             const history = Array.isArray(s.history) && s.history.length ? s.history : [s.price];
-            const base = Number(history[Math.max(0, history.length - 8)]) || s.price;
-            return base > 0 ? (s.price - base) / base : 0;
+            return newsWeekChange(Number(s.price), Number(history[Math.max(0, history.length - 8)]));
         };
         const ranked = stocks.map(s => ({ s, change: weekChange(s) })).sort((a, b) => b.change - a.change);
-        const avg = ranked.reduce((sum, r) => sum + r.change, 0) / ranked.length;
+        const avg = newsMean(ranked.map(r => r.change), false);
         const label = (r) => r.s.name || r.s.ticker || r.s.id;
         return {
-            trend: avg > 0 ? 'up' : avg < 0 ? 'down' : 'flat',
+            trend: ['down', 'flat', 'up'][newsTrend(avg) + 1],
             weeklyChange: avg,
-            volatility: stocks.reduce((sum, s) => sum + (Number(s.volatility) || 0), 0) / stocks.length,
+            volatility: newsMean(stocks.map(s => Number(s.volatility)), true),
             topPerformer: label(ranked[0]),
             worstPerformer: label(ranked[ranked.length - 1])
         };
@@ -332,25 +305,11 @@ export class WeeklyNewsSystem {
      * Update storyline progress
      */
     updateStorylineProgress() {
-        const week = this.weekNumber;
-        
-        // Progress different storylines based on week
-        if (week % 3 === 0) {
-            this.storylineProgress.techRevolution += 1;
-        }
-        if (week % 5 === 0) {
-            this.storylineProgress.marketCrash += 1;
-        }
-        if (week % 7 === 0) {
-            this.storylineProgress.corporateScandal += 1;
-        }
         // The other two storylines advance too (#1188)
-        if (week % 4 === 0) {
-            this.storylineProgress.startupBoom += 1;
-        }
-        if (week % 6 === 0) {
-            this.storylineProgress.aiRegulation += 1;
-        }
+        const steps = newsStorylineSteps(this.weekNumber);
+        STORYLINE_KEYS.forEach((key, k) => {
+            if (steps[k]) this.storylineProgress[key] += steps[k];
+        });
     }
 
     /**
