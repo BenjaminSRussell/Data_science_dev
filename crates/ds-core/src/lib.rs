@@ -48,6 +48,7 @@ pub mod library_rank;
 pub mod map_feature_count;
 pub mod map_route_slots;
 pub mod news;
+pub mod npc_week;
 pub mod numeric_utils;
 pub mod player_age;
 pub mod portfolio;

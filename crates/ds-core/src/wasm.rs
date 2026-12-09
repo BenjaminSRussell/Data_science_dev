@@ -2044,3 +2044,8 @@ pub fn map_feature_count_wasm(span_x: f64, span_y: f64, divisor: f64) -> f64 {
 pub fn map_slots_for_route_wasm(path_len: f64, tiles: f64) -> f64 {
     crate::map_route_slots::slots_for_route(path_len, tiles)
 }
+
+#[wasm_bindgen(js_name = npcWeekIndex)]
+pub fn npc_week_index_wasm(total_days: f64) -> f64 {
+    crate::npc_week::week_index(total_days)
+}
