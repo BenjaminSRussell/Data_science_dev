@@ -600,7 +600,8 @@
                         <button class="btn-grey" id="btn-close-bank">[ EXIT ]</button>
                     </header>
 
-                    <div class="bank-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <!-- Two cards side by side when there is room; one column on phone widths -->
+                    <div class="bank-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 1rem;">
                         <!-- Savings Account -->
                         <div class="bank-card savings-card ascii-box" style="border: 1px dashed #555;">
                             <div class="card-header" style="margin-bottom: 1rem;">
