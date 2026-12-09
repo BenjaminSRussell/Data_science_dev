@@ -2498,4 +2498,11 @@ html.gp-smooth img {
         min-height: 44px;
         min-width: 44px;
     }
+
+    /* Main-screen controls (the screens and their grey and primary buttons). Height only, so
+       rows grow but no width changes. */
+    .screen-container .btn-grey,
+    .screen-container .btn {
+        min-height: 44px;
+    }
 }
