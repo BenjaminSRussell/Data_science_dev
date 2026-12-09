@@ -5,6 +5,7 @@
  */
 
 import { pickState, applyState } from '../utils/StateSerializer.js';
+import { npcWeekIndex } from '../wasm/core.js';
 
 export class NPCMemorySystem {
     /** Weeks an NPC keeps bringing up a decision */
@@ -131,7 +132,7 @@ export class NPCMemorySystem {
     }
 
     currentWeek() {
-        return Math.floor((this.gameState.timeManager?.totalDays || 0) / 7);
+        return npcWeekIndex(this.gameState.timeManager?.totalDays || 0);
     }
 
     /**
