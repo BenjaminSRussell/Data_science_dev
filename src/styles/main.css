@@ -1127,7 +1127,9 @@ a:hover {
 
 .quick-nav {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    /* One column: the heading and the button grid stack in the sidebar. The old three columns
+       put the button grid in the middle column, which overflowed the 280px sidebar. */
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);
     padding: var(--space-4);
 }
