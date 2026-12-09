@@ -2184,3 +2184,77 @@ pub fn clarity_social_band_wasm(close: f64) -> u32 {
 pub fn clarity_best_choice_wasm(values: Vec<f64>) -> u32 {
     crate::narrative_clarity::best_choice(&values) as u32
 }
+
+#[wasm_bindgen(js_name = endingAtTop)]
+pub fn ending_at_top_wasm(rank_index: f64, rank_count: f64) -> bool {
+    crate::game_ending::at_top(rank_index, rank_count)
+}
+
+#[wasm_bindgen(js_name = endingSpeedrun)]
+pub fn ending_speedrun_wasm(days: f64, top: bool) -> bool {
+    crate::game_ending::speedrun(days, top)
+}
+
+#[wasm_bindgen(js_name = endingEarlyRetirement)]
+pub fn ending_early_retirement_wasm(days: f64, top: bool) -> bool {
+    crate::game_ending::early_retirement(days, top)
+}
+
+#[wasm_bindgen(js_name = endingEthics)]
+pub fn ending_ethics_ending_wasm(top: bool, ethics: f64, max_ethics: Option<f64>, min_ethics: Option<f64>) -> u32 {
+    crate::game_ending::ethics_ending(top, ethics, max_ethics, min_ethics)
+}
+
+#[wasm_bindgen(js_name = endingMillionaire)]
+pub fn ending_millionaire_wasm(money: f64, peak: f64) -> bool {
+    crate::game_ending::millionaire(money, peak)
+}
+
+#[wasm_bindgen(js_name = endingEliteDistrict)]
+pub fn ending_elite_district_wasm(end_game_unlocked: bool, days: f64) -> bool {
+    crate::game_ending::elite_district(end_game_unlocked, days)
+}
+
+#[wasm_bindgen(js_name = endingPerfectionist)]
+pub fn ending_perfectionist_wasm(perfect_scores: f64) -> bool {
+    crate::game_ending::perfectionist(perfect_scores)
+}
+
+#[wasm_bindgen(js_name = endingCompanyOwner)]
+pub fn ending_company_owner_wasm(licensed: bool, staff: f64) -> bool {
+    crate::game_ending::company_owner(licensed, staff)
+}
+
+#[wasm_bindgen(js_name = endingResearchMaster)]
+pub fn ending_research_master_wasm(breakthroughs: f64) -> bool {
+    crate::game_ending::research_master(breakthroughs)
+}
+
+#[wasm_bindgen(js_name = endingEducationMaster)]
+pub fn ending_education_master_wasm(completed: f64, total: f64, all_degrees: bool) -> bool {
+    crate::game_ending::education_master(completed, total, all_degrees)
+}
+
+#[wasm_bindgen(js_name = endingHours)]
+pub fn ending_ending_hours_wasm(elapsed_hours: f64, tasks_completed: f64) -> f64 {
+    crate::game_ending::ending_hours(elapsed_hours, tasks_completed)
+}
+
+#[wasm_bindgen(js_name = endingTrackMarks)]
+pub fn ending_track_marks_wasm(
+    money: f64,
+    peak: f64,
+    at_top: bool,
+    ethics: f64,
+    max_ethics: Option<f64>,
+    min_ethics: Option<f64>,
+) -> Result<JsValue, JsValue> {
+    to_js(&crate::game_ending::track_marks(
+        money, peak, at_top, ethics, max_ethics, min_ethics,
+    ))
+}
+
+#[wasm_bindgen(js_name = endingCompanyStaffTarget)]
+pub fn ending_company_staff_target_wasm() -> f64 {
+    crate::game_ending::COMPANY_STAFF_TARGET
+}
