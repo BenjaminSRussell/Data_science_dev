@@ -2124,3 +2124,63 @@ pub fn news_trend_wasm(average: f64) -> i32 {
 pub fn news_storyline_steps_wasm(week: f64) -> Vec<f64> {
     crate::weekly_news::storyline_steps(week).to_vec()
 }
+
+#[wasm_bindgen(js_name = clarityPhaseForDays)]
+pub fn clarity_phase_for_days_wasm(days: f64) -> u32 {
+    crate::narrative_clarity::phase_for_days(days)
+}
+
+#[wasm_bindgen(js_name = clarityOpeningChapter)]
+pub fn clarity_opening_chapter_wasm(days: f64) -> bool {
+    crate::narrative_clarity::opening_chapter(days)
+}
+
+#[wasm_bindgen(js_name = clarityWealthBand)]
+pub fn clarity_wealth_band_wasm(money: f64) -> u32 {
+    crate::narrative_clarity::wealth_band(money)
+}
+
+#[wasm_bindgen(js_name = clarityEthicsBand)]
+pub fn clarity_ethics_band_wasm(ethics: f64) -> i32 {
+    crate::narrative_clarity::ethics_band(ethics)
+}
+
+#[wasm_bindgen(js_name = clarityExtraThemes)]
+pub fn clarity_extra_themes_wasm(reputation: f64, rank: f64) -> u32 {
+    crate::narrative_clarity::extra_themes(reputation, rank)
+}
+
+#[wasm_bindgen(js_name = claritySituationIndex)]
+pub fn clarity_situation_index_wasm(days: f64) -> u32 {
+    crate::narrative_clarity::situation_index(days)
+}
+
+#[wasm_bindgen(js_name = claritySituationNotes)]
+pub fn clarity_situation_notes_wasm(money: f64, reputation: f64, ethics: f64) -> u32 {
+    crate::narrative_clarity::situation_notes(money, reputation, ethics)
+}
+
+#[wasm_bindgen(js_name = clarityRelationshipTier)]
+pub fn clarity_relationship_tier_wasm(relationship: f64) -> u32 {
+    crate::narrative_clarity::relationship_tier(relationship)
+}
+
+#[wasm_bindgen(js_name = clarityRecommendationFocus)]
+pub fn clarity_recommendation_focus_wasm(integrity: bool, corruption: bool, hard_up: bool) -> u32 {
+    crate::narrative_clarity::recommendation_focus(integrity, corruption, hard_up)
+}
+
+#[wasm_bindgen(js_name = clarityCloseRelationship)]
+pub fn clarity_close_relationship_wasm(relationship: f64) -> bool {
+    crate::narrative_clarity::close_relationship(relationship)
+}
+
+#[wasm_bindgen(js_name = claritySocialBand)]
+pub fn clarity_social_band_wasm(close: f64) -> u32 {
+    crate::narrative_clarity::social_band(close)
+}
+
+#[wasm_bindgen(js_name = clarityBestChoice)]
+pub fn clarity_best_choice_wasm(values: Vec<f64>) -> u32 {
+    crate::narrative_clarity::best_choice(&values) as u32
+}
