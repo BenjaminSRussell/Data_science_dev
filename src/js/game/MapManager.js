@@ -4,6 +4,7 @@
  * Coordinates grid, roads, zones, blocks, buildings, and rendering
  */
 
+import { mapSlotsForRoute } from '../wasm/core.js';
 import { MapGridSystem } from './MapGridSystem.js';
 import { MapRoadSystem } from './MapRoadSystem.js';
 import { MapRoadRenderer } from './MapRoadRenderer.js';
@@ -187,9 +188,7 @@ export class MapManager {
 
     static slotsForRoute(path, raw) {
         if (!Array.isArray(path) || path.length < 2) return 0;
-        const tiles = Number(raw);
-        if (!(tiles > 0)) return 0;
-        return Math.max(1, Math.ceil(tiles / MapManager.TILES_PER_SLOT));
+        return mapSlotsForRoute(path.length, Number(raw));
     }
 
     /**
