@@ -8,7 +8,9 @@ pub const TILES_PER_SLOT: f64 = 6.0;
 /// Slots for a route of `path_len` points covering `tiles` tiles. Zero when the path has
 /// fewer than two points or the tile count is not positive (NaN included).
 pub fn slots_for_route(path_len: f64, tiles: f64) -> f64 {
-    if !(path_len >= 2.0) || !(tiles > 0.0) {
+    // Written without negated comparisons (clippy::neg_cmp_op_on_partial_ord): NaN is treated as
+    // invalid on both inputs, exactly as !(x >= 2.0) and !(x > 0.0) were.
+    if path_len.is_nan() || path_len < 2.0 || tiles.is_nan() || tiles <= 0.0 {
         return 0.0;
     }
     (tiles / TILES_PER_SLOT).ceil().max(1.0)
