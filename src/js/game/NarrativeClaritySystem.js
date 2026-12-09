@@ -4,6 +4,47 @@
  * Provides clear story progression and character motivations
  */
 
+import {
+    clarityPhaseForDays, clarityOpeningChapter, clarityWealthBand, clarityEthicsBand, clarityExtraThemes,
+    claritySituationIndex, claritySituationNotes, clarityRelationshipTier, clarityRecommendationFocus,
+    clarityBestChoice, clarityCloseRelationship, claritySocialBand,
+} from '../wasm/core.js';
+
+// Phase, chapter, band, situation, tier and recommendation rules come from Rust/WASM
+// (crates/ds-core/src/narrative_clarity.rs); this file keeps the texts and lookups.
+const PHASES = ['early', 'mid', 'late', 'endgame'];
+const MOTIVATIONS = ['survival', 'stability', 'growth', 'success', 'legacy'];
+const ECONOMY_STATES = ['Struggling financially', 'Making ends meet', 'Comfortable', 'Wealthy', 'Extremely wealthy'];
+const TIERS = ['low', 'medium', 'high'];
+
+const PHASE_SITUATIONS = [
+    {
+        title: 'Starting Out',
+        description: 'You\'ve just arrived in Data City. Everything is new, and you\'re trying to find your footing. Every decision matters as you build your career from the ground up.',
+        goals: ['Get your first job', 'Learn the basics', 'Meet people', 'Survive financially']
+    },
+    {
+        title: 'Building Foundations',
+        description: 'You\'re starting to understand how this city works. You\'ve made some connections and learned valuable skills. Now it\'s time to prove yourself and climb the ladder.',
+        goals: ['Build reputation', 'Complete projects', 'Strengthen relationships', 'Save money']
+    },
+    {
+        title: 'Rising Star',
+        description: 'People are starting to notice your work. You have opportunities opening up, but also more responsibilities. The stakes are getting higher.',
+        goals: ['Reach senior positions', 'Make major decisions', 'Build your network', 'Establish your reputation']
+    },
+    {
+        title: 'Established Professional',
+        description: 'You\'ve become a recognized name in Data City. Your choices have shaped your path, and you\'re seeing the consequences of your decisions. The city responds to who you\'ve become.',
+        goals: ['Reach the top', 'Complete your story', 'Leave your mark', 'Achieve your goals']
+    },
+    {
+        title: 'Master of Your Domain',
+        description: 'You\'ve reached the pinnacle. Your journey has been long, and you\'ve shaped Data City through your actions. What legacy will you leave?',
+        goals: ['Reflect on your journey', 'Help others', 'Build something lasting', 'Complete your story']
+    }
+];
+
 export class NarrativeClaritySystem {
     constructor(gameState) {
         this.gameState = gameState;
@@ -30,12 +71,12 @@ export class NarrativeClaritySystem {
 
     /** Day-only fallback matching StorylineManager.determinePhase's day bands */
     static phaseForDays(days) {
-        return days < 30 ? 'early' : days < 90 ? 'mid' : days < 180 ? 'late' : 'endgame';
+        return PHASES[clarityPhaseForDays(Number(days))];
     }
 
     /** Chapter title for a storyline phase (#512) */
     static chapterFor(phase, days = 0) {
-        if (phase === 'early' && days < 7) return 'Chapter 1: The Beginning';
+        if (phase === 'early' && clarityOpeningChapter(Number(days))) return 'Chapter 1: The Beginning';
         return NarrativeClaritySystem.CHAPTERS[phase] || NarrativeClaritySystem.CHAPTERS.early;
     }
 
@@ -59,21 +100,18 @@ export class NarrativeClaritySystem {
         const chapter = NarrativeClaritySystem.chapterFor(phase, days);
 
         // Determine player motivation
-        let motivation = 'survival';
-        if (money < 0) motivation = 'survival';
-        else if (money < 1000) motivation = 'stability';
-        else if (money < 10000) motivation = 'growth';
-        else if (money < 100000) motivation = 'success';
-        else motivation = 'legacy';
+        const motivation = MOTIVATIONS[clarityWealthBand(Number(money))];
 
         // Determine themes
         const themes = [];
-        if (ethics < -30) themes.push('corruption', 'power');
-        else if (ethics > 30) themes.push('integrity', 'justice');
+        const band = clarityEthicsBand(Number(ethics));
+        if (band < 0) themes.push('corruption', 'power');
+        else if (band > 0) themes.push('integrity', 'justice');
         else themes.push('balance', 'survival');
 
-        if (reputation > 1000) themes.push('influence');
-        if (rank >= 5) themes.push('leadership');
+        const extra = clarityExtraThemes(Number(reputation), Number(rank));
+        if (extra & 1) themes.push('influence');
+        if (extra & 2) themes.push('leadership');
 
         return {
             chapter,
@@ -89,37 +127,8 @@ export class NarrativeClaritySystem {
      * Get situation description for narrative clarity
      */
     getPhaseSituation(days) {
-        if (days < 7) {
-            return {
-                title: 'Starting Out',
-                description: 'You\'ve just arrived in Data City. Everything is new, and you\'re trying to find your footing. Every decision matters as you build your career from the ground up.',
-                goals: ['Get your first job', 'Learn the basics', 'Meet people', 'Survive financially']
-            };
-        } else if (days < 30) {
-            return {
-                title: 'Building Foundations',
-                description: 'You\'re starting to understand how this city works. You\'ve made some connections and learned valuable skills. Now it\'s time to prove yourself and climb the ladder.',
-                goals: ['Build reputation', 'Complete projects', 'Strengthen relationships', 'Save money']
-            };
-        } else if (days < 90) {
-            return {
-                title: 'Rising Star',
-                description: 'People are starting to notice your work. You have opportunities opening up, but also more responsibilities. The stakes are getting higher.',
-                goals: ['Reach senior positions', 'Make major decisions', 'Build your network', 'Establish your reputation']
-            };
-        } else if (days < 180) {
-            return {
-                title: 'Established Professional',
-                description: 'You\'ve become a recognized name in Data City. Your choices have shaped your path, and you\'re seeing the consequences of your decisions. The city responds to who you\'ve become.',
-                goals: ['Reach the top', 'Complete your story', 'Leave your mark', 'Achieve your goals']
-            };
-        } else {
-            return {
-                title: 'Master of Your Domain',
-                description: 'You\'ve reached the pinnacle. Your journey has been long, and you\'ve shaped Data City through your actions. What legacy will you leave?',
-                goals: ['Reflect on your journey', 'Help others', 'Build something lasting', 'Complete your story']
-            };
-        }
+        const base = PHASE_SITUATIONS[claritySituationIndex(Number(days))];
+        return { ...base, goals: [...base.goals] };
     }
 
     /**
@@ -130,22 +139,23 @@ export class NarrativeClaritySystem {
         const base = this.getPhaseSituation(days);
         const notes = [];
         const goals = [...base.goals];
-        if (money < 0) {
+        const flags = claritySituationNotes(Number(money), Number(reputation), Number(ethics));
+        if (flags & 1) {
             notes.push('You\'re in debt, and every choice is shadowed by what you owe.');
             goals.unshift('Get out of debt');
-        } else if (money >= 100000) {
+        } else if (flags & 2) {
             notes.push('Money is no longer the problem. What you do with it is.');
         }
-        if (reputation > 1000) {
+        if (flags & 4) {
             notes.push('Your name opens doors across the city.');
             goals.push('Use your influence wisely');
-        } else if (reputation < 0) {
+        } else if (flags & 8) {
             notes.push('People in the industry are wary of you.');
             goals.unshift('Repair your reputation');
         }
-        if (ethics < -30) {
+        if (flags & 16) {
             notes.push('The shortcuts you\'ve taken are starting to follow you.');
-        } else if (ethics > 30) {
+        } else if (flags & 32) {
             notes.push('You\'ve earned a reputation for doing things the right way.');
         }
         return {
@@ -189,9 +199,7 @@ export class NarrativeClaritySystem {
             return this.generateFallbackMotivation(npc, relationship);
         }
 
-        if (relationship < 30) return npcMotivation.low;
-        if (relationship < 70) return npcMotivation.medium;
-        return npcMotivation.high;
+        return npcMotivation[TIERS[clarityRelationshipTier(Number(relationship))]];
     }
 
     /**
@@ -205,10 +213,11 @@ export class NarrativeClaritySystem {
         const title = npc.title || 'someone';
 
         // Generate motivation based on NPC type and relationship level
-        if (relationship < 30) {
+        const tier = clarityRelationshipTier(Number(relationship));
+        if (tier === 0) {
             // Low relationship - they're just an acquaintance
             return this.generateLowMotivation(name, type, personality, title);
-        } else if (relationship < 70) {
+        } else if (tier === 1) {
             // Medium relationship - they're warming up to you
             return this.generateMediumMotivation(name, type, personality, title);
         } else {
@@ -339,15 +348,16 @@ export class NarrativeClaritySystem {
         const themes = ctx.themes || [];
         const motivation = ctx.motivation || 'survival';
 
-        let focus;
-        let label;
-        if (themes.includes('integrity')) { focus = 'ethics'; label = 'your principles'; }
-        else if (themes.includes('corruption')) { focus = 'money'; label = 'the path you\'re already on'; }
-        else if (motivation === 'survival' || motivation === 'stability') { focus = 'money'; label = 'your finances'; }
-        else { focus = 'reputation'; label = 'your standing'; }
+        const [focus, label] = [
+            ['ethics', 'your principles'],
+            ['money', 'the path you\'re already on'],
+            ['money', 'your finances'],
+            ['reputation', 'your standing'],
+        ][clarityRecommendationFocus(themes.includes('integrity'), themes.includes('corruption'),
+            motivation === 'survival' || motivation === 'stability')];
 
         const value = ([, c]) => Number(c?.consequences?.[focus]) || 0;
-        const [bestId] = choices.reduce((best, cur) => (value(cur) > value(best) ? cur : best));
+        const [bestId] = choices[clarityBestChoice(choices.map(value))];
         const name = bestId.replace(/_/g, ' ');
         const riskiest = choices.find(([, c]) => c?.consequences?.risk);
         const risk = riskiest ? ` "${riskiest[0].replace(/_/g, ' ')}" carries risk: ${riskiest[1].consequences.risk}.` : '';
@@ -386,11 +396,7 @@ export class NarrativeClaritySystem {
      */
     getEconomyState() {
         const money = this.gameState.money || 0;
-        if (money < 0) return 'Struggling financially';
-        if (money < 1000) return 'Making ends meet';
-        if (money < 10000) return 'Comfortable';
-        if (money < 100000) return 'Wealthy';
-        return 'Extremely wealthy';
+        return ECONOMY_STATES[clarityWealthBand(Number(money))];
     }
 
     /**
@@ -403,12 +409,10 @@ export class NarrativeClaritySystem {
         const metNPCs = npcManager.getMetNPCs?.() || [];
         const highRelationships = metNPCs.filter(npc => {
             const rel = npcManager.getRelationship?.(npc.id) || 0;
-            return rel > 70;
+            return clarityCloseRelationship(Number(rel));
         });
 
-        if (highRelationships.length === 0) return 'Building connections';
-        if (highRelationships.length < 3) return 'A few close friends';
-        return 'Well-connected';
+        return ['Building connections', 'A few close friends', 'Well-connected'][claritySocialBand(highRelationships.length)];
     }
 }
 
