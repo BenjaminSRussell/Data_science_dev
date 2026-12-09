@@ -58,6 +58,7 @@ pub mod rank_progress;
 pub mod recent_drop;
 pub mod relationship;
 pub mod relationship_stage;
+pub mod remaining_slots;
 pub mod rent_split;
 pub mod romance;
 pub mod romance_date;
