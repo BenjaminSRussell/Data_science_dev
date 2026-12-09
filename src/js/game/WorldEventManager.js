@@ -4,6 +4,8 @@
  * of days. processDay() is called once per in-game day from main.js (#918).
  */
 
+import { worldEventExpiryDay, worldEventStillRunning } from '../wasm/core.js';
+
 // How many ended events to keep in the history (#1340)
 export const MAX_EVENT_HISTORY = 50;
 
@@ -109,7 +111,7 @@ export class WorldEventManager {
 
         // End events whose duration has elapsed (#1335)
         this.activeModifiers = this.activeModifiers.filter(mod => {
-            if (today < mod.expiry) return true;
+            if (worldEventStillRunning(today, mod.expiry)) return true;
             const def = this.eventPool[mod.id];
             try { def?.onEnd?.(this.gameState); } catch (e) { console.warn('World event onEnd failed:', e); }
             const record = [...this.events].reverse().find(r => r.id === mod.id && !r.ended);
@@ -142,7 +144,7 @@ export class WorldEventManager {
         }
         const day = this.gameState?.timeManager?.totalDays || 0;
         this.events.push({ id: event.id, day });
-        this.activeModifiers.push({ id: event.id, type: event.id, value: 1, expiry: day + (event.duration || 1) });
+        this.activeModifiers.push({ id: event.id, type: event.id, value: 1, expiry: worldEventExpiryDay(day, event.duration) });
 
         // Keep the history bounded, but never drop a running event (#1340)
         if (this.events.length > MAX_EVENT_HISTORY) {

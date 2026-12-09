@@ -2054,3 +2054,13 @@ pub fn npc_week_index_wasm(total_days: f64) -> f64 {
 pub fn time_remaining_slots_wasm(time_slot: f64) -> f64 {
     crate::remaining_slots::remaining_slots(time_slot)
 }
+
+#[wasm_bindgen(js_name = worldEventExpiryDay)]
+pub fn world_event_expiry_day_wasm(day: f64, duration: f64) -> f64 {
+    crate::world_event_timing::expiry_day(day, duration)
+}
+
+#[wasm_bindgen(js_name = worldEventStillRunning)]
+pub fn world_event_still_running_wasm(today: f64, expiry: f64) -> bool {
+    crate::world_event_timing::still_running(today, expiry)
+}
