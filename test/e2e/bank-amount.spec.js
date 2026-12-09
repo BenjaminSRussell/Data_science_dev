@@ -9,7 +9,12 @@ test('bank deposit reads scientific notation and rejects fractions', async ({ pa
     await page.goto('/');
     await page.locator('#btn-new-game').click();
     await page.waitForTimeout(1500);
-    await page.evaluate(() => document.getElementById('btn-skip-video')?.click());
+    // Skip the intro the way the playthrough spec does; it covers the header until skipped.
+    const skip = page.locator('#btn-skip-video');
+    if (await skip.isVisible({ timeout: 5_000 }).catch(() => false)) {
+        await skip.click();
+    }
+    await page.locator('#intro-screen').waitFor({ state: 'hidden', timeout: 30_000 }).catch(() => {});
     await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
     await page.evaluate(() => {
         document.getElementById('diagnostic-panel')?.remove();
