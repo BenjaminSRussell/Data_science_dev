@@ -2054,3 +2054,16 @@ pub fn npc_week_index_wasm(total_days: f64) -> f64 {
 pub fn time_remaining_slots_wasm(time_slot: f64) -> f64 {
     crate::remaining_slots::remaining_slots(time_slot)
 }
+
+#[wasm_bindgen(js_name = zonePointInBounds)]
+pub fn zone_point_in_bounds_wasm(x: f64, y: f64, min_x: f64, max_x: f64, min_y: f64, max_y: f64) -> bool {
+    crate::zone_bounds::point_in_bounds(x, y, min_x, max_x, min_y, max_y)
+}
+
+#[wasm_bindgen(js_name = zoneRectsOverlap)]
+pub fn zone_rects_overlap_wasm(
+    a_min_x: f64, a_max_x: f64, a_min_y: f64, a_max_y: f64,
+    min_x: f64, max_x: f64, min_y: f64, max_y: f64,
+) -> bool {
+    crate::zone_bounds::rects_overlap(a_min_x, a_max_x, a_min_y, a_max_y, min_x, max_x, min_y, max_y)
+}

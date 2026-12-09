@@ -70,6 +70,7 @@ pub mod std_random;
 pub mod stock;
 pub mod task_difficulty;
 pub mod time;
+pub mod zone_bounds;
 mod wasm;
 pub mod work_feedback;
 pub mod work_rewards;
