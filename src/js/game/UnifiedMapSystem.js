@@ -670,7 +670,9 @@ export class UnifiedMapSystem {
      * Handle window resize
      */
     handleResize() {
-        if (!this.app || !this.container) return;
+        // The window resize listener can fire before the PIXI app has its renderer (async setup),
+        // which threw "Cannot read properties of undefined (reading 'resize')" in the playthrough.
+        if (!this.app?.renderer || !this.container) return;
         
         const { width, height } = this.getDimensions();
         
