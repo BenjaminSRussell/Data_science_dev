@@ -74,3 +74,4 @@ mod wasm;
 pub mod work_feedback;
 pub mod work_rewards;
 pub mod world_evolution;
+pub mod zone_bounds;

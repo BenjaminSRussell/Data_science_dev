@@ -5,6 +5,7 @@
  */
 
 import { getAllZones, getZoneById, getZonesByType } from '../data/mapZones.js';
+import { zonePointInBounds, zoneRectsOverlap } from '../wasm/core.js';
 
 export class MapZoneSystem {
     constructor(gridSystem) {
@@ -139,10 +140,7 @@ export class MapZoneSystem {
         const zone = this.getZoneById(zoneId);
         if (!zone) return false;
         
-        return x >= zone.bounds.minX && 
-               x <= zone.bounds.maxX &&
-               y >= zone.bounds.minY && 
-               y <= zone.bounds.maxY;
+        return zonePointInBounds(x, y, zone.bounds.minX, zone.bounds.maxX, zone.bounds.minY, zone.bounds.maxY);
     }
 
     /**
@@ -153,10 +151,7 @@ export class MapZoneSystem {
         
         for (const zone of this.zones) {
             // Check if rectangles overlap
-            if (!(zone.bounds.maxX < minX || 
-                  zone.bounds.minX > maxX ||
-                  zone.bounds.maxY < minY ||
-                  zone.bounds.minY > maxY)) {
+            if (zoneRectsOverlap(zone.bounds.minX, zone.bounds.maxX, zone.bounds.minY, zone.bounds.maxY, minX, maxX, minY, maxY)) {
                 overlappingZones.push(zone);
             }
         }
