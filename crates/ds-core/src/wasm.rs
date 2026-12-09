@@ -2062,8 +2062,14 @@ pub fn zone_point_in_bounds_wasm(x: f64, y: f64, min_x: f64, max_x: f64, min_y: 
 
 #[wasm_bindgen(js_name = zoneRectsOverlap)]
 pub fn zone_rects_overlap_wasm(
-    a_min_x: f64, a_max_x: f64, a_min_y: f64, a_max_y: f64,
-    min_x: f64, max_x: f64, min_y: f64, max_y: f64,
+    a_min_x: f64,
+    a_max_x: f64,
+    a_min_y: f64,
+    a_max_y: f64,
+    min_x: f64,
+    max_x: f64,
+    min_y: f64,
+    max_y: f64,
 ) -> bool {
     crate::zone_bounds::rects_overlap(a_min_x, a_max_x, a_min_y, a_max_y, min_x, max_x, min_y, max_y)
 }
