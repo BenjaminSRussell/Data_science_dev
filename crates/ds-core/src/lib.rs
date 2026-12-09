@@ -45,6 +45,7 @@ pub mod js_math;
 pub mod legal_system;
 pub mod library;
 pub mod library_rank;
+pub mod map_feature_count;
 pub mod news;
 pub mod numeric_utils;
 pub mod player_age;
