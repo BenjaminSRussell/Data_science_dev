@@ -2475,3 +2475,28 @@ pub fn story_check_due_wasm(now: f64, last: f64, cooldown: f64) -> bool {
 pub fn story_decision_cooldown_wasm() -> f64 {
     crate::storyline::DECISION_COOLDOWN_MS
 }
+
+#[wasm_bindgen(js_name = taskPickIndex)]
+pub fn task_pick_index_wasm(draw: f64, count: f64) -> f64 {
+    crate::real_world_tasks::pick_index(draw, count)
+}
+
+#[wasm_bindgen(js_name = taskStepToComplete)]
+pub fn task_step_to_complete_wasm(current: f64, steps: f64, first_open: f64) -> f64 {
+    crate::real_world_tasks::step_to_complete(current, steps, first_open)
+}
+
+#[wasm_bindgen(js_name = taskDone)]
+pub fn task_task_done_wasm(current: f64, steps: f64) -> bool {
+    crate::real_world_tasks::task_done(current, steps)
+}
+
+#[wasm_bindgen(js_name = taskHistoryDrop)]
+pub fn task_history_drop_wasm(len: usize) -> usize {
+    crate::real_world_tasks::history_drop(len)
+}
+
+#[wasm_bindgen(js_name = taskProgress)]
+pub fn task_progress_wasm(completed: f64, steps: f64) -> f64 {
+    crate::real_world_tasks::progress(completed, steps)
+}
