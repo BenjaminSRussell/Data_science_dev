@@ -2149,3 +2149,8 @@ pub fn map_building_start_wasm(origin: f64, block: f64, building: f64) -> f64 {
 pub fn gameplay_clamp_setting_wasm(value: f64, min: f64, max: f64) -> f64 {
     crate::gameplay_settings::clamp_setting(value, min, max)
 }
+
+#[wasm_bindgen(js_name = npcRoundGiftGain)]
+pub fn npc_round_gift_gain_wasm(gain: f64) -> f64 {
+    crate::npc_gift::round_gift_gain(gain)
+}
