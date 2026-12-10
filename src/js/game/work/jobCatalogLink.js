@@ -9,6 +9,7 @@
  */
 
 import { SKILL_TO_STAT } from '../ProjectSystem.js';
+import { workReputationForTask, workExperienceTotal, workExperienceShare } from '../../wasm/core.js';
 
 /** Career category id -> workflow role. Every JOB_CATEGORIES key must appear. */
 export const JOB_CATEGORY_ROLES = {
@@ -100,9 +101,7 @@ export function resolveSkillStat(skill) {
  * 5 per difficulty point. JobSystem.reputationFor delegates here.
  */
 export function reputationForTask(task) {
-    const explicit = Number(task?.reputationReward);
-    if (Number.isFinite(explicit) && explicit >= 0) return explicit;
-    return Math.max(1, (Number(task?.difficulty) || 1) * 5);
+    return workReputationForTask(Number(task?.reputationReward), Number(task?.difficulty));
 }
 
 /**
@@ -113,16 +112,13 @@ export function reputationForTask(task) {
 export function splitExperience(skills, total) {
     const list = Array.isArray(skills) ? skills : Object.keys(skills || {});
     const xpByStat = {};
-    const amount = Math.round(Number(total) || 0);
+    const amount = workExperienceTotal(Number(total));
     if (!list.length || amount <= 0) return xpByStat;
-    const per = Math.floor(amount / list.length);
-    let remainder = amount - per * list.length;
-    for (const skill of list) {
+    list.forEach((skill, index) => {
         const stat = resolveSkillStat(skill);
-        const share = per + (remainder > 0 ? 1 : 0);
-        if (remainder > 0) remainder--;
+        const share = workExperienceShare(Number(total), list.length, index);
         if (share > 0) xpByStat[stat] = (xpByStat[stat] || 0) + share;
-    }
+    });
     return xpByStat;
 }
 
