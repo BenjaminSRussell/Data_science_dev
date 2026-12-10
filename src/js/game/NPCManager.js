@@ -5,6 +5,9 @@
 
 import { npcNetWorth, npcEthicsBlocks } from '../wasm/core.js';
 import { npcRelationshipClamp, npcRelationshipApplied, npcRelationshipCarry, npcCarryAtBound, npcGiftGain } from '../wasm/core.js';
+// Greeting pools, the personality fallback greetings and the pick come from Rust/WASM
+// (crates/ds-core/src/npc_greetings.rs).
+import { npcGreetingPool, npcGreetingPick, npcPersonalityGreeting } from '../wasm/core.js';
 import { getNPCImage, getNPCFallback } from '../utils/NPCImageMapper.js';
 import { dialogueTreeSystem } from './dialogue/DialogueTreeSystem.js';
 import { conversationSituation, SOCIAL_REACTION_ACTIONS } from './RealisticDialogueSystem.js';
@@ -1566,7 +1569,7 @@ export class NPCManager {
         } else {
             // Fallback to template system
             const greetingPool = this.getGreetingPool(relationship, isFirstMeeting);
-            greetingText = greetingPool[Math.floor(Math.random() * greetingPool.length)].text;
+            greetingText = greetingPool[npcGreetingPick(Math.random(), greetingPool.length)].text;
         }
 
         const previousConversation = this.currentConversation;
@@ -1948,56 +1951,18 @@ export class NPCManager {
             return rootNode.text;
         }
 
-        // Fallback greeting generation
-        const personalityGreetings = {
-            friendly: [
-                "Hey! Great to see you!",
-                "Hi there! How's it going?",
-                "Hello! Always happy to chat!"
-            ],
-            professional: [
-                "Good day. How can I assist you?",
-                "Hello. What brings you here?",
-                "Greetings. How may I help?"
-            ],
-            competitive: [
-                "Oh, it's you. What do you want?",
-                "Hey. Still trying to keep up?",
-                "What's up? Got something to prove?"
-            ],
-            mysterious: [
-                "...",
-                "You again.",
-                "*nods silently*"
-            ],
-            generous: [
-                "Hello! I'm here to help!",
-                "Hi! Need anything?",
-                "Welcome! What can I do for you?"
-            ]
-        };
-
-        const greetings = personalityGreetings[npc.personality] || personalityGreetings.friendly;
-        return greetings[Math.floor(Math.random() * greetings.length)];
+        // Fallback greeting by personality; unknown personalities speak as friendly
+        const personality = typeof npc.personality === 'string' ? npc.personality : '';
+        return npcPersonalityGreeting(personality, Math.random());
     }
 
     /**
      * Get greeting pool based on relationship
      */
     getGreetingPool(relationship, isFirstMeeting) {
-        if (isFirstMeeting) {
-            return DIALOGUE_TEMPLATES.first_meeting;
-        // Boundaries follow RELATIONSHIP_STAGES: stranger/friendly (<40),
-        // acquaintance (<60), friend (<80), close friend
-        } else if (relationship < 40) {
-            return DIALOGUE_TEMPLATES.low_relationship;
-        } else if (relationship < 60) {
-            return DIALOGUE_TEMPLATES.medium_relationship;
-        } else if (relationship < 80) {
-            return DIALOGUE_TEMPLATES.high_relationship;
-        } else {
-            return DIALOGUE_TEMPLATES.max_relationship;
-        }
+        // Bands follow RELATIONSHIP_STAGES: stranger/friendly (<40), acquaintance (<60),
+        // friend (<80), close friend; a first meeting has its own pool
+        return DIALOGUE_TEMPLATES[npcGreetingPool(Number(relationship), Boolean(isFirstMeeting))];
     }
 
     /**

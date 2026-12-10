@@ -2576,3 +2576,18 @@ pub fn npc_ethics_blocks_wasm(ethics: f64, required: f64) -> bool {
 pub fn npc_net_worth_wasm(money: f64, savings: f64, portfolio: f64, loan: f64) -> f64 {
     crate::npc_unlock::net_worth(money, savings, portfolio, loan)
 }
+
+#[wasm_bindgen(js_name = npcGreetingPool)]
+pub fn npc_greeting_pool_wasm(relationship: f64, first_meeting: bool) -> String {
+    crate::npc_greetings::POOLS[crate::npc_greetings::pool_index(relationship, first_meeting)].to_string()
+}
+
+#[wasm_bindgen(js_name = npcGreetingPick)]
+pub fn npc_greeting_pick_wasm(draw: f64, len: f64) -> f64 {
+    crate::npc_greetings::pick(draw, len)
+}
+
+#[wasm_bindgen(js_name = npcPersonalityGreeting)]
+pub fn npc_personality_greeting_wasm(personality: &str, draw: f64) -> Option<String> {
+    crate::npc_greetings::personality_greeting(personality, draw).map(str::to_string)
+}
