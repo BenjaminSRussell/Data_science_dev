@@ -2500,3 +2500,24 @@ pub fn task_history_drop_wasm(len: usize) -> usize {
 pub fn task_progress_wasm(completed: f64, steps: f64) -> f64 {
     crate::real_world_tasks::progress(completed, steps)
 }
+
+#[wasm_bindgen(js_name = dialogueTreeTier)]
+pub fn dialogue_tree_tier_wasm(level: f64) -> u32 {
+    crate::dialogue_tree::tier(level)
+}
+
+#[wasm_bindgen(js_name = dialogueTreeCacheLevel)]
+pub fn dialogue_tree_cache_level_wasm(level: f64) -> f64 {
+    crate::dialogue_tree::cache_level(level)
+}
+
+#[wasm_bindgen(js_name = dialogueTreeCacheOverflow)]
+pub fn dialogue_tree_cache_overflow_wasm(size: usize, max: usize) -> usize {
+    crate::dialogue_tree::cache_overflow(size, max)
+}
+
+#[wasm_bindgen(js_name = dialogueTreeTerms)]
+pub fn dialogue_tree_terms_wasm() -> Vec<f64> {
+    use crate::dialogue_tree::*;
+    vec![MAX_CACHE as f64, TIER_LEVELS[1]]
+}
