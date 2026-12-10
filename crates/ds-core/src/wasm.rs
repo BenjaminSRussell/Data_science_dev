@@ -2576,3 +2576,13 @@ pub fn npc_ethics_blocks_wasm(ethics: f64, required: f64) -> bool {
 pub fn npc_net_worth_wasm(money: f64, savings: f64, portfolio: f64, loan: f64) -> f64 {
     crate::npc_unlock::net_worth(money, savings, portfolio, loan)
 }
+
+#[wasm_bindgen(js_name = npcPayoutRewarding)]
+pub fn npc_payout_rewarding_wasm(money: f64, reputation: f64, xp_truthy: bool, relationship: f64) -> bool {
+    crate::npc_payouts::is_rewarding(money, reputation, xp_truthy, relationship)
+}
+
+#[wasm_bindgen(js_name = npcPayoutStripped)]
+pub fn npc_payout_stripped_wasm(has_flag: bool, flag_set: bool, recorded_day: Option<f64>, today: f64) -> bool {
+    crate::npc_payouts::payout_stripped(has_flag, flag_set, recorded_day, today)
+}
