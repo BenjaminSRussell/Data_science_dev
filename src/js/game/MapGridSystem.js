@@ -5,6 +5,7 @@
  */
 
 import { WORLD_GRID_SIZE } from '../config/mapGrid.js';
+import { mapGridIsValidCoord, mapGridClampAxis, mapGridInCircle } from '../wasm/core.js';
 
 export class MapGridSystem {
     constructor(config = {}) {
@@ -119,11 +120,8 @@ export class MapGridSystem {
      */
     isValidGridCoord(gridX, gridY) {
         // Grid cells are integers; occupancy keys depend on it (#1935)
-        return Number.isInteger(gridX) && Number.isInteger(gridY) &&
-               gridX >= this.bounds.minX &&
-               gridX <= this.bounds.maxX &&
-               gridY >= this.bounds.minY &&
-               gridY <= this.bounds.maxY;
+        return mapGridIsValidCoord(gridX, gridY, this.bounds.maxX, this.bounds.maxY) &&
+               gridX >= this.bounds.minX && gridY >= this.bounds.minY;
     }
 
     /**
@@ -136,8 +134,8 @@ export class MapGridSystem {
         // Snap to the containing cell first, so the result is always a valid
         // integer cell (#1935)
         return {
-            x: Math.max(this.bounds.minX, Math.min(this.bounds.maxX, Math.floor(gridX))),
-            y: Math.max(this.bounds.minY, Math.min(this.bounds.maxY, Math.floor(gridY)))
+            x: Math.max(this.bounds.minX, mapGridClampAxis(gridX, this.bounds.maxX)),
+            y: Math.max(this.bounds.minY, mapGridClampAxis(gridY, this.bounds.maxY))
         };
     }
 
@@ -192,14 +190,13 @@ export class MapGridSystem {
      */
     getGridCircle(centerX, centerY, radius) {
         const coords = [];
-        const radiusSquared = radius * radius;
         
         for (let y = centerY - radius; y <= centerY + radius; y++) {
             for (let x = centerX - radius; x <= centerX + radius; x++) {
                 if (this.isValidGridCoord(x, y)) {
                     const dx = x - centerX;
                     const dy = y - centerY;
-                    if (dx * dx + dy * dy <= radiusSquared) {
+                    if (mapGridInCircle(dx, dy, radius)) {
                         coords.push({ x, y });
                     }
                 }
