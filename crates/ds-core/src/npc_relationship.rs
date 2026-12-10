@@ -6,7 +6,8 @@
 
 /// Held in 0..=100; NaN is returned unchanged, as Math.max(0, Math.min(100, v)) does.
 pub fn relationship_clamp(v: f64) -> f64 {
-    v.clamp(0.0, 100.0)
+    // + 0.0 turns -0.0 into +0.0, as Math.max(0, x) does in JS
+    v.clamp(0.0, 100.0) + 0.0
 }
 
 /// Whole points applied from a scaled change: truncation toward zero.
@@ -50,6 +51,12 @@ pub fn gift_gain(base: f64, rel: f64) -> f64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn clamp_normalises_negative_zero() {
+        assert!(relationship_clamp(-0.0).is_sign_positive());
+        assert!(relationship_clamp(-0.4_f64.round()).is_sign_positive());
+    }
 
     #[test]
     fn clamp_bounds_and_nan() {
