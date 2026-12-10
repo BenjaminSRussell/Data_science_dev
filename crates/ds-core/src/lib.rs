@@ -24,6 +24,7 @@ pub mod data_format;
 pub mod data_generator;
 pub mod day_phase;
 pub mod dialogue_compare;
+pub mod dialogue_tree;
 pub mod ecommerce;
 pub mod economy;
 pub mod economy_system;

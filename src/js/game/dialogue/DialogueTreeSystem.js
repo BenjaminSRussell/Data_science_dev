@@ -7,6 +7,11 @@
 
 import { enhancedDialogueSystem } from './EnhancedDialogueSystem.js';
 import { CHARACTER_STORIES } from './DeepCharacterStories.js';
+import { dialogueTreeTier, dialogueTreeCacheLevel, dialogueTreeCacheOverflow, dialogueTreeTerms } from '../../wasm/core.js';
+
+// The relationship tier, cache level and cache bound come from Rust/WASM
+// (crates/ds-core/src/dialogue_tree.rs); this file keeps the trees and texts.
+const [MAX_TREE_CACHE, CLOSE_LEVEL] = dialogueTreeTerms();
 
 export class DialogueNode {
     constructor(config) {
@@ -101,10 +106,7 @@ const RELATIONSHIP_GREETINGS = {
  * 0 = acquaintance, 1 = friend (30+), 2 = close friend (60+)
  */
 export function relationshipTier(level) {
-    const value = Number(level) || 0;
-    if (value >= 60) return 2;
-    if (value >= 30) return 1;
-    return 0;
+    return dialogueTreeTier(Number(level));
 }
 
 const DEFAULT_RESPONSE = { text: "Hm. I'll have to think about that.", relationship: 0.5 };
@@ -206,7 +208,7 @@ export class DialogueTree {
  * Main Dialogue Tree System
  */
 export class DialogueTreeSystem {
-    static MAX_CACHE = 100;
+    static MAX_CACHE = MAX_TREE_CACHE;
 
     constructor() {
         this.builder = new DialogueTreeBuilder();
@@ -223,7 +225,7 @@ export class DialogueTreeSystem {
         // Only story-driven (enhanced) trees depend on the relationship level;
         // personality trees are cached once per NPC (#2122). The cache is also
         // bounded so fractional/ever-changing levels can't grow it forever (#913).
-        const level = Math.round(Number(relationshipLevel) || 0);
+        const level = dialogueTreeCacheLevel(Number(relationshipLevel));
         // Story phases depend on the NPC's flags, so they're part of the key
         const story = CHARACTER_STORIES[npcId];
         const flagKey = story?.phases && flags
@@ -256,7 +258,7 @@ export class DialogueTreeSystem {
         
         // Cache it (LRU, bounded)
         this.treeCache.set(cacheKey, tree);
-        while (this.treeCache.size > DialogueTreeSystem.MAX_CACHE) {
+        for (let n = dialogueTreeCacheOverflow(this.treeCache.size, DialogueTreeSystem.MAX_CACHE); n > 0; n--) {
             this.treeCache.delete(this.treeCache.keys().next().value);
         }
         
@@ -375,7 +377,7 @@ export class DialogueTreeBuilder {
             root.text = lines[tier - 1];
         }
         if (tier === 2) {
-            insertBeforeGoodbye({ id: 'deep_connect', text: 'Share something personal', conditions: { relationship: 60 } });
+            insertBeforeGoodbye({ id: 'deep_connect', text: 'Share something personal', conditions: { relationship: CLOSE_LEVEL } });
         }
 
         tree.repairGraph();
