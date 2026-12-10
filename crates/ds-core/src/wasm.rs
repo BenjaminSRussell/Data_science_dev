@@ -2313,3 +2313,24 @@ pub fn stock_bribe_works_wasm(draw: f64) -> bool {
 pub fn stock_bribe_terms_wasm() -> Vec<f64> {
     vec![crate::stock_helpers::BRIBE_COST, crate::stock_helpers::BRIBE_FAIL_DAYS]
 }
+
+#[wasm_bindgen(js_name = researchPhaseReached)]
+pub fn research_phase_reached_wasm(current: i32, required: i32) -> bool {
+    crate::research_notify::phase_reached(current, required)
+}
+
+#[wasm_bindgen(js_name = researchPaperDue)]
+pub fn research_paper_due_wasm(
+    current_day: f64,
+    unlock_day: f64,
+    requires_phase: bool,
+    has_phase: bool,
+    reached: bool,
+) -> bool {
+    crate::research_notify::paper_due(current_day, unlock_day, requires_phase, has_phase, reached)
+}
+
+#[wasm_bindgen(js_name = researchReadXp)]
+pub fn research_read_xp_wasm(breakthrough: bool) -> f64 {
+    crate::research_notify::read_xp(breakthrough)
+}

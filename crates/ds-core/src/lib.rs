@@ -62,6 +62,7 @@ pub mod relationship;
 pub mod relationship_stage;
 pub mod remaining_slots;
 pub mod rent_split;
+pub mod research_notify;
 pub mod romance;
 pub mod romance_date;
 pub mod romance_milestones;
