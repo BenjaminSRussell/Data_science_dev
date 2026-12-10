@@ -5,6 +5,7 @@
  */
 
 import { ValidationUtils } from '../../utils/ValidationUtils.js';
+import { gameplayClampSetting } from '../../wasm/core.js';
 
 // Allowed ranges for numeric settings (#1073)
 const NUMERIC_RANGES = {
@@ -28,7 +29,7 @@ function sanitizeSetting(category, key, value, defaultValue) {
         const n = typeof value === 'string' && value.trim() !== '' ? Number(value) : value;
         if (!ValidationUtils.isNumber(n) || !Number.isFinite(n)) return { ok: false };
         const [min, max] = NUMERIC_RANGES[category]?.[key] ?? [-Infinity, Infinity];
-        return { ok: true, value: Math.min(max, Math.max(min, n)) };
+        return { ok: true, value: gameplayClampSetting(n, min, max) };
     }
     return { ok: true, value };
 }
