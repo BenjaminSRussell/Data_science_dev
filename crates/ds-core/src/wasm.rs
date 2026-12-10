@@ -2258,3 +2258,58 @@ pub fn ending_track_marks_wasm(
 pub fn ending_company_staff_target_wasm() -> f64 {
     crate::game_ending::COMPANY_STAFF_TARGET
 }
+
+#[wasm_bindgen(js_name = stockIndexChange)]
+pub fn stock_index_change_wasm(value: f64, previous: f64) -> Vec<f64> {
+    crate::stock_helpers::index_change(value, previous).to_vec()
+}
+
+#[wasm_bindgen(js_name = stockPercentShown)]
+pub fn stock_percent_shown_wasm(pct: f64) -> f64 {
+    crate::stock_helpers::percent_shown(pct).0
+}
+
+#[wasm_bindgen(js_name = stockPercentPositive)]
+pub fn stock_percent_positive_wasm(pct: f64) -> bool {
+    crate::stock_helpers::percent_shown(pct).1
+}
+
+#[wasm_bindgen(js_name = stockVolumeUnit)]
+pub fn stock_volume_unit_wasm(volume: f64) -> Vec<f64> {
+    crate::stock_helpers::volume_unit(volume).to_vec()
+}
+
+#[wasm_bindgen(js_name = stockShadyUnlocked)]
+pub fn stock_shady_unlocked_wasm(ethics: f64) -> bool {
+    crate::stock_helpers::shady_unlocked(ethics)
+}
+
+#[wasm_bindgen(js_name = stockArrest)]
+pub fn stock_arrest_wasm(reduction: f64, reputation: f64, money: f64) -> Result<JsValue, JsValue> {
+    to_js(&crate::stock_helpers::arrest(reduction, reputation, money))
+}
+
+#[wasm_bindgen(js_name = stockInJail)]
+pub fn stock_in_jail_wasm(sentence: f64) -> bool {
+    crate::stock_helpers::in_jail(sentence)
+}
+
+#[wasm_bindgen(js_name = stockSentenceDone)]
+pub fn stock_sentence_done_wasm(sentence: f64) -> bool {
+    crate::stock_helpers::sentence_done(sentence)
+}
+
+#[wasm_bindgen(js_name = stockCanBribe)]
+pub fn stock_can_bribe_wasm(money: f64) -> bool {
+    crate::stock_helpers::can_bribe(money)
+}
+
+#[wasm_bindgen(js_name = stockBribeWorks)]
+pub fn stock_bribe_works_wasm(draw: f64) -> bool {
+    crate::stock_helpers::bribe_works(draw)
+}
+
+#[wasm_bindgen(js_name = stockBribeTerms)]
+pub fn stock_bribe_terms_wasm() -> Vec<f64> {
+    vec![crate::stock_helpers::BRIBE_COST, crate::stock_helpers::BRIBE_FAIL_DAYS]
+}
