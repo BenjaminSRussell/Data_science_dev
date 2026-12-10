@@ -48,6 +48,7 @@ pub mod legal_system;
 pub mod library;
 pub mod library_rank;
 pub mod map_block;
+pub mod map_building;
 pub mod map_feature_count;
 pub mod map_grid;
 pub mod map_road;
