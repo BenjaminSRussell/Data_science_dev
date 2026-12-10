@@ -2179,3 +2179,13 @@ pub fn story_beat_job_gate_wasm(has_job: bool, condition_is_false: bool) -> bool
 pub fn story_beat_rank_wasm(required: bool, in_current_phase: bool) -> u8 {
     crate::story_beats::beat_rank(required, in_current_phase)
 }
+
+#[wasm_bindgen(js_name = eduExamPercent)]
+pub fn edu_exam_percent_wasm(score: f64, total: f64) -> f64 {
+    crate::education::exam_percent(score, total)
+}
+
+#[wasm_bindgen(js_name = eduExamPassed)]
+pub fn edu_exam_passed_wasm(score: f64, total: f64) -> bool {
+    crate::education::exam_passed(score, total)
+}
