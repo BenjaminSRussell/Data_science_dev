@@ -2586,3 +2586,8 @@ pub fn npc_payout_rewarding_wasm(money: f64, reputation: f64, xp_truthy: bool, r
 pub fn npc_payout_stripped_wasm(has_flag: bool, flag_set: bool, recorded_day: Option<f64>, today: f64) -> bool {
     crate::npc_payouts::payout_stripped(has_flag, flag_set, recorded_day, today)
 }
+
+#[wasm_bindgen(js_name = npcHistoryShouldTrim)]
+pub fn npc_history_should_trim_wasm(len: f64) -> bool {
+    crate::npc_history::history_should_trim(len)
+}

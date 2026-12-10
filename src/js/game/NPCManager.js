@@ -7,7 +7,7 @@ import { npcNetWorth, npcEthicsBlocks } from '../wasm/core.js';
 import { npcRelationshipClamp, npcRelationshipApplied, npcRelationshipCarry, npcCarryAtBound, npcGiftGain } from '../wasm/core.js';
 import { getNPCImage, getNPCFallback } from '../utils/NPCImageMapper.js';
 import { dialogueTreeSystem } from './dialogue/DialogueTreeSystem.js';
-import { npcPayoutRewarding, npcPayoutStripped } from '../wasm/core.js';
+import { npcPayoutRewarding, npcPayoutStripped, npcHistoryShouldTrim } from '../wasm/core.js';
 import { conversationSituation, SOCIAL_REACTION_ACTIONS } from './RealisticDialogueSystem.js';
 import { relationshipStage } from '../data/relationshipStages.js';
 import { relationshipFeature } from './settings/GameplaySettings.js';
@@ -1886,11 +1886,11 @@ export class NPCManager {
         const day = this.gameState.timeManager?.totalDays ?? 0;
         if (!this.interactionHistory[npcId]) this.interactionHistory[npcId] = [];
         this.interactionHistory[npcId].push({ day, text });
-        if (this.interactionHistory[npcId].length > 20) this.interactionHistory[npcId].shift();
+        if (npcHistoryShouldTrim(this.interactionHistory[npcId].length)) this.interactionHistory[npcId].shift();
         const state = this.getNPCState(npcId);
         if (!Array.isArray(state.history)) state.history = [];
         state.history.push(text);
-        if (state.history.length > 20) state.history.shift();
+        if (npcHistoryShouldTrim(state.history.length)) state.history.shift();
     }
 
     /**
