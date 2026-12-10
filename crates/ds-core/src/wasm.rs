@@ -2154,3 +2154,28 @@ pub fn gameplay_clamp_setting_wasm(value: f64, min: f64, max: f64) -> f64 {
 pub fn npc_round_gift_gain_wasm(gain: f64) -> f64 {
     crate::npc_gift::round_gift_gain(gain)
 }
+
+#[wasm_bindgen(js_name = storyBeatRankIncreaseMet)]
+pub fn story_beat_rank_increase_met_wasm(current: f64, from: Option<f64>, to: Option<f64>) -> bool {
+    crate::story_beats::rank_increase_met(current, from, to)
+}
+
+#[wasm_bindgen(js_name = storyBeatAtLeast)]
+pub fn story_beat_at_least_wasm(value: f64, threshold: f64) -> bool {
+    crate::story_beats::at_least(value, threshold)
+}
+
+#[wasm_bindgen(js_name = storyBeatAbsAtLeast)]
+pub fn story_beat_abs_at_least_wasm(value: f64, threshold: f64) -> bool {
+    crate::story_beats::abs_at_least(value, threshold)
+}
+
+#[wasm_bindgen(js_name = storyBeatJobGate)]
+pub fn story_beat_job_gate_wasm(has_job: bool, condition_is_false: bool) -> bool {
+    crate::story_beats::job_gate(has_job, condition_is_false)
+}
+
+#[wasm_bindgen(js_name = storyBeatRank)]
+pub fn story_beat_rank_wasm(required: bool, in_current_phase: bool) -> u8 {
+    crate::story_beats::beat_rank(required, in_current_phase)
+}

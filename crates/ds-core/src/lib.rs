@@ -56,6 +56,7 @@ pub mod map_road;
 pub mod map_route_slots;
 pub mod news;
 pub mod npc_gift;
+pub mod story_beats;
 pub mod npc_week;
 pub mod numeric_utils;
 pub mod player_age;

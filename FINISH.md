@@ -1,0 +1,3 @@
+# FINISH notes: items 13-15 (stacked on rust/convert-97-npc-helpers at 9ef65e01)
+
+- 13. `game/StoryBeatsSystem.js` (333): DONE. Rust `story_beats.rs` (rank-increase bounds, inclusive thresholds, abs-threshold for ethics, job gate, getNextBeat rank) behind wasm `storyBeat*`. JS keeps state reads, `||` defaults, the storyline lookup and the beat catalogue. Proof: `cargo test` (ds-core, 272 + 1 passed), `npm run build:rust`, vitest `StoryBeatsSystem.gate.parity.test.js` (400 seeded states x 15 trigger shapes vs frozen `reference/StoryBeatGate.js`) plus existing story-beat tests (76 passed), eslint clean. Not ported: major_decision (StorylineManager owns it) and beat catalogue.
