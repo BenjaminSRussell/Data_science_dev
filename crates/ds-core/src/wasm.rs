@@ -2566,3 +2566,13 @@ pub fn npc_carry_at_bound_wasm(level: f64, carry: f64) -> f64 {
 pub fn npc_gift_gain_wasm(base: f64, rel: f64) -> f64 {
     crate::npc_relationship::gift_gain(base, rel)
 }
+
+#[wasm_bindgen(js_name = npcEthicsBlocks)]
+pub fn npc_ethics_blocks_wasm(ethics: f64, required: f64) -> bool {
+    crate::npc_unlock::ethics_blocks(ethics, required)
+}
+
+#[wasm_bindgen(js_name = npcNetWorth)]
+pub fn npc_net_worth_wasm(money: f64, savings: f64, portfolio: f64, loan: f64) -> f64 {
+    crate::npc_unlock::net_worth(money, savings, portfolio, loan)
+}
