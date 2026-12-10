@@ -8,6 +8,7 @@
 // Bundle every per-NPC dialogue file. A @vite-ignore'd template import is
 // never bundled, so it only worked under the dev server (#817-#842).
 import { relationshipStage, RELATIONSHIP_STAGES } from '../../data/relationshipStages.js';
+import { dialogueStageForLevel, npcAgeGroup } from '../../wasm/core.js';
 
 const NPC_DIALOGUE_MODULES = import.meta.glob('./npcs/*.js');
 const STAGE_KEYS = RELATIONSHIP_STAGES.map(s => s.tier);
@@ -120,11 +121,7 @@ export class NPCDialogueLoader {
         if (!dialogue) return null;
         
         // Determine stage based on relationship
-        let stage = 'stranger';
-        if (relationshipLevel >= 80) stage = 'close_friend';
-        else if (relationshipLevel >= 60) stage = 'friend';
-        else if (relationshipLevel >= 40) stage = 'acquaintance';
-        else if (relationshipLevel >= 20) stage = 'friendly';
+        const stage = dialogueStageForLevel(relationshipLevel);
         
         return dialogue.stages[stage] || dialogue.stages.stranger;
     }
@@ -159,10 +156,7 @@ export class NPCDialogueLoader {
      * Get age group
      */
     getAgeGroup(age) {
-        if (age < 25) return 'young';
-        if (age < 40) return 'adult';
-        if (age < 60) return 'middle_aged';
-        return 'elderly';
+        return npcAgeGroup(age);
     }
 
 }
