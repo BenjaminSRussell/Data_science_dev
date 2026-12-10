@@ -6,10 +6,7 @@
 
 /// Held in 0..=100; NaN is returned unchanged, as Math.max(0, Math.min(100, v)) does.
 pub fn relationship_clamp(v: f64) -> f64 {
-    if v.is_nan() {
-        return v;
-    }
-    v.min(100.0).max(0.0)
+    v.clamp(0.0, 100.0)
 }
 
 /// Whole points applied from a scaled change: truncation toward zero.
