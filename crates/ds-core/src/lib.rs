@@ -25,6 +25,7 @@ pub mod data_generator;
 pub mod day_phase;
 pub mod dialogue_compare;
 pub mod dialogue_thresholds;
+pub mod dirty_data;
 pub mod ecommerce;
 pub mod economy;
 pub mod economy_system;
