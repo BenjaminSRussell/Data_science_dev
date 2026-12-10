@@ -5,6 +5,7 @@
  */
 
 import { pickState, applyState } from '../../utils/StateSerializer.js';
+import { dirtyDataIsCaught, dirtyDataCaughtReputationDelta, dirtyDataReputationAfter } from '../../wasm/core.js';
 
 export class DirtyDataSystem {
     constructor(gameState) {
@@ -89,7 +90,7 @@ export class DirtyDataSystem {
         if (!action) return { success: false };
         
         // Check if caught
-        const caught = Math.random() * 100 < action.risk;
+        const caught = dirtyDataIsCaught(Math.random(), action.risk);
         
         if (caught) {
             return this.handleCaught(action);
@@ -129,7 +130,7 @@ export class DirtyDataSystem {
         
         // Severe consequences: double the (negative) reputation hit. This used
         // to subtract a negative number, so getting caught raised reputation (#114, #2073)
-        this.applyConsequences({ reputation: action.consequences.reputation * 2 });
+        this.applyConsequences({ reputation: dirtyDataCaughtReputationDelta(action.consequences.reputation) });
         
         // Legal trouble
         if (this.gameState.legalSystem) {
@@ -161,7 +162,7 @@ export class DirtyDataSystem {
         // There is no reputationSystem; the player's reputation is the plain
         // gameState.reputation number shown in the top bar (#2075)
         if (typeof this.gameState.reputation === 'number') {
-            this.gameState.reputation = Math.max(0, this.gameState.reputation + delta);
+            this.gameState.reputation = dirtyDataReputationAfter(this.gameState.reputation, delta);
         }
     }
     

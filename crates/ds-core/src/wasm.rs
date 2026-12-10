@@ -2074,3 +2074,18 @@ pub fn dialogue_stage_for_level_wasm(level: f64) -> String {
 pub fn npc_age_group_wasm(age: f64) -> String {
     crate::dialogue_thresholds::age_group(age).to_string()
 }
+
+#[wasm_bindgen(js_name = dirtyDataIsCaught)]
+pub fn dirty_data_is_caught_wasm(roll: f64, risk: f64) -> bool {
+    crate::dirty_data::is_caught(roll, risk)
+}
+
+#[wasm_bindgen(js_name = dirtyDataCaughtReputationDelta)]
+pub fn dirty_data_caught_reputation_delta_wasm(delta: f64) -> f64 {
+    crate::dirty_data::caught_reputation_delta(delta)
+}
+
+#[wasm_bindgen(js_name = dirtyDataReputationAfter)]
+pub fn dirty_data_reputation_after_wasm(current: f64, delta: f64) -> f64 {
+    crate::dirty_data::reputation_after(current, delta)
+}
