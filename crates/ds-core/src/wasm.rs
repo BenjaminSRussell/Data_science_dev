@@ -2531,3 +2531,13 @@ pub fn save_is_newer_than_supported_wasm(version: f64, supported: f64) -> bool {
 pub fn save_steps_to_current_wasm(version: f64, supported: f64) -> f64 {
     crate::save_version::steps_to_current(version, supported)
 }
+
+#[wasm_bindgen(js_name = mapVehicleSalePrice)]
+pub fn map_vehicle_sale_price_wasm(price: f64) -> f64 {
+    crate::map_helpers::vehicle_sale_price(price)
+}
+
+#[wasm_bindgen(js_name = mapGridPercent)]
+pub fn map_grid_percent_wasm(value: f64, grid_size: f64) -> f64 {
+    crate::map_helpers::grid_percent(value, grid_size)
+}
