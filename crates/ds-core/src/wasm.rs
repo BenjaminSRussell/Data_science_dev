@@ -2405,3 +2405,28 @@ pub fn visual_current_tier_wasm(mid: bool, premium: bool) -> u32 {
 pub fn visual_backdrop_wasm(tier: i32) -> u32 {
     crate::visual_progression::backdrop(tier)
 }
+
+#[wasm_bindgen(js_name = dialogueDepth)]
+pub fn dialogue_depth_wasm(level: f64) -> u32 {
+    crate::enhanced_dialogue::depth(level)
+}
+
+#[wasm_bindgen(js_name = dialogueGreetingBand)]
+pub fn dialogue_greeting_band_wasm(level: f64) -> u32 {
+    crate::enhanced_dialogue::greeting_band(level)
+}
+
+#[wasm_bindgen(js_name = dialogueAnswerBand)]
+pub fn dialogue_answer_band_wasm(level: f64) -> u32 {
+    crate::enhanced_dialogue::answer_band(level)
+}
+
+#[wasm_bindgen(js_name = dialogueRevealUnlocked)]
+pub fn dialogue_reveal_unlocked_wasm(level: f64, required: f64) -> bool {
+    crate::enhanced_dialogue::reveal_unlocked(level, required)
+}
+
+#[wasm_bindgen(js_name = dialoguePhaseOpen)]
+pub fn dialogue_phase_open_wasm(level: f64, required: f64) -> bool {
+    crate::enhanced_dialogue::phase_open(level, required)
+}

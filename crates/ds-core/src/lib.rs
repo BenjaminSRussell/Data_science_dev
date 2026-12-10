@@ -28,6 +28,7 @@ pub mod ecommerce;
 pub mod economy;
 pub mod economy_system;
 pub mod education;
+pub mod enhanced_dialogue;
 pub mod environment;
 pub mod event_calendar;
 pub mod event_market;
