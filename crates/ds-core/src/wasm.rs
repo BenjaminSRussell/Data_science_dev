@@ -2129,3 +2129,13 @@ pub fn map_road_width_offsets_wasm(width: f64) -> Vec<f64> {
 pub fn map_road_intersection_type_wasm(hx0: f64, hx1: f64, hy: f64, vx: f64, vy0: f64, vy1: f64) -> String {
     crate::map_road::intersection_type(hx0, hx1, hy, vx, vy0, vy1).to_string()
 }
+
+#[wasm_bindgen(js_name = mapBlockCenter)]
+pub fn map_block_center_wasm(min: f64, size: f64) -> f64 {
+    crate::map_block::block_center(min, size)
+}
+
+#[wasm_bindgen(js_name = mapBlockFits)]
+pub fn map_block_fits_wasm(width: f64, height: f64, min_width: f64, min_height: f64) -> bool {
+    crate::map_block::block_fits(width, height, min_width, min_height)
+}
