@@ -70,6 +70,7 @@ pub mod scorer;
 pub mod stage_percent;
 pub mod std_random;
 pub mod stock;
+pub mod stock_helpers;
 pub mod task_difficulty;
 pub mod time;
 mod wasm;

@@ -6,6 +6,14 @@
 import { getLawyerReduction } from '../game/LegalSystem.js';
 import { CommonUtils } from '../utils/CommonUtils.js';
 import { QuotronTicker } from '../game/QuotronTicker.js';
+import {
+    stockIndexChange, stockPercentShown, stockPercentPositive, stockVolumeUnit, stockShadyUnlocked, stockArrest,
+    stockInJail, stockSentenceDone, stockCanBribe, stockBribeWorks, stockBribeTerms,
+} from '../wasm/core.js';
+
+// Index change, percent and volume display, shady unlock, arrest and bribe rules come from
+// Rust/WASM (crates/ds-core/src/stock_helpers.rs); this file keeps the DOM and the prompts.
+const [BRIBE_COST, BRIBE_FAIL_DAYS] = stockBribeTerms();
 
 let quotronTicker = null;
 
@@ -86,7 +94,7 @@ export function updateStockMarketScreen(game) {
 
             // Illegal Actions Check
             let illegalActionsHtml = '';
-            if (game.characterStats?.ethics < -10) {
+            if (stockShadyUnlocked(Number(game.characterStats?.ethics))) {
                 illegalActionsHtml = `
                     <div class="stock-actions-illegal" style="margin-top: 5px; border-top: 1px dashed red; padding-top: 5px;">
                         <button class="btn-cartoon btn-sm btn-danger" onclick="game.handleCrime('pump_dump', '${stock.id}')"> Pump & Dump</button>
@@ -146,8 +154,7 @@ function updateMarketIndices(game) {
         const prevValue = index.history && index.history.length > 1
             ? index.history[index.history.length - 2]
             : index.value;
-        const change = index.value - prevValue;
-        const changePct = prevValue > 0 ? (change / prevValue) * 100 : 0;
+        const [change, changePct] = stockIndexChange(Number(index.value), Number(prevValue));
         const changeClass = changePct >= 0 ? 'positive' : 'negative';
         const changeSymbol = changePct >= 0 ? '▲' : '▼';
 
@@ -246,10 +253,10 @@ export function getMarketDisplayName(market) {
  * fixed 2 decimals, explicit + for gains, and a positive/negative class
  */
 export function formatPercentChange(pct) {
-    const value = Number.isFinite(pct) ? pct : 0;
+    const value = stockPercentShown(typeof pct === 'number' ? pct : NaN);
     return {
         text: `${value > 0 ? '+' : ''}${value.toFixed(2)}%`,
-        className: value >= 0 ? 'positive' : 'negative'
+        className: stockPercentPositive(value) ? 'positive' : 'negative'
     };
 }
 
@@ -257,13 +264,8 @@ export function formatPercentChange(pct) {
  * Format volume for display
  */
 export function formatVolume(volume) {
-    volume = Number(volume) || 0;
-    if (volume >= 1000000) {
-        return (volume / 1000000).toFixed(1) + 'M';
-    } else if (volume >= 1000) {
-        return (volume / 1000).toFixed(1) + 'K';
-    }
-    return volume.toFixed(0);
+    const [scaled, unit] = stockVolumeUnit(Number(volume) || 0);
+    return unit === 2 ? scaled.toFixed(1) + 'M' : unit === 1 ? scaled.toFixed(1) + 'K' : scaled.toFixed(0);
 }
 
 /**
@@ -326,7 +328,7 @@ export function handleSellStock(game, stockId) {
 export function updateShadyDealings(game) {
     const panel = document.getElementById('shady-dealings');
     if (!panel) return;
-    const unlocked = (game.characterStats?.ethics ?? 0) < -10;
+    const unlocked = stockShadyUnlocked(Number(game.characterStats?.ethics ?? 0));
     panel.classList.toggle('hidden', !unlocked);
 }
 
@@ -377,10 +379,8 @@ export function handleArrest(game, reason) {
     const lawyerTier = game.gameState.legalSystem?.lawyer || null;
     const reduction = getLawyerReduction(lawyerTier);
 
-    const baseSentence = 30;
-    const baseFine = 5000;
-    const sentence = Math.max(1, Math.floor(baseSentence * (1 - reduction)));
-    const fine = Math.floor(baseFine * (1 - reduction));
+    const arrest = stockArrest(reduction, Number(game.gameState.reputation || 0), Number(game.gameState.money || 0));
+    const sentence = arrest.sentence;
 
     game.gameState.jailSentence = sentence;
     game.screenManager.showScreen('screen-jail');
@@ -389,10 +389,9 @@ export function handleArrest(game, reason) {
 
     // An arrest halves reputation; a lawyer softens the hit. This used to be
     // rep * (1 - reduction), so having a lawyer was the only way to lose rep (#1281)
-    const repLoss = 0.5 * (1 - reduction);
-    game.gameState.reputation = Math.floor((game.gameState.reputation || 0) * (1 - repLoss));
+    game.gameState.reputation = arrest.reputation;
     // Like the bribe, the fine can't take more than you have (#1277)
-    const charged = Math.max(0, Math.min(fine, Math.floor(game.gameState.money || 0)));
+    const charged = arrest.charged;
     game.gameState.money -= charged;
 
     const lawyerNote = lawyerTier
@@ -410,7 +409,7 @@ export function handleArrest(game, reason) {
  * Handle serving jail time
  */
 export function handleServeJailTime(game) {
-    if (game.gameState.jailSentence <= 0) {
+    if (stockSentenceDone(Number(game.gameState.jailSentence))) {
         game.showToast("You are free to go!", 'success');
         game.screenManager.showScreen('screen-game');
         return;
@@ -421,7 +420,7 @@ export function handleServeJailTime(game) {
     game.gameState.crimeSystem?.serveJailDay?.();
     document.getElementById('jail-time-left').textContent = `${game.gameState.jailSentence} ${game.gameState.jailSentence === 1 ? "day" : "days"}`;
 
-    if (game.gameState.jailSentence <= 0) {
+    if (stockSentenceDone(Number(game.gameState.jailSentence))) {
         game.showToast("You served your time.", 'info');
         game.screenManager.showScreen('screen-game');
     }
@@ -432,18 +431,18 @@ export function handleServeJailTime(game) {
  */
 export function handleBribeGuard(game) {
     // Same guard as handleServeJailTime (#2232)
-    if (!(game.gameState.jailSentence > 0)) {
+    if (!stockInJail(Number(game.gameState.jailSentence))) {
         game.showToast("You're not in jail!", 'info');
         game.screenManager?.showScreen('screen-game');
         return;
     }
-    if (game.gameState.money < 5000) {
+    if (!stockCanBribe(Number(game.gameState.money))) {
         game.showToast("Not enough money!", 'error');
         return;
     }
 
-    game.gameState.money -= 5000;
-    const success = Math.random() > 0.5;
+    game.gameState.money -= BRIBE_COST;
+    const success = stockBribeWorks(Math.random());
 
     if (success) {
         game.gameState.jailSentence = 0;
@@ -451,7 +450,7 @@ export function handleBribeGuard(game) {
         game.screenManager.showScreen('screen-game');
         game.characterStats.modifyEthics(-10);
     } else {
-        game.gameState.jailSentence += 7;
+        game.gameState.jailSentence += BRIBE_FAIL_DAYS;
         game.showToast("Bribe failed! Sentence extended.", 'error');
         document.getElementById('jail-time-left').textContent = `${game.gameState.jailSentence} ${game.gameState.jailSentence === 1 ? "day" : "days"}`;
     }
