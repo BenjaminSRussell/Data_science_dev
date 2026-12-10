@@ -7,15 +7,12 @@
  */
 
 import { LPC_SHEET_URLS, lpcSheet } from '../../assets/AssetManager.js';
+import { visualMilestoneReached, visualTotalSkillPoints, visualCurrentTier, visualBackdrop } from '../../wasm/core.js';
+
+// Milestones reached, skill points, the current tier and backdrop numbers come from Rust/WASM
+// (crates/ds-core/src/visual_progression.rs); this file keeps the table, sprites, DOM and saves.
 
 const TIER_ORDER = ['basic', 'mid', 'premium'];
-
-/** Index into each location's generated backdrop set (00–09 all exist). */
-const TIER_BACKDROP_INDEX = {
-    basic: '00',
-    mid: '04',
-    premium: '09'
-};
 
 /**
  * Show one frame of a tier sheet on a marker. LPC sheets are 13×21
@@ -95,7 +92,7 @@ export class VisualProgressionSystem {
 
             const currentValue = stats[milestone.type] || 0;
 
-            if (currentValue >= milestone.threshold) {
+            if (visualMilestoneReached(Number(currentValue), milestone.threshold)) {
                 milestone.unlocked = true;
                 this.unlockTier(milestone.tier);
                 unlockedMilestone = unlockedMilestone || milestoneId;
@@ -147,7 +144,7 @@ export class VisualProgressionSystem {
         // Total skills from the real CharacterStats (gameState.stats never existed) (#2082)
         const allStats = this.gameState.characterStats?.getAllStats?.();
         if (Array.isArray(allStats)) {
-            stats.totalSkills = allStats.reduce((sum, s) => sum + Math.max(0, (Number(s.value) || 0) - 10), 0);
+            stats.totalSkills = visualTotalSkillPoints(allStats.map(s => Number(s.value)));
         }
         
         return stats;
@@ -173,13 +170,7 @@ export class VisualProgressionSystem {
      * Update current tier (highest unlocked)
      */
     updateCurrentTier() {
-        if (this.unlockedTiers.includes('premium')) {
-            this.currentTier = 'premium';
-        } else if (this.unlockedTiers.includes('mid')) {
-            this.currentTier = 'mid';
-        } else {
-            this.currentTier = 'basic';
-        }
+        this.currentTier = TIER_ORDER[visualCurrentTier(this.unlockedTiers.includes('mid'), this.unlockedTiers.includes('premium'))];
     }
     
     /**
@@ -405,8 +396,7 @@ export class VisualProgressionSystem {
      */
     getBackgroundUrl(locationId) {
         if (!locationId) return null;
-        const tier = TIER_BACKDROP_INDEX[this.currentTier] ? this.currentTier : 'basic';
-        const index = TIER_BACKDROP_INDEX[tier];
+        const index = String(visualBackdrop(TIER_ORDER.indexOf(this.currentTier))).padStart(2, '0');
         return `/assets/backgrounds/locations/${locationId}/${locationId}_backdrop_${index}.png`;
     }
     
