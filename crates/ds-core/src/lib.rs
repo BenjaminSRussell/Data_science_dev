@@ -52,6 +52,7 @@ pub mod map_block;
 pub mod map_building;
 pub mod map_feature_count;
 pub mod map_grid;
+pub mod map_unlocks;
 pub mod map_road;
 pub mod map_route_slots;
 pub mod news;

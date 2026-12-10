@@ -5,6 +5,8 @@
  * map's locations into the world map and brings companions along.
  */
 
+import { mapMidUnlockMet, mapEndUnlockMet, mapFollowCandidate, mapWillFollow } from '../wasm/core.js';
+
 export class MapProgressionSystem {
     constructor(gameState) {
         this.gameState = gameState;
@@ -84,7 +86,7 @@ export class MapProgressionSystem {
         // Check mid-game map
         if (!this.unlockedMaps.includes('mid_game') && this.mapData.mid_game?.unlockRequirement) {
             const req = this.mapData.mid_game.unlockRequirement;
-            if (days >= (req.days || 0) && reputation >= (req.reputation || 0)) {
+            if (mapMidUnlockMet(Number(days), Number(reputation), req.days || 0, req.reputation || 0)) {
                 this.unlockMap('mid_game');
                 return {
                     unlocked: true,
@@ -97,7 +99,7 @@ export class MapProgressionSystem {
         // Check end-game map
         if (!this.unlockedMaps.includes('end_game') && this.mapData.end_game?.unlockRequirement) {
             const req = this.mapData.end_game.unlockRequirement;
-            if (days >= (req.days || 0) && reputation >= (req.reputation || 0) && money >= (req.money || 0)) {
+            if (mapEndUnlockMet(Number(days), Number(reputation), Number(money), req.days || 0, req.reputation || 0, req.money || 0)) {
                 this.unlockMap('end_game');
                 return {
                     unlocked: true,
@@ -297,11 +299,11 @@ export class MapProgressionSystem {
             const relationship = npcManager?.getRelationship(npc.id) || 0;
 
             // NPCs with high relationship might follow
-            if (relationship > 70) {
+            if (mapFollowCandidate(Number(relationship))) {
                 followingNPCs.push({
                     npc,
                     relationship,
-                    willFollow: relationship > 85 || npc.type === 'romance'
+                    willFollow: mapWillFollow(Number(relationship), npc.type === 'romance')
                 });
             }
         });

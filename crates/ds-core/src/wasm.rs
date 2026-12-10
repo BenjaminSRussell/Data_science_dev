@@ -2189,3 +2189,23 @@ pub fn edu_exam_percent_wasm(score: f64, total: f64) -> f64 {
 pub fn edu_exam_passed_wasm(score: f64, total: f64) -> bool {
     crate::education::exam_passed(score, total)
 }
+
+#[wasm_bindgen(js_name = mapMidUnlockMet)]
+pub fn map_mid_unlock_met_wasm(days: f64, reputation: f64, req_days: f64, req_reputation: f64) -> bool {
+    crate::map_unlocks::mid_unlock_met(days, reputation, req_days, req_reputation)
+}
+
+#[wasm_bindgen(js_name = mapEndUnlockMet)]
+pub fn map_end_unlock_met_wasm(days: f64, reputation: f64, money: f64, req_days: f64, req_reputation: f64, req_money: f64) -> bool {
+    crate::map_unlocks::end_unlock_met(days, reputation, money, req_days, req_reputation, req_money)
+}
+
+#[wasm_bindgen(js_name = mapFollowCandidate)]
+pub fn map_follow_candidate_wasm(relationship: f64) -> bool {
+    crate::map_unlocks::follows_candidate(relationship)
+}
+
+#[wasm_bindgen(js_name = mapWillFollow)]
+pub fn map_will_follow_wasm(relationship: f64, is_romance: bool) -> bool {
+    crate::map_unlocks::will_follow(relationship, is_romance)
+}
