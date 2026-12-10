@@ -2576,3 +2576,18 @@ pub fn npc_ethics_blocks_wasm(ethics: f64, required: f64) -> bool {
 pub fn npc_net_worth_wasm(money: f64, savings: f64, portfolio: f64, loan: f64) -> f64 {
     crate::npc_unlock::net_worth(money, savings, portfolio, loan)
 }
+
+#[wasm_bindgen(js_name = npcChoiceUnlocked)]
+pub fn npc_choice_unlocked_wasm(relationship: f64, required: f64) -> bool {
+    crate::npc_choice::choice_unlocked(relationship, required)
+}
+
+#[wasm_bindgen(js_name = npcChoiceXpAmount)]
+pub fn npc_choice_xp_amount_wasm(amount: f64) -> f64 {
+    crate::npc_choice::choice_xp_amount(amount)
+}
+
+#[wasm_bindgen(js_name = npcChoiceStatGrantApplies)]
+pub fn npc_choice_stat_grant_applies_wasm(amount: f64) -> bool {
+    crate::npc_choice::choice_stat_grant_applies(amount)
+}
