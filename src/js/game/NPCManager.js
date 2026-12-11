@@ -7,6 +7,7 @@ import { npcNetWorth, npcEthicsBlocks } from '../wasm/core.js';
 import { npcRelationshipClamp, npcRelationshipApplied, npcRelationshipCarry, npcCarryAtBound, npcGiftGain } from '../wasm/core.js';
 import { getNPCImage, getNPCFallback } from '../utils/NPCImageMapper.js';
 import { dialogueTreeSystem } from './dialogue/DialogueTreeSystem.js';
+import { npcPayoutRewarding, npcPayoutStripped, npcHistoryShouldTrim } from '../wasm/core.js';
 import { conversationSituation, SOCIAL_REACTION_ACTIONS } from './RealisticDialogueSystem.js';
 import { relationshipStage } from '../data/relationshipStages.js';
 import { relationshipFeature } from './settings/GameplaySettings.js';
@@ -1831,8 +1832,9 @@ export class NPCManager {
      * @returns {object} the effects to apply
      */
     limitRepeatPayout(npcId, choice, effects) {
-        const rewarding = (Number(effects.money) > 0) || (Number(effects.reputation) > 0) ||
-            Boolean(effects.xp) || (Number(effects.relationship) > 0);
+        // The rewarding test and the strip decision come from Rust/WASM (npc_payouts.rs)
+        const rewarding = npcPayoutRewarding(Number(effects.money), Number(effects.reputation),
+            Boolean(effects.xp), Number(effects.relationship));
         if (!rewarding) return effects;
         const strip = () => {
             if (Number(effects.money) > 0) delete effects.money;
@@ -1843,13 +1845,15 @@ export class NPCManager {
             return effects;
         };
         const flags = this.getNPCFlags(npcId);
-        if (effects.flag) return flags[effects.flag] ? strip() : effects;
+        const today = Number(this.gameState.timeManager?.totalDays ?? 0);
+        if (effects.flag) {
+            return npcPayoutStripped(true, Boolean(flags[effects.flag]), undefined, today) ? strip() : effects;
+        }
 
         const state = this.getNPCState(npcId);
         if (!state.payouts || typeof state.payouts !== 'object') state.payouts = {};
-        const today = this.gameState.timeManager?.totalDays ?? 0;
         const key = `${this.currentConversation?.currentNode || state.currentNode || 'root'}:${choice.text}`;
-        if (state.payouts[key] === today) return strip();
+        if (npcPayoutStripped(false, false, state.payouts[key], today)) return strip();
         state.payouts[key] = today;
         return effects;
     }
@@ -1882,11 +1886,11 @@ export class NPCManager {
         const day = this.gameState.timeManager?.totalDays ?? 0;
         if (!this.interactionHistory[npcId]) this.interactionHistory[npcId] = [];
         this.interactionHistory[npcId].push({ day, text });
-        if (this.interactionHistory[npcId].length > 20) this.interactionHistory[npcId].shift();
+        if (npcHistoryShouldTrim(this.interactionHistory[npcId].length)) this.interactionHistory[npcId].shift();
         const state = this.getNPCState(npcId);
         if (!Array.isArray(state.history)) state.history = [];
         state.history.push(text);
-        if (state.history.length > 20) state.history.shift();
+        if (npcHistoryShouldTrim(state.history.length)) state.history.shift();
     }
 
     /**

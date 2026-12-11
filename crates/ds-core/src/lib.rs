@@ -50,6 +50,8 @@ pub mod library;
 pub mod library_rank;
 pub mod map_feature_count;
 pub mod map_helpers;
+pub mod npc_history;
+pub mod npc_payouts;
 pub mod map_route_slots;
 pub mod narrative_clarity;
 pub mod news;
