@@ -2541,3 +2541,28 @@ pub fn map_vehicle_sale_price_wasm(price: f64) -> f64 {
 pub fn map_grid_percent_wasm(value: f64, grid_size: f64) -> f64 {
     crate::map_helpers::grid_percent(value, grid_size)
 }
+
+#[wasm_bindgen(js_name = npcRelationshipClamp)]
+pub fn npc_relationship_clamp_wasm(v: f64) -> f64 {
+    crate::npc_relationship::relationship_clamp(v)
+}
+
+#[wasm_bindgen(js_name = npcRelationshipApplied)]
+pub fn npc_relationship_applied_wasm(exact: f64) -> f64 {
+    crate::npc_relationship::relationship_applied(exact)
+}
+
+#[wasm_bindgen(js_name = npcRelationshipCarry)]
+pub fn npc_relationship_carry_wasm(exact: f64, applied: f64) -> f64 {
+    crate::npc_relationship::relationship_carry(exact, applied)
+}
+
+#[wasm_bindgen(js_name = npcCarryAtBound)]
+pub fn npc_carry_at_bound_wasm(level: f64, carry: f64) -> f64 {
+    crate::npc_relationship::carry_at_bound(level, carry)
+}
+
+#[wasm_bindgen(js_name = npcGiftGain)]
+pub fn npc_gift_gain_wasm(base: f64, rel: f64) -> f64 {
+    crate::npc_relationship::gift_gain(base, rel)
+}

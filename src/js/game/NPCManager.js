@@ -3,6 +3,7 @@
  * Dynamic conversations based on relationship level and player choices
  */
 
+import { npcRelationshipClamp, npcRelationshipApplied, npcRelationshipCarry, npcCarryAtBound, npcGiftGain } from '../wasm/core.js';
 import { getNPCImage, getNPCFallback } from '../utils/NPCImageMapper.js';
 import { dialogueTreeSystem } from './dialogue/DialogueTreeSystem.js';
 import { conversationSituation, SOCIAL_REACTION_ACTIONS } from './RealisticDialogueSystem.js';
@@ -123,6 +124,11 @@ export const DEFAULT_PERSONALITY_TRAIT = { relationshipGain: 1.0, dialogueTone: 
 /**
  * Look up personality traits with a safe fallback for unknown personalities.
  */
+/** Gift gain after the progressive taper for the current relationship (Rust rule). */
+export function giftGainFor(baseGain, currentRel) {
+    return npcGiftGain(baseGain, currentRel);
+}
+
 export function getPersonalityTrait(personality) {
     return PERSONALITY_TRAITS[personality] || DEFAULT_PERSONALITY_TRAIT;
 }
@@ -1184,7 +1190,7 @@ export class NPCManager {
         this.relationships = {};
         for (const [id, value] of Object.entries(data.relationships || {})) {
             const v = Number(value);
-            this.relationships[id] = Number.isFinite(v) ? Math.max(0, Math.min(100, v)) : 0;
+            this.relationships[id] = Number.isFinite(v) ? npcRelationshipClamp(v) : 0;
         }
         this.npcStates = data.npcStates || {};
         this.interactionHistory = data.interactionHistory || {};
@@ -1405,17 +1411,14 @@ export class NPCManager {
         // losses symmetric (Math.floor used to erase small gains and amplify
         // small losses).
         const exact = amount * personality.relationshipGain + (this.relationshipCarry[npcId] || 0);
-        const applied = Math.trunc(exact);
-        this.relationshipCarry[npcId] = Math.round((exact - applied) * 1000) / 1000;
+        const applied = npcRelationshipApplied(exact);
+        this.relationshipCarry[npcId] = npcRelationshipCarry(exact, applied);
 
         const before = this.relationships[npcId] || 0;
-        this.relationships[npcId] = Math.max(0, Math.min(100, before + applied));
+        this.relationships[npcId] = npcRelationshipClamp(before + applied);
 
         // Don't bank progress past the 0/100 bounds
-        if ((this.relationships[npcId] === 100 && this.relationshipCarry[npcId] > 0) ||
-            (this.relationships[npcId] === 0 && this.relationshipCarry[npcId] < 0)) {
-            this.relationshipCarry[npcId] = 0;
-        }
+        this.relationshipCarry[npcId] = npcCarryAtBound(this.relationships[npcId], this.relationshipCarry[npcId]);
 
         const after = this.relationships[npcId];
         const appliedDelta = after - before;
@@ -1434,7 +1437,7 @@ export class NPCManager {
         const v = Number(value);
         if (!Number.isFinite(v)) return this.relationships[npcId] || 0;
         const before = this.relationships[npcId] || 0;
-        this.relationships[npcId] = Math.max(0, Math.min(100, Math.round(v)));
+        this.relationships[npcId] = npcRelationshipClamp(Math.round(v));
         this.relationshipCarry[npcId] = 0;
         const after = this.relationships[npcId];
         if (after !== before || cause) {
@@ -2029,9 +2032,7 @@ export class NPCManager {
 
         // Progressive relationship: Higher relationships get less gain (harder to maintain)
         const currentRel = this.relationships[npcId] || 0;
-        let adjustedGain = baseGain;
-        if (currentRel > 60) adjustedGain = Math.max(3, baseGain * 0.5);
-        if (currentRel > 85) adjustedGain = Math.max(2, baseGain * 0.3);
+        const adjustedGain = giftGainFor(baseGain, currentRel);
 
         const before = this.relationships[npcId] || 0;
         this.modifyRelationship(npcId, adjustedGain);
