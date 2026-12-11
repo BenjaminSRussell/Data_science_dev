@@ -6,6 +6,9 @@
 
 import { pickState, applyState } from '../utils/StateSerializer.js';
 import { decisionMadeInPhase } from './StorylineManager.js';
+import {
+    storyBeatRank, storyBeatRankIncreaseMet, storyBeatAtLeast, storyBeatAbsAtLeast, storyBeatJobGate
+} from '../wasm/core.js';
 
 export class StoryBeatsSystem {
     constructor(gameState) {
@@ -169,7 +172,7 @@ export class StoryBeatsSystem {
         this.updatePendingBeats();
         const phase = this.gameState.storylineManager?.storylinePhase;
         const current = new Set(this.getStoryBeatsForPhase(phase).map(b => b.id));
-        const rank = (b) => (b.required ? 0 : 2) + (current.has(b.id) ? 0 : 1);
+        const rank = (b) => storyBeatRank(Boolean(b.required), current.has(b.id));
         return [...this.pendingBeats].sort((a, b) => rank(a) - rank(b))[0] || null;
     }
 
@@ -185,27 +188,24 @@ export class StoryBeatsSystem {
             case 'job_obtained': {
                 // undefined used to count as having a job; condition:false
                 // means "has no job" (#1499)
-                return Boolean(this.gameState.currentJob) === (trigger.condition !== false);
+                return storyBeatJobGate(Boolean(this.gameState.currentJob), trigger.condition === false);
             }
             
             case 'task_completed': {
                 const taskCount = this.gameState.tasksCompleted || 0;
-                return taskCount >= (trigger.count || 1);
+                return storyBeatAtLeast(Number(taskCount), trigger.count || 1);
             }
             
             case 'rank_increase': {
                 // Both bounds apply when both are set (#1971); main.js uses
                 // this same check for promotion beats (#1498)
                 const currentRank = this.gameState.rankIndex || 0;
-                if (trigger.from === undefined && trigger.to === undefined) return false;
-                if (trigger.from !== undefined && !(currentRank > trigger.from)) return false;
-                if (trigger.to !== undefined && !(currentRank >= trigger.to)) return false;
-                return true;
+                return storyBeatRankIncreaseMet(Number(currentRank), trigger.from, trigger.to);
             }
             
             case 'rent_paid': {
                 // Count actual rent payments, not weeks elapsed (#1497)
-                return (Number(this.gameState.rentPaymentsMade) || 0) >= (trigger.week || 1);
+                return storyBeatAtLeast(Number(this.gameState.rentPaymentsMade) || 0, trigger.week || 1);
             }
             
             case 'npc_met': {
@@ -216,7 +216,7 @@ export class StoryBeatsSystem {
                 const metCount = Array.isArray(npcManager.metNPCs)
                     ? npcManager.metNPCs.length
                     : (npcManager.getMetNPCs?.() || []).length;
-                return metCount >= (trigger.count || 1);
+                return storyBeatAtLeast(metCount, trigger.count || 1);
             }
             
             case 'major_decision': {
@@ -230,24 +230,24 @@ export class StoryBeatsSystem {
             }
             
             case 'money_threshold': {
-                return (this.gameState.money || 0) >= (trigger.amount || 0);
+                return storyBeatAtLeast(Number(this.gameState.money || 0), trigger.amount || 0);
             }
             
             case 'reputation_threshold': {
-                return (this.gameState.reputation || 0) >= (trigger.amount || 0);
+                return storyBeatAtLeast(Number(this.gameState.reputation || 0), trigger.amount || 0);
             }
             
             case 'ethics_extreme': {
                 const characterStats = this.gameState.characterStats;
                 if (!characterStats) return false;
                 const ethics = Number(characterStats.ethics) || 0;
-                return Math.abs(ethics) >= (trigger.threshold || 30);
+                return storyBeatAbsAtLeast(ethics, trigger.threshold || 30);
             }
             
             case 'days_threshold': {
                 const timeMgr = this.gameState.timeManager;
                 if (!timeMgr) return false;
-                return (timeMgr.totalDays || 0) >= (trigger.days || 180);
+                return storyBeatAtLeast(Number(timeMgr.totalDays || 0), trigger.days || 180);
             }
             
             default:

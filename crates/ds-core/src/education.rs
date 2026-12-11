@@ -315,6 +315,25 @@ pub fn required_correct(total: f64) -> f64 {
     }
 }
 
+/// Exam percentage as finishExam shows it: Math.round((score / total) * 100), or 0 for an empty exam.
+/// Math.round rounds halves up, so the result is `floor(x)` plus one when the fraction is at least 0.5.
+pub fn exam_percent(score: f64, total: f64) -> f64 {
+    if !(total > 0.0) {
+        return 0.0;
+    }
+    let x = (score / total) * 100.0;
+    if !x.is_finite() {
+        return x;
+    }
+    let floor = x.floor();
+    if x - floor >= 0.5 { floor + 1.0 } else { floor }
+}
+
+/// Pass decision in finishExam: a non-empty exam where the correct count reaches `required_correct`.
+pub fn exam_passed(score: f64, total: f64) -> bool {
+    total > 0.0 && score >= required_correct(total)
+}
+
 #[derive(Debug, PartialEq)]
 pub enum EnrollError {
     Completed,
@@ -404,6 +423,24 @@ pub fn normalize_completed(ids: &[String]) -> Vec<String> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn exam_percent_matches_math_round() {
+        assert_eq!(exam_percent(1.0, 2.0), 50.0);
+        assert_eq!(exam_percent(1.0, 8.0), 13.0); // 12.5 rounds up, as Math.round does
+        assert_eq!(exam_percent(0.0, 0.0), 0.0);
+        assert_eq!(exam_percent(3.0, 3.0), 100.0);
+        assert_eq!(exam_percent(2.0, 3.0), 67.0); // 66.67
+    }
+
+    #[test]
+    fn exam_pass_needs_a_non_empty_exam_and_the_required_count() {
+        assert!(!exam_passed(0.0, 0.0));
+        assert!(exam_passed(3.0, 3.0));
+        let need = required_correct(10.0);
+        assert!(exam_passed(need, 10.0));
+        assert!(!exam_passed(need - 1.0, 10.0));
+    }
+
     use super::*;
 
     fn list(ids: &[&str]) -> Vec<String> {

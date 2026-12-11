@@ -2154,3 +2154,58 @@ pub fn gameplay_clamp_setting_wasm(value: f64, min: f64, max: f64) -> f64 {
 pub fn npc_round_gift_gain_wasm(gain: f64) -> f64 {
     crate::npc_gift::round_gift_gain(gain)
 }
+
+#[wasm_bindgen(js_name = storyBeatRankIncreaseMet)]
+pub fn story_beat_rank_increase_met_wasm(current: f64, from: Option<f64>, to: Option<f64>) -> bool {
+    crate::story_beats::rank_increase_met(current, from, to)
+}
+
+#[wasm_bindgen(js_name = storyBeatAtLeast)]
+pub fn story_beat_at_least_wasm(value: f64, threshold: f64) -> bool {
+    crate::story_beats::at_least(value, threshold)
+}
+
+#[wasm_bindgen(js_name = storyBeatAbsAtLeast)]
+pub fn story_beat_abs_at_least_wasm(value: f64, threshold: f64) -> bool {
+    crate::story_beats::abs_at_least(value, threshold)
+}
+
+#[wasm_bindgen(js_name = storyBeatJobGate)]
+pub fn story_beat_job_gate_wasm(has_job: bool, condition_is_false: bool) -> bool {
+    crate::story_beats::job_gate(has_job, condition_is_false)
+}
+
+#[wasm_bindgen(js_name = storyBeatRank)]
+pub fn story_beat_rank_wasm(required: bool, in_current_phase: bool) -> u8 {
+    crate::story_beats::beat_rank(required, in_current_phase)
+}
+
+#[wasm_bindgen(js_name = eduExamPercent)]
+pub fn edu_exam_percent_wasm(score: f64, total: f64) -> f64 {
+    crate::education::exam_percent(score, total)
+}
+
+#[wasm_bindgen(js_name = eduExamPassed)]
+pub fn edu_exam_passed_wasm(score: f64, total: f64) -> bool {
+    crate::education::exam_passed(score, total)
+}
+
+#[wasm_bindgen(js_name = mapMidUnlockMet)]
+pub fn map_mid_unlock_met_wasm(days: f64, reputation: f64, req_days: f64, req_reputation: f64) -> bool {
+    crate::map_unlocks::mid_unlock_met(days, reputation, req_days, req_reputation)
+}
+
+#[wasm_bindgen(js_name = mapEndUnlockMet)]
+pub fn map_end_unlock_met_wasm(days: f64, reputation: f64, money: f64, req_days: f64, req_reputation: f64, req_money: f64) -> bool {
+    crate::map_unlocks::end_unlock_met(days, reputation, money, req_days, req_reputation, req_money)
+}
+
+#[wasm_bindgen(js_name = mapFollowCandidate)]
+pub fn map_follow_candidate_wasm(relationship: f64) -> bool {
+    crate::map_unlocks::follows_candidate(relationship)
+}
+
+#[wasm_bindgen(js_name = mapWillFollow)]
+pub fn map_will_follow_wasm(relationship: f64, is_romance: bool) -> bool {
+    crate::map_unlocks::will_follow(relationship, is_romance)
+}
