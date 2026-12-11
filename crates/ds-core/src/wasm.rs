@@ -2521,3 +2521,13 @@ pub fn dialogue_tree_terms_wasm() -> Vec<f64> {
     use crate::dialogue_tree::*;
     vec![MAX_CACHE as f64, TIER_LEVELS[1]]
 }
+
+#[wasm_bindgen(js_name = saveIsNewerThanSupported)]
+pub fn save_is_newer_than_supported_wasm(version: f64, supported: f64) -> bool {
+    crate::save_version::is_newer_than_supported(version, supported)
+}
+
+#[wasm_bindgen(js_name = saveStepsToCurrent)]
+pub fn save_steps_to_current_wasm(version: f64, supported: f64) -> f64 {
+    crate::save_version::steps_to_current(version, supported)
+}

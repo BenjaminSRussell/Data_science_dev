@@ -71,6 +71,7 @@ pub mod romance;
 pub mod romance_date;
 pub mod romance_milestones;
 pub mod romance_project;
+pub mod save_version;
 pub mod scorer;
 pub mod stage_percent;
 pub mod std_random;
