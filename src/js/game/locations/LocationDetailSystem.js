@@ -6,6 +6,7 @@
 
 
 import { SLOTS_PER_DAY, TIME_SLOTS } from '../TimeManager.js';
+import { locationSlotsAtLeastOne, locationEnergyCost, locationMoneyDebit } from '../../wasm/core.js';
 import { LICENSES } from '../LegalSystem.js';
 import { relationshipFeature } from '../settings/GameplaySettings.js';
 
@@ -43,28 +44,21 @@ function finiteNumber(value) {
     return Number.isFinite(n) ? n : null;
 }
 
-function slotsAtLeastOne(value, fallback) {
-    const n = finiteNumber(value);
-    if (n !== null && n >= 1) return Math.floor(n);
-    const f = finiteNumber(fallback);
-    if (f !== null && f >= 1) return Math.floor(f);
-    return 1;
+// null (absent or non-finite) becomes NaN, which the Rust rule reads as absent
+const asRustNumber = (v) => (v === null ? NaN : v);
+
+export function slotsAtLeastOne(value, fallback) {
+    return locationSlotsAtLeastOne(asRustNumber(finiteNumber(value)), asRustNumber(finiteNumber(fallback)));
 }
 
-function energyCostOf(value, fallback) {
-    const n = finiteNumber(value);
-    if (n !== null && n >= 0) return Math.floor(n);
-    const f = finiteNumber(fallback);
-    if (f !== null && f >= 0) return Math.floor(f);
-    return 0;
+export function energyCostOf(value, fallback) {
+    return locationEnergyCost(asRustNumber(finiteNumber(value)), asRustNumber(finiteNumber(fallback)));
 }
 
-function moneyDebit(feature, effectMoney) {
+export function moneyDebit(feature, effectMoney) {
     const fromFeature = finiteNumber(feature?.moneyCost ?? (feature?.cost > 0 ? feature.cost : null));
-    if (fromFeature !== null && fromFeature !== 0) return -Math.abs(fromFeature);
     const fromEffect = finiteNumber(effectMoney);
-    if (fromEffect !== null && fromEffect < 0) return fromEffect;
-    return 0;
+    return locationMoneyDebit(asRustNumber(fromFeature), asRustNumber(fromEffect));
 }
 
 function slotIndex(value) {

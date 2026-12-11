@@ -2531,3 +2531,18 @@ pub fn save_is_newer_than_supported_wasm(version: f64, supported: f64) -> bool {
 pub fn save_steps_to_current_wasm(version: f64, supported: f64) -> f64 {
     crate::save_version::steps_to_current(version, supported)
 }
+
+#[wasm_bindgen(js_name = locationSlotsAtLeastOne)]
+pub fn location_slots_at_least_one_wasm(value: f64, fallback: f64) -> f64 {
+    crate::location_detail::slots_at_least_one(value, fallback)
+}
+
+#[wasm_bindgen(js_name = locationEnergyCost)]
+pub fn location_energy_cost_wasm(value: f64, fallback: f64) -> f64 {
+    crate::location_detail::energy_cost_of(value, fallback)
+}
+
+#[wasm_bindgen(js_name = locationMoneyDebit)]
+pub fn location_money_debit_wasm(feature_cost: f64, effect_money: f64) -> f64 {
+    crate::location_detail::money_debit(feature_cost, effect_money)
+}
