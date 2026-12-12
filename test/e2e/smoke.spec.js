@@ -1663,3 +1663,18 @@ test('Mood boost energy cap runs through the Rust/WASM rule', async ({ page }) =
     expect(r).toEqual({ room: 60, capped: 100 });
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('Breakdown answer window clamp runs through the Rust/WASM rule', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return { low: core.breakdownClampQte(2, 3, 30), mid: core.breakdownClampQte(12.5, 3, 30), high: core.breakdownClampQte(45, 3, 30) };
+    });
+    expect(r).toEqual({ low: 3, mid: 12.5, high: 30 });
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});
