@@ -1,19 +1,27 @@
 /**
  * BankSystem - Handles savings, loans, and interest
+ *
+ * The rules are Rust (crates/ds-core/src/bank.rs). This class keeps the
+ * game-state object (it owns the data until the store moves to Rust), adds
+ * dates to transaction history and builds the player-facing messages.
  */
 
-import { ValidationUtils } from '../utils/ValidationUtils.js';
+import * as core from '../wasm/core.js';
 
-export const CREDIT_SCORE_MIN = 300;
-export const CREDIT_SCORE_MAX = 850;
-export const DEFAULT_CREDIT_SCORE = 500;
-// A loan with no repayment for this many consecutive weeks is in default (#247)
-export const DEFAULT_AFTER_WEEKS = 4;
+export const [CREDIT_SCORE_MIN, CREDIT_SCORE_MAX, DEFAULT_CREDIT_SCORE, DEFAULT_AFTER_WEEKS] = core.bankConstants();
 
-// isPositive treats Infinity as positive; a spendable amount must also be finite.
-function isSpendableAmount(amount) {
-    return ValidationUtils.isPositive(amount) && Number.isFinite(amount);
-}
+const ERROR_MESSAGES = {
+    invalid_amount: 'Invalid amount',
+    insufficient_funds: 'Insufficient funds',
+    insufficient_savings: 'Insufficient savings',
+    no_bank: 'Bank system not initialized',
+    no_loan: 'No active loan'
+};
+
+// Only real numbers can be spent; anything else is an invalid amount
+const asAmount = (amount) => (typeof amount === 'number' ? amount : NaN);
+
+const BANK_FIELDS = ['savings', 'loan', 'creditScore', 'repaidThisWeek', 'missedWeeks', 'defaulted'];
 
 export class BankSystem {
     constructor(gameState) {
@@ -32,18 +40,63 @@ export class BankSystem {
         }
     }
 
+    /** The fields the Rust rules read, coerced like the original arithmetic did */
+    snapshot() {
+        const gs = this.gameState;
+        const bank = gs.bank;
+        return {
+            hasBank: !!bank,
+            money: Number(gs.money),
+            reputation: Number(gs.reputation),
+            savings: Number(bank?.savings),
+            loan: Number(bank?.loan),
+            loanInterestRate: Number(bank?.loanInterestRate),
+            savingsInterestRate: Number(bank?.savingsInterestRate),
+            creditScore: Number(bank?.creditScore),
+            repaidThisWeek: !!bank?.repaidThisWeek,
+            missedWeeks: Number(bank?.missedWeeks),
+            defaulted: !!bank?.defaulted
+        };
+    }
+
+    /** Write a Rust outcome back: patched fields, then logged transactions */
+    apply(outcome) {
+        const gs = this.gameState;
+        const { patch } = outcome;
+        const stored = { savings: gs.bank?.savings, loan: gs.bank?.loan };
+        if ('money' in patch) gs.money = patch.money;
+        if ('reputation' in patch) gs.reputation = patch.reputation;
+        for (const key of BANK_FIELDS) {
+            if (key in patch) gs.bank[key] = patch[key];
+        }
+        for (const t of outcome.transactions) {
+            // A balance the operation hadn't written yet is the stored value as-is
+            const savingsBalance = 'savingsBalance' in t ? t.savingsBalance : stored.savings;
+            const loanBalance = 'loanBalance' in t ? t.loanBalance : stored.loan;
+            this.recordTransaction({
+                type: t.type,
+                amount: t.amount,
+                balance: t.isLoan ? loanBalance : savingsBalance,
+                savingsBalance,
+                loanBalance
+            });
+        }
+        return outcome;
+    }
+
+    failure(outcome) {
+        if (outcome.error === 'limit_exceeded') {
+            return { success: false, message: `Loan limit exceeded (you can borrow up to $${outcome.available.toLocaleString()} more)` };
+        }
+        return { success: false, message: ERROR_MESSAGES[outcome.error] };
+    }
+
     /**
      * Deposit money into savings
      */
     deposit(amount) {
-        if (!isSpendableAmount(amount)) return { success: false, message: "Invalid amount" };
-        if (this.gameState.money < amount) return { success: false, message: "Insufficient funds" };
-        if (!this.gameState.bank) return { success: false, message: "Bank system not initialized" };
-
-        this.gameState.money -= amount;
-        this.gameState.bank.savings += amount;
-        this.logTransaction('Deposit', amount);
-
+        const o = this.apply(core.bankDeposit(this.snapshot(), asAmount(amount)));
+        if (o.error) return this.failure(o);
         return { success: true, message: `Deposited $${amount}`, newBalance: this.gameState.bank.savings };
     }
 
@@ -51,14 +104,8 @@ export class BankSystem {
      * Withdraw money from savings
      */
     withdraw(amount) {
-        if (!isSpendableAmount(amount)) return { success: false, message: "Invalid amount" };
-        if (!this.gameState.bank) return { success: false, message: "Bank system not initialized" };
-        if (this.gameState.bank.savings < amount) return { success: false, message: "Insufficient savings" };
-
-        this.gameState.bank.savings -= amount;
-        this.gameState.money += amount;
-        this.logTransaction('Withdrawal', -amount);
-
+        const o = this.apply(core.bankWithdraw(this.snapshot(), asAmount(amount)));
+        if (o.error) return this.failure(o);
         return { success: true, message: `Withdrew $${amount}`, newBalance: this.gameState.bank.savings };
     }
 
@@ -66,18 +113,8 @@ export class BankSystem {
      * Take out a loan
      */
     takeLoan(amount) {
-        if (!isSpendableAmount(amount)) return { success: false, message: "Invalid amount" };
-        if (!this.gameState.bank) return { success: false, message: "Bank system not initialized" };
-        // The limit caps total debt, not each individual loan (#938, #1693)
-        const available = this.getAvailableCredit();
-        if (amount > available) {
-            return { success: false, message: `Loan limit exceeded (you can borrow up to $${available.toLocaleString()} more)` };
-        }
-
-        this.gameState.bank.loan += amount;
-        this.gameState.money += amount;
-        this.logTransaction('Loan Taken', amount);
-
+        const o = this.apply(core.bankTakeLoan(this.snapshot(), asAmount(amount)));
+        if (o.error) return this.failure(o);
         return { success: true, message: `Loan taken: $${amount}` };
     }
 
@@ -85,31 +122,9 @@ export class BankSystem {
      * Repay loan
      */
     repayLoan(amount) {
-        if (!isSpendableAmount(amount)) return { success: false, message: "Invalid amount" };
-        if (!this.gameState.bank) return { success: false, message: "Bank system not initialized" };
-        if (this.gameState.bank.loan <= 0) return { success: false, message: "No active loan" };
-
-        // Only the amount actually owed has to be affordable (#1382)
-        const payment = Math.min(amount, this.gameState.bank.loan);
-        if (this.gameState.money < payment) return { success: false, message: "Insufficient funds" };
-
-        this.gameState.money -= payment;
-        this.gameState.bank.loan -= payment;
-        this.gameState.bank.repaidThisWeek = true;
-        this.gameState.bank.missedWeeks = 0;
-        this.logTransaction('Loan Repayment', -payment);
-
-        // Repaying builds credit; paying the loan off builds more (#243, #1690)
-        let creditGain = 5;
-        let message = `Repaid $${payment} of loan`;
-        if (this.gameState.bank.loan <= 0) {
-            this.gameState.bank.loan = 0;
-            this.gameState.bank.defaulted = false;
-            creditGain = 25;
-            message = `Loan paid off! ($${payment})`;
-        }
-        this.adjustCreditScore(creditGain);
-
+        const o = this.apply(core.bankRepayLoan(this.snapshot(), asAmount(amount)));
+        if (o.error) return this.failure(o);
+        const message = o.paidOff ? `Loan paid off! ($${o.payment})` : `Repaid $${o.payment} of loan`;
         return { success: true, message, creditScore: this.gameState.bank.creditScore };
     }
 
@@ -117,53 +132,12 @@ export class BankSystem {
      * Calculate weekly interest
      */
     processWeeklyInterest() {
-        const results = {
-            savingsInterest: 0,
-            loanInterest: 0
-        };
-
+        const o = this.apply(core.bankProcessWeeklyInterest(this.snapshot()));
+        const results = { savingsInterest: o.savingsInterest, loanInterest: o.loanInterest };
         if (!this.gameState.bank) return results;
-
-        const bank = this.gameState.bank;
-
-        // Same rounding both ways, so tiny balances don't get a forced $1
-        // floor on loans and $0 on savings (#1692)
-        if (bank.savings > 0) {
-            results.savingsInterest = Math.round(bank.savings * bank.savingsInterestRate);
-            bank.savings += results.savingsInterest;
-            if (results.savingsInterest > 0) this.logTransaction('Savings Interest', results.savingsInterest);
-        }
-
-        if (bank.loan > 0) {
-            results.loanInterest = Math.round(bank.loan * bank.loanInterestRate);
-            bank.loan += results.loanInterest;
-            // Interest is now visible in the history (#1380)
-            if (results.loanInterest > 0) this.logTransaction('Loan Interest', results.loanInterest);
-
-            // Missed weeks hurt credit; a long run without paying is a default (#247, #1690)
-            if (bank.repaidThisWeek) {
-                bank.missedWeeks = 0;
-            } else {
-                bank.missedWeeks = (bank.missedWeeks || 0) + 1;
-                this.adjustCreditScore(-10);
-                results.missedWeeks = bank.missedWeeks;
-                if (bank.missedWeeks >= DEFAULT_AFTER_WEEKS && !bank.defaulted) {
-                    bank.defaulted = true;
-                    this.adjustCreditScore(-100);
-                    this.gameState.reputation = Math.max(0, (this.gameState.reputation || 0) - 20);
-                    this.logTransaction('Loan Default', 0);
-                    results.defaulted = true;
-                }
-            }
-        } else {
-            bank.missedWeeks = 0;
-        }
-        bank.repaidThisWeek = false;
-
-        // Interest can push debt past the borrowing limit; the player is then
-        // simply over-limit and can't borrow more until it's paid down (#1693)
-        results.overLimit = bank.loan > this.calculateMaxLoan();
-
+        if (o.missedWeeks !== undefined) results.missedWeeks = o.missedWeeks;
+        if (o.defaulted) results.defaulted = true;
+        results.overLimit = o.overLimit;
         return results;
     }
 
@@ -171,27 +145,14 @@ export class BankSystem {
      * Calculate max loan based on reputation and credit score
      */
     calculateMaxLoan() {
-        if (!this.gameState.bank) return 0;
-        
-        // Base $1000 + $100 per reputation point
-        const reputation = this.gameState.reputation || 0;
-        let limit = 1000 + (reputation * 100);
-
-        // Multiplier based on credit score; a missing/corrupt score falls back
-        // to the default instead of producing NaN (#1379)
-        const score = Number(this.gameState.bank.creditScore);
-        const creditScore = Number.isFinite(score) ? score : DEFAULT_CREDIT_SCORE;
-        const creditMultiplier = creditScore / DEFAULT_CREDIT_SCORE;
-
-        return Math.max(0, Math.floor(limit * creditMultiplier));
+        return core.bankMaxLoan(this.snapshot());
     }
 
     /**
      * How much more the player can borrow right now (limit minus current debt)
      */
     getAvailableCredit() {
-        if (!this.gameState.bank) return 0;
-        return Math.max(0, this.calculateMaxLoan() - (this.gameState.bank.loan || 0));
+        return core.bankAvailableCredit(this.snapshot());
     }
 
     /**
@@ -200,31 +161,36 @@ export class BankSystem {
     adjustCreditScore(delta) {
         const bank = this.gameState.bank;
         if (!bank) return 0;
-        const current = Number.isFinite(Number(bank.creditScore)) ? Number(bank.creditScore) : DEFAULT_CREDIT_SCORE;
-        bank.creditScore = Math.max(CREDIT_SCORE_MIN, Math.min(CREDIT_SCORE_MAX, current + delta));
+        bank.creditScore = core.bankAdjustCreditScore(this.snapshot(), Number(delta));
         return bank.creditScore;
     }
 
+    /** Log a transaction with the current balances */
     logTransaction(type, amount) {
-        if (!this.gameState.bank) return;
-        if (!this.gameState.bank.transactionHistory) {
-            this.gameState.bank.transactionHistory = [];
-        }
-        
-        const isLoanTransaction = type.startsWith('Loan');
-        this.gameState.bank.transactionHistory.unshift({
+        const bank = this.gameState.bank;
+        if (!bank) return;
+        this.recordTransaction({
+            type,
+            amount,
+            balance: type.startsWith('Loan') ? bank.loan : bank.savings,
+            savingsBalance: bank.savings,
+            loanBalance: bank.loan
+        });
+    }
+
+    /** Add a dated entry to the history (newest first, at most 20) */
+    recordTransaction({ type, amount, balance, savingsBalance, loanBalance }) {
+        const bank = this.gameState.bank;
+        if (!bank.transactionHistory) bank.transactionHistory = [];
+        bank.transactionHistory.unshift({
             date: new Date().toISOString(),
             day: this.gameState.timeManager?.totalDays || null,
             type,
             amount,
-            balance: isLoanTransaction ? this.gameState.bank.loan : this.gameState.bank.savings,
-            savingsBalance: this.gameState.bank.savings,
-            loanBalance: this.gameState.bank.loan
+            balance,
+            savingsBalance,
+            loanBalance
         });
-
-        // Keep history short
-        if (this.gameState.bank.transactionHistory.length > 20) {
-            this.gameState.bank.transactionHistory.pop();
-        }
+        if (bank.transactionHistory.length > 20) bank.transactionHistory.splice(20);
     }
 }

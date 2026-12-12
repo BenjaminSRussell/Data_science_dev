@@ -23,10 +23,11 @@ lint, production build, Playwright smoke test, full vitest suite with parity.
 | Area | Size | Plan | Status |
 |---|---|---|---|
 | `utils/dataFormat.js` | 50 lines | Rust `data_format` | **Ported** (PR 1) |
+| `game/BankSystem.js` | 230 lines | Rust `bank` (rules); JS keeps state object, dates, messages | **Ported** (PR 2) |
 | `utils/` (CommonUtils, ValidationUtils, StateSerializer, Positioning*) | ~1.3k lines | pure helpers → Rust; DOMUtils/Logger stay JS | next |
 | `helpers/` (Education, Map, NPC, Project, StockMarket) | ~2.6k lines | logic → Rust | planned |
 | `data/` (tasks, ranks, shop, locations, ...) | ~41.6k lines | static tables → Rust (serde) | planned |
-| `game/` systems (economy, bank, jobs, crime, education, ...) | ~36.8k lines, 121 files | rules/state → Rust, one system per PR | planned |
+| `game/` systems (economy, jobs, crime, education, ...) | ~36.8k lines, 121 files | rules/state → Rust, one system per PR | planned |
 | `store/`, `save/` | ~1.2k lines | state + serialization → Rust; IndexedDB I/O stays JS | planned |
 | `src/cpp` (old Emscripten core, unused by the game) | ~1k lines | port its tests to Rust, then delete | planned |
 | `ui/`, `charts/`, `audio/`, `camera/`, `effects/`, `visual/`, `characters/`, `assets/`, `dev/`, `interaction/`, `performance/`, `main.js` | rendering/DOM | stay JS (platform shell); pure calculations inside them move to Rust where found | — |
