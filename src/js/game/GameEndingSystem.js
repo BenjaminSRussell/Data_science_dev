@@ -6,10 +6,18 @@
 
 import { STATS } from './CharacterStats.js';
 import { RANKS } from '../data/ranks.js';
+import {
+    endingAtTop, endingSpeedrun, endingEarlyRetirement, endingEthics, endingMillionaire, endingEliteDistrict,
+    endingPerfectionist, endingCompanyOwner, endingResearchMaster, endingEducationMaster, endingHours,
+    endingTrackMarks, endingCompanyStaffTarget,
+} from '../wasm/core.js';
+
+// Each ending's condition, the marks and the ending hours come from Rust/WASM
+// (crates/ds-core/src/game_ending.rs); this file keeps the order, groups, texts and saves.
 
 export class GameEndingSystem {
     // Order matters: specific endings before the generic ones they imply
-    static COMPANY_STAFF_TARGET = 5;
+    static COMPANY_STAFF_TARGET = endingCompanyStaffTarget();
 
     static ENDING_GROUPS = {
         speedrun: 'top_rank',
@@ -48,15 +56,12 @@ export class GameEndingSystem {
      * every in-game day and before each ending check (#1134)
      */
     trackMarks() {
-        const money = Number(this.gameState?.money) || 0;
-        this.marks.peakMoney = Math.max(Number(this.marks.peakMoney) || 0, money);
-        if ((this.gameState?.rankIndex ?? 0) >= RANKS.length - 1) {
-            const ethics = this.getEthics();
-            if (Number.isFinite(ethics)) {
-                this.marks.topRankMaxEthics = this.marks.topRankMaxEthics == null ? ethics : Math.max(this.marks.topRankMaxEthics, ethics);
-                this.marks.topRankMinEthics = this.marks.topRankMinEthics == null ? ethics : Math.min(this.marks.topRankMinEthics, ethics);
-            }
-        }
+        const top = endingAtTop(Number(this.gameState?.rankIndex ?? 0), RANKS.length);
+        const marks = endingTrackMarks(Number(this.gameState?.money) || 0, Number(this.marks.peakMoney) || 0, top,
+            top ? this.getEthics() : NaN, this.marks.topRankMaxEthics ?? undefined, this.marks.topRankMinEthics ?? undefined);
+        this.marks.peakMoney = marks.peakMoney;
+        if (marks.topRankMaxEthics !== null) this.marks.topRankMaxEthics = marks.topRankMaxEthics;
+        if (marks.topRankMinEthics !== null) this.marks.topRankMinEthics = marks.topRankMinEthics;
     }
 
     /**
@@ -102,8 +107,7 @@ export class GameEndingSystem {
      * Check if player reached final rank
      */
     checkFinalRank() {
-        const maxRankIndex = RANKS.length - 1;
-        if (this.gameState.rankIndex >= maxRankIndex) {
+        if (endingAtTop(Number(this.gameState.rankIndex), RANKS.length)) {
             return {
                 type: 'final_rank',
                 title: 'Chief Data Officer',
@@ -119,7 +123,7 @@ export class GameEndingSystem {
      */
     checkMillionaire() {
         // Peak money counts: crossing $1M mid-week and spending it still earns it (#1134)
-        if (Math.max(Number(this.gameState.money) || 0, Number(this.marks?.peakMoney) || 0) >= 1000000) {
+        if (endingMillionaire(Number(this.gameState.money) || 0, Number(this.marks?.peakMoney) || 0)) {
             return {
                 type: 'millionaire',
                 title: 'Millionaire',
@@ -138,7 +142,7 @@ export class GameEndingSystem {
             const unlockedMaps = this.gameState.mapProgressionSystem.unlockedMaps || [];
             if (unlockedMaps.includes('end_game')) {
                 const days = this.gameState.timeManager?.totalDays || 0;
-                if (days >= 90) {
+                if (endingEliteDistrict(true, Number(days))) {
                     return {
                         type: 'elite_district',
                         title: 'Elite District Unlocked',
@@ -155,7 +159,7 @@ export class GameEndingSystem {
      * Check for 100 perfect scores
      */
     checkPerfectScores() {
-        if (this.gameState.perfectScores >= 100) {
+        if (endingPerfectionist(Number(this.gameState.perfectScores))) {
             return {
                 type: 'perfectionist',
                 title: 'Perfectionist',
@@ -172,7 +176,7 @@ export class GameEndingSystem {
     checkEarlyRetirement() {
         const days = this.gameState.timeManager?.totalDays || 0;
         const maxRankIndex = RANKS.length - 1;
-        if (days < 50 && this.gameState.rankIndex >= maxRankIndex) {
+        if (endingEarlyRetirement(Number(days), endingAtTop(Number(this.gameState.rankIndex), maxRankIndex + 1))) {
             return {
                 type: 'early_retirement',
                 title: 'Early Retirement',
@@ -189,7 +193,7 @@ export class GameEndingSystem {
     checkSpeedrun() {
         const days = this.gameState.timeManager?.totalDays || 0;
         const maxRankIndex = RANKS.length - 1;
-        if (days < 30 && this.gameState.rankIndex >= maxRankIndex) {
+        if (endingSpeedrun(Number(days), endingAtTop(Number(this.gameState.rankIndex), maxRankIndex + 1))) {
             return {
                 type: 'speedrun',
                 title: 'Speed Demon',
@@ -205,27 +209,23 @@ export class GameEndingSystem {
      */
     checkEthicsEnding() {
         const ethics = this.getEthics();
-        const maxRankIndex = RANKS.length - 1;
-        
-        if (this.gameState.rankIndex >= maxRankIndex) {
-            // Current value first; otherwise the extremes seen while at the top (#1134)
-            const high = Math.max(ethics, this.marks?.topRankMaxEthics ?? -Infinity);
-            const low = Math.min(ethics, this.marks?.topRankMinEthics ?? Infinity);
-            if (ethics >= 80 || (ethics > -50 && high >= 80)) {
-                return {
-                    type: 'ethical_leader',
-                    title: 'Ethical Leader',
-                    message: 'You\'ve reached the top while maintaining high ethical standards. A true leader!',
-                    showEnding: true
-                };
-            } else if (low <= -50) {
-                return {
-                    type: 'ruthless_climber',
-                    title: 'Ruthless Climber',
-                    message: 'You\'ve reached the top through any means necessary. Power at any cost!',
-                    showEnding: true
-                };
-            }
+        // Current value first; otherwise the extremes seen while at the top (#1134)
+        const kind = endingEthics(endingAtTop(Number(this.gameState.rankIndex), RANKS.length), ethics,
+            this.marks?.topRankMaxEthics ?? undefined, this.marks?.topRankMinEthics ?? undefined);
+        if (kind === 1) {
+            return {
+                type: 'ethical_leader',
+                title: 'Ethical Leader',
+                message: 'You\'ve reached the top while maintaining high ethical standards. A true leader!',
+                showEnding: true
+            };
+        } else if (kind === 2) {
+            return {
+                type: 'ruthless_climber',
+                title: 'Ruthless Climber',
+                message: 'You\'ve reached the top through any means necessary. Power at any cost!',
+                showEnding: true
+            };
         }
         return null;
     }
@@ -238,7 +238,7 @@ export class GameEndingSystem {
         // (InvestmentEcommerceSystem has no company API) (#1986, #854, #2357)
         const legal = this.gameState.legalSystem || this.gameState.mainGame?.legalSystem;
         const staff = Array.isArray(this.gameState.staff) ? this.gameState.staff.length : 0;
-        if (legal?.hasLicense?.('llc_registration') && staff >= GameEndingSystem.COMPANY_STAFF_TARGET) {
+        if (endingCompanyOwner(Boolean(legal?.hasLicense?.('llc_registration')), staff)) {
             return {
                 type: 'company_owner',
                 title: 'Company Owner',
@@ -256,7 +256,7 @@ export class GameEndingSystem {
         if (this.gameState.researchPaperSystem) {
             // Unlocked papers flagged isBreakthrough (#1986, #2026, #1322)
             const breakthroughPapers = this.gameState.researchPaperSystem?.getBreakthroughPapers?.() || [];
-            if (breakthroughPapers.length >= 3) {
+            if (endingResearchMaster(breakthroughPapers.length)) {
                 return {
                     type: 'research_master',
                     title: 'Research Master',
@@ -278,7 +278,7 @@ export class GameEndingSystem {
             const allDegrees = Object.values(degrees).every(d => d.acquired);
             const totalCourses = Object.keys(this.gameState.educationSystem?.courses || {}).length;
             
-            if (completedCourses.length >= totalCourses && allDegrees) {
+            if (endingEducationMaster(completedCourses.length, totalCourses, allDegrees)) {
                 return {
                     type: 'education_master',
                     title: 'Education Master',
@@ -334,8 +334,7 @@ export class GameEndingSystem {
         const elapsedHours = this.gameState.startTime
             ? Math.max(0, (Date.now() - this.gameState.startTime) / (1000 * 60 * 60))
             : 0;
-        const estimatedHours = (this.gameState.tasksCompleted || 0) * 0.2;
-        const hours = Math.floor(estimatedHours > 0 ? Math.min(elapsedHours, estimatedHours) : elapsedHours);
+        const hours = endingHours(elapsedHours, Number(this.gameState.tasksCompleted || 0));
         
         return {
             days: days,
