@@ -5,6 +5,7 @@
 //! only argument coercion that depends on JS semantics.
 
 pub mod bank;
+pub mod crime;
 pub mod data_format;
 pub mod data_generator;
 pub mod economy;

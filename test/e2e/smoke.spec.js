@@ -251,3 +251,38 @@ test('buying a home and collecting rent run through the Rust/WASM housing rules'
     expect(r.again).toBe(10250);
     expect(Number.isInteger(r.week)).toBe(true);
 });
+
+test('crimes, heat and investigations run through the Rust/WASM crime rules', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+    await page.evaluate(async () => { await window.game.startNewGame(); });
+    await page.waitForFunction(() => window.game.gameState?.crimeSystem, null, { timeout: 30_000 });
+    const r = await page.evaluate(() => {
+        const gs = window.game.gameState;
+        const crime = gs.crimeSystem;
+        const realRandom = Math.random;
+        try {
+            Object.assign(crime, { heat: 0, crimesCommitted: 0, isUnderInvestigation: false, investigationDays: 0 });
+            gs.money = 2000;
+            Math.random = () => 0.99; // the roll clears every risk
+            const hidden = crime.commitCrime('rathole', 1000);
+            const afterHide = { money: gs.money, heat: crime.heat, crimes: crime.crimesCommitted };
+            Math.random = () => 0; // the roll fails every risk
+            const caught = crime.commitCrime('fabricate_data');
+            const afterCaught = { heat: crime.heat, investigating: crime.isUnderInvestigation };
+            crime.heat = 90;
+            crime.triggerInvestigation();
+            const days = [crime.processDay(), crime.processDay(), crime.processDay()];
+            return { hidden, afterHide, caught, afterCaught, days, unknown: crime.commitCrime('arson') };
+        } finally {
+            Math.random = realRandom;
+        }
+    });
+    expect(r.hidden).toMatchObject({ success: true, profit: 200, heatGained: 10 });
+    expect(r.afterHide).toEqual({ money: 1200, heat: 10, crimes: 1 });
+    expect(r.caught).toMatchObject({ success: false, caught: true, heatGained: 60 });
+    expect(r.afterCaught).toEqual({ heat: 70, investigating: false });
+    // 90 heat cools 5/day: below 80 by the time the investigation is 3 days old, so no arrest
+    expect(r.days).toEqual([{}, {}, {}]);
+    expect(r.unknown).toEqual({ success: false, message: 'Unknown crime.' });
+});
