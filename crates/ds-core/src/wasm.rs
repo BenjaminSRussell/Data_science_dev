@@ -1914,3 +1914,8 @@ pub fn event_day_of_year_to_date(day_of_year: f64) -> Vec<f64> {
 pub fn event_next_recurring_day(month: f64, day: f64, from_day: f64) -> f64 {
     crate::event_calendar::next_recurring_day(month, day, from_day)
 }
+
+#[wasm_bindgen(js_name = eventNpcAvailable)]
+pub fn event_npc_available(key: &str, share: f64) -> bool {
+    crate::event_npc::npc_available(key, share)
+}

@@ -28,6 +28,7 @@ pub mod economy_system;
 pub mod education;
 pub mod environment;
 pub mod event_calendar;
+pub mod event_npc;
 pub mod game_state;
 pub mod hardware;
 pub mod housing;
