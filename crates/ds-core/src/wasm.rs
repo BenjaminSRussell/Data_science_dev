@@ -2579,3 +2579,8 @@ pub fn story_check_due_wasm(now: f64, last: f64, cooldown: f64) -> bool {
 pub fn story_decision_cooldown_wasm() -> f64 {
     crate::storyline::DECISION_COOLDOWN_MS
 }
+
+#[wasm_bindgen(js_name = mapBuildingStart)]
+pub fn map_building_start_wasm(origin: f64, block: f64, building: f64) -> f64 {
+    crate::map_building::building_start(origin, block, building)
+}
