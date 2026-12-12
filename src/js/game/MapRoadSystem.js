@@ -4,6 +4,8 @@
  * Defines main roads, secondary roads, local roads, and intersections
  */
 
+import { mapRoadWidthOffsets, mapRoadIntersectionType } from '../wasm/core.js';
+
 export class MapRoadSystem {
     static MAIN_SPACING = 10;
 
@@ -108,10 +110,7 @@ export class MapRoadSystem {
      */
     static widthOffsets(width) {
         const w = Math.max(1, Math.floor(Number(width) || 1));
-        const before = Math.floor((w - 1) / 2);
-        const offsets = [];
-        for (let o = -before; o < w - before; o++) offsets.push(o + 0); // +0 normalises -0
-        return offsets;
+        return Array.from(mapRoadWidthOffsets(w));
     }
 
     /**
@@ -169,20 +168,14 @@ export class MapRoadSystem {
     getIntersectionType(hRoad, vRoad) {
         // Horizontal road runs along Y=hy spanning [hx0,hx1]; vertical along X=vx spanning [vy0,vy1].
         // Road records store start/end as plain numbers along their own axis.
-        const hx0 = Math.min(hRoad.start, hRoad.end);
-        const hx1 = Math.max(hRoad.start, hRoad.end);
-        const hy = hRoad.position;
-        const vx = vRoad.position;
-        const vy0 = Math.min(vRoad.start, vRoad.end);
-        const vy1 = Math.max(vRoad.start, vRoad.end);
-        let arms = 0;
-        if (hx0 < vx) arms++;
-        if (hx1 > vx) arms++;
-        if (vy0 < hy) arms++;
-        if (vy1 > hy) arms++;
-        if (arms <= 1) return 'dead-end';
-        if (arms === 3) return 'T-junction';
-        return '4-way';
+        return mapRoadIntersectionType(
+            Math.min(hRoad.start, hRoad.end),
+            Math.max(hRoad.start, hRoad.end),
+            hRoad.position,
+            vRoad.position,
+            Math.min(vRoad.start, vRoad.end),
+            Math.max(vRoad.start, vRoad.end)
+        );
     }
 
     /**
