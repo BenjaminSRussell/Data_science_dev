@@ -6,6 +6,14 @@ import { OFFICES } from '../data/tycoonData.js';
 import { creativityBonus } from '../game/LibraryEffects.js';
 import { mountTierSprite } from '../game/visual/VisualProgressionSystem.js';
 import { AchievementSystem } from '../game/AchievementSystem.js';
+import {
+    projectTickAdvancesTime, projectBugFound, projectTickPower, projectCanPayTraining, projectOfficeUpgrade,
+    projectAiXpPercent, projectStatPercent, projectSessionClock, projectTrainingPoints, projectTerms,
+} from '../wasm/core.js';
+
+// Session, tick power, training, office upgrade and bar rules come from Rust/WASM
+// (crates/ds-core/src/project_helpers.rs); this file keeps the DOM and the toasts.
+const [WORK_ENERGY, WORK_HOURS, TICKS_PER_HOUR, TRAIN_ENERGY, TRAIN_COST] = projectTerms();
 
 /**
  * Price to move into each office tier, from the canonical OFFICES table (#1767)
@@ -54,14 +62,14 @@ export function handleStartProject(game, contractId) {
 export function handleWorkOnProject(game) {
     if (!game.projectSystem || !game.projectSystem.activeProject) return;
 
-    const energyCost = 15;
+    const energyCost = WORK_ENERGY;
     if (!game.timeManager?.hasEnergy(energyCost)) {
         game.showError("You are too exhausted to code. Go sleep!");
         return;
     }
 
     game.timeManager?.useEnergy(energyCost);
-    startWorkingSession(game, 3);
+    startWorkingSession(game, WORK_HOURS);
 }
 
 /**
@@ -72,7 +80,7 @@ export function startWorkingSession(game, hours) {
     const overlay = document.getElementById('working-overlay');
     overlay.classList.remove('hidden');
 
-    const ticksPerHour = 10;
+    const ticksPerHour = TICKS_PER_HOUR;
     const totalTicks = hours * ticksPerHour;
     let currentTick = 0;
 
@@ -100,7 +108,7 @@ export function startWorkingSession(game, hours) {
 
         // Advance time: one time slot (3 in-game hours) per 3 hours of work.
         // handleTimeAdvance(0.1) used to advance a whole slot on every click.
-        if (currentTick % (ticksPerHour * 3) === 0) {
+        if (projectTickAdvancesTime(currentTick)) {
             game.handleTimeAdvance(1);
         }
 
@@ -112,12 +120,11 @@ export function startWorkingSession(game, hours) {
         document.getElementById('work-progress-fill').style.width = `${pct}%`;
         document.getElementById('work-progress-text').textContent = `${Math.round(pct)}%`;
 
-        const hoursPassed = Math.floor(currentTick / ticksPerHour);
-        const minsPassed = Math.round((currentTick % ticksPerHour) * (60 / ticksPerHour));
+        const [hoursPassed, minsPassed] = projectSessionClock(currentTick);
         document.getElementById('work-time-passed').textContent = `${hoursPassed}h ${minsPassed}m`;
 
         // Random Events
-        if (Math.random() < 0.02) {
+        if (projectBugFound(Math.random())) {
             game.showToast("Bug found! Fixing...", "warning");
         }
 
@@ -191,15 +198,10 @@ export function finishWorkingSession(game, ticks, totalTicks) {
  * Simulate a work tick (add progress)
  */
 export function simulateWorkTick(game) {
-    let basePower = 5;
-    if (game.characterStats) {
-        basePower += (game.characterStats?.getStat('intelligence') || 0) * 0.5;
-    }
-
-    // Apply focus/stamina task-speed bonus
-    const taskSpeedBonus = 1 + ((game.characterStats?.getTotalBonuses()?.taskSpeed || 0) / 100);
-    let tickPower = basePower * 0.1 * taskSpeedBonus;
-    // Math.random lets a cleaning tick hit a bug; direct workOnProject calls stay exact (#2418)
+    const hasStats = Boolean(game.characterStats);
+    const intelligence = hasStats ? Number(game.characterStats?.getStat('intelligence') || 0) : 0;
+    const taskSpeed = Number(game.characterStats?.getTotalBonuses()?.taskSpeed || 0);
+    const tickPower = projectTickPower(hasStats, intelligence, taskSpeed);
     game.projectSystem.workOnProject(tickPower, Math.random);
 }
 
@@ -209,15 +211,15 @@ export function simulateWorkTick(game) {
 export function handleTrainAI(game) {
     if (!game.aiSystem) return;
 
-    const energyCost = 20;
-    const moneyCost = 50;
+    const energyCost = TRAIN_ENERGY;
+    const moneyCost = TRAIN_COST;
 
     if (!game.timeManager?.hasEnergy(energyCost)) {
         game.showError("Too tired to train AI!");
         return;
     }
 
-    if (game.gameState.money < moneyCost) {
+    if (!projectCanPayTraining(Number(game.gameState.money))) {
         game.showError("Need $50 for Cloud Compute!");
         return;
     }
@@ -228,10 +230,9 @@ export function handleTrainAI(game) {
 
     // Training consumes Data Points earned from completed projects (#1807);
     // with none banked, the cloud compute still runs on a small synthetic set.
-    const banked = Math.max(0, game.aiSystem.dataPoints || 0);
-    const used = Math.min(10, banked);
-    game.aiSystem.dataPoints = banked - used;
-    const result = game.aiSystem.train(used > 0 ? used : 2);
+    const [left, used, trained] = projectTrainingPoints(Number(game.aiSystem.dataPoints || 0));
+    game.aiSystem.dataPoints = left;
+    const result = game.aiSystem.train(trained);
 
     const source = used > 0 ? `${used} Data Points` : 'synthetic data (complete projects to earn Data Points)';
     game.showToast(`Trained AI on ${source}! Gained ${result.xpGained} XP.`, 'success');
@@ -283,14 +284,16 @@ export function updateOfficeScreen(game) {
         nextBtn.onclick = () => game.handleUpgradeOffice();
         const nextOfficePrice = officePrices[currentOffice + 1];
 
-        if (currentOffice >= officeNames.length - 1 || nextOfficePrice === undefined) {
+        const upgrade = projectOfficeUpgrade(Number(currentOffice), officeNames.length,
+            nextOfficePrice === undefined ? NaN : Number(nextOfficePrice), Number(game.gameState.money));
+        if (upgrade === 0) {
             nextBtn.textContent = 'MAXED';
             nextBtn.disabled = true;
             const nextOfficeInfo = document.getElementById('next-office-info');
             if (nextOfficeInfo) nextOfficeInfo.classList.add('hidden');
         } else {
             nextBtn.textContent = `[ RENT: $${nextOfficePrice.toLocaleString()} ]`;
-            nextBtn.disabled = game.gameState.money < nextOfficePrice;
+            nextBtn.disabled = upgrade === 2;
         }
     }
 
@@ -319,8 +322,7 @@ export function updateOfficeScreen(game) {
         }
 
         if (aiXpFillEl) {
-            const xpPct = ai.xpToNextLevel > 0 ? (ai.xp / ai.xpToNextLevel) * 100 : 0;
-            aiXpFillEl.style.width = `${Math.max(0, Math.min(100, xpPct || 0))}%`;
+            aiXpFillEl.style.width = `${projectAiXpPercent(Number(ai.xp), Number(ai.xpToNextLevel))}%`;
         }
 
         const trainBtn = document.getElementById('btn-train-ai');
@@ -379,7 +381,7 @@ export function updateStatsScreen(game) {
             const xpEl = el.querySelector('.stat-xp');
 
             if (valueEl) valueEl.textContent = stat.value;
-            if (fillEl) fillEl.style.width = `${stat.maxLevel > 0 ? Math.min(100, (stat.value / stat.maxLevel) * 100) : 0}%`;
+            if (fillEl) fillEl.style.width = `${projectStatPercent(Number(stat.value), Number(stat.maxLevel))}%`;
             if (xpEl) xpEl.textContent = `XP: ${Math.floor(stat.xp)}/${stat.xpNeeded}`;
         }
     });
