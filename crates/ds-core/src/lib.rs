@@ -13,6 +13,7 @@ pub mod economy_system;
 pub mod education;
 pub mod game_state;
 pub mod housing;
+pub mod jobs;
 pub mod js_math;
 pub mod legal_system;
 pub mod portfolio;

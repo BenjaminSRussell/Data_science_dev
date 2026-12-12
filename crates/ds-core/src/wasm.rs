@@ -1,7 +1,7 @@
 //! `wasm-bindgen` exports. Thin: argument conversion only, logic lives in
 //! the pure modules.
 
-use crate::{bank, crime, data_format, economy_system, education, housing, legal_system, portfolio};
+use crate::{bank, crime, data_format, economy_system, education, housing, jobs, legal_system, portfolio};
 use wasm_bindgen::prelude::*;
 
 /// Crate version, so the browser smoke test can prove the module loaded.
@@ -1281,4 +1281,54 @@ pub fn portfolio_domains(input: JsValue) -> Result<JsValue, JsValue> {
 pub fn portfolio_stats(input: JsValue) -> Result<JsValue, JsValue> {
     let input: portfolio::ListInput = serde_wasm_bindgen::from_value(input)?;
     to_js(&portfolio::stats(&input))
+}
+
+#[wasm_bindgen(js_name = jobSkillFactor)]
+pub fn job_skill_factor(stat_values: Vec<f64>) -> f64 {
+    jobs::skill_factor(&stat_values)
+}
+
+/// Indexes of the categories whose minimum reputation is met.
+#[wasm_bindgen(js_name = jobQualifying)]
+pub fn job_qualifying(reputation: f64, min_reps: Vec<f64>) -> Vec<u32> {
+    jobs::qualifying(reputation, &min_reps)
+        .into_iter()
+        .map(|i| i as u32)
+        .collect()
+}
+
+#[wasm_bindgen(js_name = jobLevelIndex)]
+pub fn job_level_index(reputation: f64, min_reps: Vec<f64>) -> u32 {
+    jobs::level_index(reputation, &min_reps) as u32
+}
+
+#[wasm_bindgen(js_name = jobInReach)]
+pub fn job_in_reach(difficulty: f64, intelligence: f64, analytics: f64) -> bool {
+    jobs::in_reach(difficulty, intelligence, analytics)
+}
+
+#[wasm_bindgen(js_name = jobClampQuality)]
+pub fn job_clamp_quality(quality: f64) -> f64 {
+    jobs::clamp_quality(quality)
+}
+
+#[wasm_bindgen(js_name = jobPay)]
+pub fn job_pay(base_pay: f64, quality: f64, skill_factor: f64, client_pay_multiplier: f64) -> f64 {
+    jobs::pay(base_pay, quality, skill_factor, client_pay_multiplier)
+}
+
+#[wasm_bindgen(js_name = jobXpGain)]
+pub fn job_xp_gain(amount: f64, quality: f64) -> f64 {
+    jobs::xp_gain(amount, quality)
+}
+
+/// `explicit` is the task's reputationReward when it has one, else undefined.
+#[wasm_bindgen(js_name = jobReputationFor)]
+pub fn job_reputation_for(difficulty: f64, explicit: Option<f64>) -> f64 {
+    jobs::reputation_for(difficulty, explicit)
+}
+
+#[wasm_bindgen(js_name = jobReputationOwed)]
+pub fn job_reputation_owed(reputation_full: f64, quality: f64) -> f64 {
+    jobs::reputation_owed(reputation_full, quality)
 }
