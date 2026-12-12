@@ -14,6 +14,8 @@
     "pretest": "npm run build:rust",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "soak:short": "node tests/soak/run-soak.mjs --seed 1 --days 30 --style saver --rt 10",
+    "soak:long": "node tests/soak/run-soak.mjs --days 365 --style trader --rt 15",
     "test:ui": "vitest --ui",
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest --watch",
