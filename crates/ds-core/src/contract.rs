@@ -62,6 +62,29 @@ pub fn early_bonus(base_pay: f64, days_early: f64, required: f64) -> f64 {
     base_pay * 0.1 * js_math::min(days_early / required, 1.0)
 }
 
+/// JS acceptContract() gate `if (actual < required) fail`. NaN never counts as
+/// less, so a missing reputation or a NaN required value passes, as in JS.
+pub fn not_below(actual: f64, required: f64) -> bool {
+    actual.is_nan() || required.is_nan() || actual >= required
+}
+
+/// JS `actual >= required` checks (bonus thresholds). NaN fails.
+pub fn meets(actual: f64, required: f64) -> bool {
+    actual >= required
+}
+
+/// perfect_quality bonus: the quality must be finite and at least the bar.
+/// A missing or zero bar means 100 (`Number(value) || 100`).
+pub fn perfect_quality(quality: f64, bar: f64) -> bool {
+    let bar = if bar.is_nan() || bar == 0.0 { 100.0 } else { bar };
+    quality.is_finite() && quality >= bar
+}
+
+/// Accepted contract's deadline day: accepted day plus the time required
+pub fn acceptance_deadline(accepted_day: f64, time_required: f64) -> f64 {
+    accepted_day + js_math::or_zero(time_required)
+}
+
 /// Reputation granted on completion: floor(difficulty * 10), 0 when missing
 pub fn reputation_reward(difficulty: f64) -> f64 {
     (js_math::or_zero(difficulty) * 10.0).floor()
@@ -100,5 +123,21 @@ mod tests {
         assert!((early_bonus(1000.0, 30.0, 10.0) - 100.0).abs() < 1e-9);
         assert_eq!(reputation_reward(3.0), 30.0);
         assert_eq!(reputation_reward(f64::NAN), 0.0);
+    }
+
+    #[test]
+    fn acceptance_and_bonus_checks() {
+        assert!(!not_below(2.0, 5.0));
+        assert!(not_below(5.0, 5.0));
+        assert!(not_below(f64::NAN, 5.0));
+        assert!(not_below(5.0, f64::NAN));
+        assert!(meets(5.0, 5.0));
+        assert!(!meets(f64::NAN, 0.0));
+        assert!(perfect_quality(100.0, 0.0));
+        assert!(!perfect_quality(99.0, 100.0));
+        assert!(perfect_quality(70.0, 65.0));
+        assert!(!perfect_quality(f64::INFINITY, f64::NAN));
+        assert_eq!(acceptance_deadline(4.0, 6.0), 10.0);
+        assert_eq!(acceptance_deadline(4.0, f64::NAN), 4.0);
     }
 }

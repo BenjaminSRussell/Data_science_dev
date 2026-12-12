@@ -8,7 +8,8 @@ import { grantWorkReward } from '../work/workRewards.js';
 import { libraryRequirementMet, stageWorkMultiplier, cleaningBugChance, CLEANING_BUG_WASTE } from '../LibraryEffects.js';
 import {
     contractWorkStep, contractWorkFinished, contractCompletionPercent,
-    contractDaysEarly, contractEarlyBonus, contractReputationReward
+    contractDaysEarly, contractEarlyBonus, contractReputationReward,
+    contractNotBelow, contractMeets, contractPerfectQuality, contractAcceptDeadline
 } from '../../wasm/core.js';
 
 /**
@@ -554,15 +555,16 @@ export class ContractSystem {
         }
         
         // Check requirements
-        if (this.gameState.reputation < contract.requirements.reputation) {
+        // Requirement comparisons run in Rust (contractNotBelow)
+        if (!contractNotBelow(Number(this.gameState.reputation), Number(contract.requirements.reputation))) {
             return { success: false, reason: 'Insufficient reputation' };
         }
-        
+
         // Check stats
         if (contract.requirements.stats) {
             for (const [stat, value] of Object.entries(contract.requirements.stats)) {
-                const playerStat = this.gameState.characterStats?.getStat?.(stat) || 0;
-                if (playerStat < value) {
+                const playerStat = Number(this.gameState.characterStats?.getStat?.(stat) || 0);
+                if (!contractNotBelow(playerStat, Number(value))) {
                     return { success: false, reason: `Insufficient ${stat} (need ${value}, have ${playerStat})` };
                 }
             }
@@ -577,7 +579,7 @@ export class ContractSystem {
             ...contract,
             acceptedAt,
             acceptedDay,
-            deadlineDay: acceptedDay + (Number(contract.timeRequired) || 0),
+            deadlineDay: contractAcceptDeadline(acceptedDay, Number(contract.timeRequired)),
             progress: 0,
             status: 'active'
         });
@@ -696,18 +698,17 @@ export class ContractSystem {
                 // Fires when the work is delivered at (or above) the quality
                 // bar; nothing ever set condition.achieved before (#1624)
                 if (condition.achieved) return true;
-                return Number.isFinite(Number(context.quality))
-                    && Number(context.quality) >= (Number(condition.value) || 100);
+                return contractPerfectQuality(Number(context.quality), Number(condition.value));
             case 'skill_requirement':
                 // Check if player has required skill level
                 if (this.gameState.characterStats) {
                     const skill = this.gameState.characterStats.getStat?.(condition.skill);
-                    return skill >= (condition.value || 0);
+                    return contractMeets(Number(skill), Number(condition.value) || 0);
                 }
                 return false;
             case 'reputation_threshold':
                 // Check if player has required reputation
-                return (this.gameState.reputation || 0) >= (condition.value || 0);
+                return contractMeets(Number(this.gameState.reputation || 0), Number(condition.value) || 0);
             default:
                 return false;
         }
