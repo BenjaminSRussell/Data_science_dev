@@ -20,7 +20,7 @@ import { renderTaskPanel, bossPreferenceText } from './taskPanel.js';
 import { logger } from '../utils/Logger.js';
 import { NEWS_CATEGORIES } from '../game/NewsManager.js';
 import { housingActivityLabel } from '../game/Housing.js';
-import { heatDisplay, creditAvailableFormula } from '../wasm/core.js';
+import { heatDisplay, creditAvailableFormula, stagePercent } from '../wasm/core.js';
 
 // Moved to taskPanel.js with the rest of the task panel (#1133)
 export { bossPreferenceText };
@@ -301,9 +301,7 @@ export class UIUpdater {
             setText('current-stage-name', currentStage.name);
             setText('current-stage-desc', currentStage.description);
 
-            const pct = currentStage.maxProgress > 0
-                ? Math.min(100, (ps.activeProject.stageProgress / currentStage.maxProgress) * 100)
-                : 0;
+            const pct = stagePercent(Number(ps.activeProject.stageProgress), Number(currentStage.maxProgress));
             const fill = document.getElementById('project-progress-fill');
             if (fill) fill.style.width = `${pct}%`;
 

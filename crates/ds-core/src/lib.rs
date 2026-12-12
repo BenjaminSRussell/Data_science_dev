@@ -60,6 +60,7 @@ pub mod romance_date;
 pub mod romance_milestones;
 pub mod romance_project;
 pub mod scorer;
+pub mod stage_percent;
 pub mod std_random;
 pub mod stock;
 pub mod task_difficulty;
