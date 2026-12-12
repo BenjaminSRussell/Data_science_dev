@@ -33,6 +33,7 @@ pub mod project;
 pub mod relationship;
 pub mod rent_split;
 pub mod romance;
+pub mod romance_date;
 pub mod romance_milestones;
 pub mod romance_project;
 pub mod scorer;
