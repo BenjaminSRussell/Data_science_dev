@@ -20,3 +20,4 @@ pub mod portfolio;
 pub mod scorer;
 pub mod std_random;
 mod wasm;
+pub mod work_rewards;
