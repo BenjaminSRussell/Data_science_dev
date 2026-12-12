@@ -1969,3 +1969,8 @@ pub fn ai_next_threshold(threshold: f64) -> f64 {
 pub fn ai_threshold_for_level(level: f64) -> f64 {
     crate::ai::threshold_for_level(level)
 }
+
+#[wasm_bindgen(js_name = aiEpochForProgress)]
+pub fn ai_epoch_for_progress(progress: f64, epochs: f64) -> f64 {
+    crate::ai::epoch_for_progress(progress, epochs)
+}
