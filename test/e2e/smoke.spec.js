@@ -646,3 +646,18 @@ test('CommonUtils numeric helpers run through the Rust/WASM utils rules', async 
     expect(r.negInf).toBe('-Infinitys');
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('contract bonus amount runs through the Rust/WASM contract rules', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return [core.contractBonusAmount(200, 2.5), core.contractBonusAmount(200, 5.5), core.contractBonusAmount(200, NaN)];
+    });
+    expect(r).toEqual([500, 0, 0]);
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});
