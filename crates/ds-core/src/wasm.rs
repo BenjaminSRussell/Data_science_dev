@@ -1,7 +1,7 @@
 //! `wasm-bindgen` exports. Thin: argument conversion only, logic lives in
 //! the pure modules.
 
-use crate::{bank, crime, data_format, economy_system, housing, legal_system};
+use crate::{bank, crime, data_format, economy_system, education, housing, legal_system};
 use wasm_bindgen::prelude::*;
 
 /// Crate version, so the browser smoke test can prove the module loaded.
@@ -1081,4 +1081,150 @@ pub fn crime_heat_events(
     let mut w = crime::Work::new(crime_state(heat, crimes, under, days));
     crime::heat_events(&mut w, &mut js_rand(rng));
     crime_patch(w, None, None)
+}
+
+// ---- PR8: EducationSystem rules ----
+
+#[derive(serde::Serialize)]
+struct JsQuestion {
+    q: &'static str,
+    options: [&'static str; 4],
+    correct: u32,
+}
+
+#[derive(serde::Serialize)]
+struct JsCourse {
+    id: &'static str,
+    name: &'static str,
+    cost: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    prereqs: Option<&'static [&'static str]>,
+    description: &'static str,
+    questions: Vec<JsQuestion>,
+}
+
+/// The course catalog in catalog order (fresh objects each call).
+#[wasm_bindgen(js_name = eduCourses)]
+pub fn edu_courses() -> Result<JsValue, JsValue> {
+    let v: Vec<JsCourse> = education::COURSES
+        .iter()
+        .map(|c| JsCourse {
+            id: c.id,
+            name: c.name,
+            cost: c.cost,
+            prereqs: c.prereqs,
+            description: c.description,
+            questions: c
+                .questions
+                .iter()
+                .map(|q| JsQuestion {
+                    q: q.q,
+                    options: q.options,
+                    correct: q.correct,
+                })
+                .collect(),
+        })
+        .collect();
+    to_js(&v)
+}
+
+#[derive(serde::Serialize)]
+struct JsDegree {
+    key: &'static str,
+    name: &'static str,
+    reqs: &'static [&'static str],
+    reputation: f64,
+    stats: &'static [(&'static str, f64)],
+}
+
+/// Degrees in order; `stats` is `[[stat, xp], ...]` in award order.
+#[wasm_bindgen(js_name = eduDegrees)]
+pub fn edu_degrees() -> Result<JsValue, JsValue> {
+    let v: Vec<JsDegree> = education::DEGREES
+        .iter()
+        .map(|d| JsDegree {
+            key: d.key,
+            name: d.name,
+            reqs: d.reqs,
+            reputation: d.reputation,
+            stats: d.stats,
+        })
+        .collect();
+    to_js(&v)
+}
+
+#[wasm_bindgen(js_name = eduPassRatio)]
+pub fn edu_pass_ratio() -> f64 {
+    education::PASS_RATIO
+}
+
+#[wasm_bindgen(js_name = eduRequiredCorrect)]
+pub fn edu_required_correct(total: f64) -> f64 {
+    education::required_correct(total)
+}
+
+#[derive(serde::Serialize)]
+struct JsEnroll {
+    error: Option<&'static str>,
+    missing: Vec<&'static str>,
+    cost: f64,
+}
+
+/// `{ error: null | 'completed' | 'unknown' | 'prereqs' | 'funds', missing, cost }`
+#[wasm_bindgen(js_name = eduCanEnroll)]
+pub fn edu_can_enroll(id: Option<String>, completed: Vec<String>, money: f64) -> Result<JsValue, JsValue> {
+    use education::EnrollError as E;
+    let fail = |e| JsEnroll {
+        error: Some(e),
+        missing: Vec::new(),
+        cost: 0.0,
+    };
+    to_js(&match education::can_enroll(id.as_deref(), &completed, money) {
+        Ok(cost) => JsEnroll {
+            error: None,
+            missing: Vec::new(),
+            cost,
+        },
+        Err(E::Completed) => fail("completed"),
+        Err(E::Unknown) => fail("unknown"),
+        Err(E::Prereqs(missing)) => JsEnroll {
+            error: Some("prereqs"),
+            missing,
+            cost: 0.0,
+        },
+        Err(E::Funds) => fail("funds"),
+    })
+}
+
+#[derive(serde::Serialize)]
+struct JsReward {
+    stats: &'static [(&'static str, f64)],
+    money: f64,
+    reputation: f64,
+}
+
+/// `{ stats: [[stat, xp], ...], money, reputation }`
+#[wasm_bindgen(js_name = eduCourseReward)]
+pub fn edu_course_reward(id: Option<String>) -> Result<JsValue, JsValue> {
+    let r = education::course_reward(id.as_deref());
+    to_js(&JsReward {
+        stats: r.stats,
+        money: r.money,
+        reputation: r.reputation,
+    })
+}
+
+/// Indexes into eduDegrees() of the degrees just earned.
+#[wasm_bindgen(js_name = eduNewlyEarned)]
+pub fn edu_newly_earned(acquired: Vec<u8>, completed: Vec<String>) -> Vec<u32> {
+    let acquired: Vec<bool> = acquired.iter().map(|&a| a != 0).collect();
+    education::newly_earned(&acquired, &completed)
+        .into_iter()
+        .map(|i| i as u32)
+        .collect()
+}
+
+#[wasm_bindgen(js_name = eduNormalizeCompleted)]
+pub fn edu_normalize_completed(ids: Vec<String>) -> Vec<String> {
+    education::normalize_completed(&ids)
 }
