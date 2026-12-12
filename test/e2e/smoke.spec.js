@@ -1678,3 +1678,18 @@ test('Breakdown answer window clamp runs through the Rust/WASM rule', async ({ p
     expect(r).toEqual({ low: 3, mid: 12.5, high: 30 });
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('Player age from the day count runs through the Rust/WASM rule', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return { first: core.playerAge(22, 1), yearOn: core.playerAge(22, 366), before: core.playerAge(22, 0) };
+    });
+    expect(r).toEqual({ first: 22, yearOn: 23, before: 22 });
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});

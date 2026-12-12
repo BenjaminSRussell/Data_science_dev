@@ -2004,3 +2004,8 @@ pub fn environment_energy_after_boost(energy: f64, max: f64, boost: f64) -> f64 
 pub fn breakdown_clamp_qte(v: f64, min: f64, max: f64) -> f64 {
     crate::breakdown_triggers::clamp_qte(v, min, max)
 }
+
+#[wasm_bindgen(js_name = playerAge)]
+pub fn player_age_wasm(start_age: f64, days: f64) -> f64 {
+    crate::player_age::player_age(start_age, days)
+}

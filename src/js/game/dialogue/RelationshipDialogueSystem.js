@@ -7,7 +7,7 @@
 
 import { npcDialogueLoader } from './NPCDialogueLoader.js';
 import { relationshipStage } from '../../data/relationshipStages.js';
-import { dialogueCompare } from '../../wasm/core.js';
+import { dialogueCompare, playerAge } from '../../wasm/core.js';
 
 export const PLAYER_START_AGE = 22;
 
@@ -27,7 +27,7 @@ export class RelationshipDialogueSystem {
         const explicit = Number(this.gameState?.playerAge);
         if (Number.isFinite(explicit) && explicit > 0) return explicit;
         const days = Number(this.gameState?.timeManager?.totalDays) || 1;
-        return PLAYER_START_AGE + Math.floor(Math.max(0, days - 1) / 365);
+        return playerAge(PLAYER_START_AGE, days);
     }
     
     /**
