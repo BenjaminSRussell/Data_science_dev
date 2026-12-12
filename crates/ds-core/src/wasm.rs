@@ -1699,6 +1699,12 @@ pub fn romance_clamp_score(value: f64) -> f64 {
     crate::romance::clamp_score(value)
 }
 
+#[wasm_bindgen(js_name = breakdownTriggers)]
+pub fn breakdown_triggers(input: JsValue) -> Result<JsValue, JsValue> {
+    let i: crate::breakdown_triggers::TriggerInput = serde_wasm_bindgen::from_value(input)?;
+    to_js(&crate::breakdown_triggers::triggers(&i))
+}
+
 #[wasm_bindgen(js_name = relationshipStageIndex)]
 pub fn relationship_stage_index(level: f64) -> usize {
     crate::relationship_stage::stage_index(level)
