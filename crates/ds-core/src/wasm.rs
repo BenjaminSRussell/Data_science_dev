@@ -1869,3 +1869,8 @@ pub fn task_potential_reward(salary_multiplier: f64, difficulty: f64) -> f64 {
 pub fn work_boss_after_task(stars: f64, relationship: f64, readiness: f64) -> Vec<f64> {
     crate::work_feedback::boss_after_task(stars, relationship, readiness).to_vec()
 }
+
+#[wasm_bindgen(js_name = companyTaskProgress)]
+pub fn company_task_progress(total_days: f64, assigned: f64, difficulty: f64, productivity: f64) -> f64 {
+    crate::company_progress::task_progress(total_days, assigned, difficulty, productivity)
+}
