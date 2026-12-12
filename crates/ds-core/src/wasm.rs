@@ -2352,3 +2352,24 @@ pub fn dialogue_stage_for_level_wasm(level: f64) -> String {
 pub fn npc_age_group_wasm(age: f64) -> String {
     crate::dialogue_thresholds::age_group(age).to_string()
 }
+
+#[wasm_bindgen(js_name = researchPhaseReached)]
+pub fn research_phase_reached_wasm(current: i32, required: i32) -> bool {
+    crate::research_notify::phase_reached(current, required)
+}
+
+#[wasm_bindgen(js_name = researchPaperDue)]
+pub fn research_paper_due_wasm(
+    current_day: f64,
+    unlock_day: f64,
+    requires_phase: bool,
+    has_phase: bool,
+    reached: bool,
+) -> bool {
+    crate::research_notify::paper_due(current_day, unlock_day, requires_phase, has_phase, reached)
+}
+
+#[wasm_bindgen(js_name = researchReadXp)]
+pub fn research_read_xp_wasm(breakthrough: bool) -> f64 {
+    crate::research_notify::read_xp(breakthrough)
+}
