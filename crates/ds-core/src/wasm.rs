@@ -2524,3 +2524,13 @@ pub fn dialogue_reveal_unlocked_wasm(level: f64, required: f64) -> bool {
 pub fn dialogue_phase_open_wasm(level: f64, required: f64) -> bool {
     crate::enhanced_dialogue::phase_open(level, required)
 }
+
+#[wasm_bindgen(js_name = mapBlockCenter)]
+pub fn map_block_center_wasm(min: f64, size: f64) -> f64 {
+    crate::map_block::block_center(min, size)
+}
+
+#[wasm_bindgen(js_name = mapBlockFits)]
+pub fn map_block_fits_wasm(width: f64, height: f64, min_width: f64, min_height: f64) -> bool {
+    crate::map_block::block_fits(width, height, min_width, min_height)
+}
