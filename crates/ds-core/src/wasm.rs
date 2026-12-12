@@ -2499,3 +2499,28 @@ pub fn map_road_width_offsets_wasm(width: f64) -> Vec<f64> {
 pub fn map_road_intersection_type_wasm(hx0: f64, hx1: f64, hy: f64, vx: f64, vy0: f64, vy1: f64) -> String {
     crate::map_road::intersection_type(hx0, hx1, hy, vx, vy0, vy1).to_string()
 }
+
+#[wasm_bindgen(js_name = dialogueDepth)]
+pub fn dialogue_depth_wasm(level: f64) -> u32 {
+    crate::enhanced_dialogue::depth(level)
+}
+
+#[wasm_bindgen(js_name = dialogueGreetingBand)]
+pub fn dialogue_greeting_band_wasm(level: f64) -> u32 {
+    crate::enhanced_dialogue::greeting_band(level)
+}
+
+#[wasm_bindgen(js_name = dialogueAnswerBand)]
+pub fn dialogue_answer_band_wasm(level: f64) -> u32 {
+    crate::enhanced_dialogue::answer_band(level)
+}
+
+#[wasm_bindgen(js_name = dialogueRevealUnlocked)]
+pub fn dialogue_reveal_unlocked_wasm(level: f64, required: f64) -> bool {
+    crate::enhanced_dialogue::reveal_unlocked(level, required)
+}
+
+#[wasm_bindgen(js_name = dialoguePhaseOpen)]
+pub fn dialogue_phase_open_wasm(level: f64, required: f64) -> bool {
+    crate::enhanced_dialogue::phase_open(level, required)
+}

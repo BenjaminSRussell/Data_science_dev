@@ -6,6 +6,11 @@
 
 import { CHARACTER_STORIES, getStoryReveal, getCharacterStory } from './DeepCharacterStories.js';
 import { DialogueNode, DialogueTree } from './DialogueTreeSystem.js';
+import { dialogueDepth, dialogueGreetingBand, dialogueAnswerBand, dialogueRevealUnlocked, dialoguePhaseOpen } from '../../wasm/core.js';
+
+// Relationship gates (depth, greeting and answer bands, reveals, phases) come from Rust/WASM
+// (crates/ds-core/src/enhanced_dialogue.rs); this file keeps the stories, nodes and text.
+const depthOf = (level) => dialogueDepth(Number(level));
 
 // Reveal topics that already have their own question node; every other topic
 // is a "personal" reveal (#1146, #2217)
@@ -98,19 +103,19 @@ export class EnhancedDialogueSystem {
             });
 
         // Add story exploration options based on relationship
-        if (relationshipLevel >= 10) {
+        if (depthOf(relationshipLevel) >= 1) {
             choices.push({ id: 'ask_about_past', text: 'Ask about their background' });
         }
 
-        if (relationshipLevel >= 25) {
+        if (depthOf(relationshipLevel) >= 2) {
             choices.push({ id: 'ask_about_dreams', text: 'Ask about their dreams' });
         }
 
-        if (relationshipLevel >= 40) {
+        if (depthOf(relationshipLevel) >= 3) {
             choices.push({ id: 'ask_personal', text: 'Ask something personal' });
         }
 
-        if (relationshipLevel >= 60) {
+        if (depthOf(relationshipLevel) >= 4) {
             choices.push({ id: 'deep_question', text: 'Ask a deep question' });
         }
 
@@ -134,15 +139,16 @@ export class EnhancedDialogueSystem {
         if (isFirstMeeting === true) {
             return this.getFirstMeetingGreeting(npc);
         }
-        if (relationshipLevel < 10) {
+        const band = dialogueGreetingBand(Number(relationshipLevel));
+        if (band === 0) {
             return isFirstMeeting === false
                 ? this.getReturningStrangerGreeting(npc)
                 : this.getFirstMeetingGreeting(npc);
-        } else if (relationshipLevel < 25) {
+        } else if (band === 1) {
             return `Hey ${npc.name.split(' ')[0]}! Good to see you.`;
-        } else if (relationshipLevel < 50) {
+        } else if (band === 2) {
             return `${npc.name.split(' ')[0]}! Always good to catch up. What's on your mind?`;
-        } else if (relationshipLevel < 75) {
+        } else if (band === 3) {
             return `Hey! I was just thinking about you. How have you been?`;
         } else {
             return `My friend! It's been too long. How are things?`;
@@ -188,7 +194,7 @@ export class EnhancedDialogueSystem {
     getUnlockedReveals(story, relationshipLevel) {
         const seen = new Map();
         return (story.storyReveals || [])
-            .filter(reveal => relationshipLevel >= reveal.relationshipLevel)
+            .filter(reveal => dialogueRevealUnlocked(Number(relationshipLevel), Number(reveal.relationshipLevel)))
             .map(reveal => {
                 const count = (seen.get(reveal.topic) || 0) + 1;
                 seen.set(reveal.topic, count);
@@ -259,7 +265,7 @@ export class EnhancedDialogueSystem {
             choices: [
                 { id: 'life_empathize', text: this.getEmpathyResponse('struggle') },
                 { id: 'life_ask_more', text: 'How are you handling it?' },
-                ...(relationshipLevel >= 25 && story.personalStory?.relationship
+                ...(depthOf(relationshipLevel) >= 2 && story.personalStory?.relationship
                     ? [{ id: 'ask_about_people', text: 'Ask about the people in their life', conditions: { relationship: 25 } }]
                     : []),
                 { id: 'root', text: 'I hope things get better' }
@@ -267,7 +273,7 @@ export class EnhancedDialogueSystem {
             effects: { relationship: 2 }
         }));
 
-        if (relationshipLevel >= 25 && story.personalStory?.relationship) {
+        if (depthOf(relationshipLevel) >= 2 && story.personalStory?.relationship) {
             nodes.push(new DialogueNode({
                 id: 'ask_about_people',
                 text: `(From what they share, you piece it together: ${story.personalStory.relationship})`,
@@ -286,9 +292,10 @@ export class EnhancedDialogueSystem {
      * Get work response based on relationship
      */
     getWorkResponse(npc, story, relationshipLevel) {
-        if (relationshipLevel < 25) {
+        const band = dialogueAnswerBand(Number(relationshipLevel));
+        if (band === 0) {
             return `Work's been good. Busy, but good. I enjoy what I do.`;
-        } else if (relationshipLevel < 50) {
+        } else if (band === 1) {
             const motivation = story.personalStory.motivation;
             return `Work? It's more than just a job for me. ${motivation}`;
         } else {
@@ -301,9 +308,10 @@ export class EnhancedDialogueSystem {
      * Get life response based on relationship
      */
     getLifeResponse(npc, story, relationshipLevel) {
-        if (relationshipLevel < 25) {
+        const band = dialogueAnswerBand(Number(relationshipLevel));
+        if (band === 0) {
             return `Life's been... life. You know how it is. Ups and downs.`;
-        } else if (relationshipLevel < 50) {
+        } else if (band === 1) {
             return `Honestly? It's been a struggle. But I\'m getting through it. Day by day.`;
         } else {
             const turningPoint = story.personalStory.turningPoint;
@@ -317,7 +325,7 @@ export class EnhancedDialogueSystem {
     createPersonalQuestionNodes(npc, story, relationshipLevel) {
         const nodes = [];
 
-        if (relationshipLevel >= 10) {
+        if (depthOf(relationshipLevel) >= 1) {
             nodes.push(new DialogueNode({
                 id: 'ask_about_past',
                 text: this.getBackgroundReveal(npc, story, relationshipLevel),
@@ -330,7 +338,7 @@ export class EnhancedDialogueSystem {
             }));
         }
 
-        if (relationshipLevel >= 25) {
+        if (depthOf(relationshipLevel) >= 2) {
             nodes.push(new DialogueNode({
                 id: 'ask_about_dreams',
                 text: this.getDreamReveal(npc, story, relationshipLevel),
@@ -343,7 +351,7 @@ export class EnhancedDialogueSystem {
             }));
         }
 
-        if (relationshipLevel >= 40) {
+        if (depthOf(relationshipLevel) >= 3) {
             nodes.push(new DialogueNode({
                 id: 'ask_personal',
                 text: this.getPersonalReveal(npc, story, relationshipLevel),
@@ -372,7 +380,7 @@ export class EnhancedDialogueSystem {
             }
         }
 
-        if (relationshipLevel >= 60) {
+        if (depthOf(relationshipLevel) >= 4) {
             nodes.push(new DialogueNode({
                 id: 'deep_question',
                 text: this.getDeepReveal(npc, story, relationshipLevel),
@@ -413,7 +421,7 @@ export class EnhancedDialogueSystem {
         // The most recent reveal on any topic that has no dedicated question
         // (covers every character's own topics, not a fixed whitelist)
         const reveals = story.storyReveals
-            .filter(r => relationshipLevel >= r.relationshipLevel && !DEDICATED_TOPICS.has(r.topic))
+            .filter(r => dialogueRevealUnlocked(Number(relationshipLevel), Number(r.relationshipLevel)) && !DEDICATED_TOPICS.has(r.topic))
             .sort((a, b) => b.relationshipLevel - a.relationshipLevel);
 
         if (reveals.length > 0) {
@@ -432,10 +440,10 @@ export class EnhancedDialogueSystem {
         const first = (npc.name || 'they').split(' ')[0];
         const secret = pick('secret');
         const fear = pick('fear');
-        if (relationshipLevel >= 60 && secret) {
+        if (depthOf(relationshipLevel) >= 4 && secret) {
             return `(You realize what ${first} has been holding back: ${secret})`;
         }
-        if (relationshipLevel >= 40 && fear) {
+        if (depthOf(relationshipLevel) >= 3 && fear) {
             return `(You sense what ${first} is afraid of: ${lowerFirst(fear)})`;
         }
         return null;
@@ -452,7 +460,7 @@ export class EnhancedDialogueSystem {
         // later phases could never come up.
         for (const phase of story.phases || []) {
             if (this.isPhaseComplete(phase, flags)) continue;
-            if (relationshipLevel < (phase.trigger?.relationship || 0)) return null;
+            if (!dialoguePhaseOpen(Number(relationshipLevel), Number(phase.trigger?.relationship || 0))) return null;
             const prerequisite = phase.trigger?.flag;
             if (prerequisite && !this.isFlagSatisfied(prerequisite, story, flags)) return null;
             return phase;
