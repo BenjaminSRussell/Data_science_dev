@@ -875,3 +875,27 @@ test('E-commerce weekly sales run through the Rust/WASM week rules', async ({ pa
     expect(r.reputation).toBe(1);
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('World evolution climate and business health run through the Rust/WASM rules', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return {
+            recession: core.worldClimateStep({ week: 20, roll: 0.8 }).climate,
+            quiet: core.worldClimateStep({ week: 7, roll: 0.1 }).climate,
+            health: core.worldBusinessHealthStep({ climate: 'recession', businessType: 'startup', health: 25, employees: 100, roll: 0 })
+        };
+    });
+    expect(r.recession).toBe('recession');
+    expect(r.quiet).toBeNull();
+    expect(r.health.health).toBe(10);
+    expect(r.health.closes).toBe(false);
+    expect(r.health.layoffEligible).toBe(true);
+    expect(r.health.layoffs).toBe(10);
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});

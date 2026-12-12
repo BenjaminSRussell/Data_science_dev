@@ -32,3 +32,4 @@ pub mod stock;
 pub mod time;
 mod wasm;
 pub mod work_rewards;
+pub mod world_evolution;
