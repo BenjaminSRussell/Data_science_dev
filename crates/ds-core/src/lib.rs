@@ -75,6 +75,7 @@ pub mod stock;
 pub mod stock_helpers;
 pub mod task_difficulty;
 pub mod time;
+pub mod visual_progression;
 mod wasm;
 pub mod weekly_news;
 pub mod work_feedback;
