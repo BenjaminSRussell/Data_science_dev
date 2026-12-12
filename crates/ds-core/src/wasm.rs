@@ -2469,3 +2469,23 @@ pub fn map_grid_clamp_axis_wasm(v: f64, max: f64) -> f64 {
 pub fn map_grid_in_circle_wasm(dx: f64, dy: f64, radius: f64) -> bool {
     crate::map_grid::in_grid_circle(dx, dy, radius)
 }
+
+#[wasm_bindgen(js_name = visualMilestoneReached)]
+pub fn visual_milestone_reached_wasm(value: f64, threshold: f64) -> bool {
+    crate::visual_progression::milestone_reached(value, threshold)
+}
+
+#[wasm_bindgen(js_name = visualTotalSkillPoints)]
+pub fn visual_total_skill_points_wasm(values: Vec<f64>) -> f64 {
+    crate::visual_progression::total_skill_points(&values)
+}
+
+#[wasm_bindgen(js_name = visualCurrentTier)]
+pub fn visual_current_tier_wasm(mid: bool, premium: bool) -> u32 {
+    crate::visual_progression::current_tier(mid, premium)
+}
+
+#[wasm_bindgen(js_name = visualBackdrop)]
+pub fn visual_backdrop_wasm(tier: i32) -> u32 {
+    crate::visual_progression::backdrop(tier)
+}
