@@ -1,7 +1,7 @@
 //! `wasm-bindgen` exports. Thin: argument conversion only, logic lives in
 //! the pure modules.
 
-use crate::{bank, crime, data_format, economy_system, education, housing, legal_system};
+use crate::{bank, crime, data_format, economy_system, education, housing, legal_system, portfolio};
 use wasm_bindgen::prelude::*;
 
 /// Crate version, so the browser smoke test can prove the module loaded.
@@ -1227,4 +1227,58 @@ pub fn edu_newly_earned(acquired: Vec<u8>, completed: Vec<String>) -> Vec<u32> {
 #[wasm_bindgen(js_name = eduNormalizeCompleted)]
 pub fn edu_normalize_completed(ids: Vec<String>) -> Vec<String> {
     education::normalize_completed(&ids)
+}
+
+#[wasm_bindgen(js_name = portfolioSchemaVersion)]
+pub fn portfolio_schema_version() -> u32 {
+    portfolio::SCHEMA_VERSION
+}
+
+#[wasm_bindgen(js_name = portfolioMaxEntries)]
+pub fn portfolio_max_entries() -> u32 {
+    portfolio::MAX_ENTRIES as u32
+}
+
+/// 'newer' | 'drop' | 'upgrade'
+#[wasm_bindgen(js_name = portfolioMigrationAction)]
+pub fn portfolio_migration_action(schema_version: f64, has_id_or_name: bool) -> String {
+    match portfolio::migration_action(schema_version, has_id_or_name) {
+        portfolio::Migration::Newer => "newer",
+        portfolio::Migration::Drop => "drop",
+        portfolio::Migration::Upgrade => "upgrade",
+    }
+    .to_string()
+}
+
+#[wasm_bindgen(js_name = portfolioMakeEntry)]
+pub fn portfolio_make_entry(input: JsValue) -> Result<JsValue, JsValue> {
+    let input: portfolio::EntryInput = serde_wasm_bindgen::from_value(input)?;
+    to_js(&portfolio::make_entry(&input))
+}
+
+#[wasm_bindgen(js_name = portfolioKeepFrom)]
+pub fn portfolio_keep_from(len: u32) -> u32 {
+    portfolio::keep_from(len as usize) as u32
+}
+
+/// Indexes of the kept entries, in list order.
+#[wasm_bindgen(js_name = portfolioFilterIndexes)]
+pub fn portfolio_filter_indexes(input: JsValue) -> Result<Vec<u32>, JsValue> {
+    let input: portfolio::FilterInput = serde_wasm_bindgen::from_value(input)?;
+    Ok(portfolio::filter_indexes(&input)
+        .into_iter()
+        .map(|i| i as u32)
+        .collect())
+}
+
+#[wasm_bindgen(js_name = portfolioDomains)]
+pub fn portfolio_domains(input: JsValue) -> Result<JsValue, JsValue> {
+    let input: portfolio::ListInput = serde_wasm_bindgen::from_value(input)?;
+    to_js(&portfolio::domains(&input))
+}
+
+#[wasm_bindgen(js_name = portfolioStats)]
+pub fn portfolio_stats(input: JsValue) -> Result<JsValue, JsValue> {
+    let input: portfolio::ListInput = serde_wasm_bindgen::from_value(input)?;
+    to_js(&portfolio::stats(&input))
 }

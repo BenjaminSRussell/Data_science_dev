@@ -324,3 +324,37 @@ test('courses, exams and degrees run through the Rust/WASM education rules', asy
     expect(r.questions).toBe(3);
     expect(r.passMark).toBe(2);
 });
+
+test('portfolio entries and the portfolio modal run through the Rust/WASM rules', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        const entry = core.portfolioMakeEntry({
+            taskId: 'ds_0021', taskName: 'Loan Default Risk', domain: 'finance',
+            difficulty: 8.2, stars: 9, chartAppropriateness: 88.4, visualClarity: 77.6,
+            dataAccuracy: 90, rawScore: 84.2, moneyEarned: 350, day: 12, submittedAt: 1000
+        });
+        return {
+            version: core.portfolioSchemaVersion(),
+            max: core.portfolioMaxEntries(),
+            stars: entry.stars,
+            scores: entry.scores,
+            action: core.portfolioMigrationAction(0, true),
+            keep: core.portfolioKeepFrom(103),
+            stats: core.portfolioStats({ stars: [5, 4, 4], domains: [null, null, null] })
+        };
+    });
+    expect(r.version).toBe(1);
+    expect(r.max).toBe(100);
+    expect(r.stars).toBe(5);
+    expect(r.scores).toEqual({ chartAppropriateness: 88, visualClarity: 78, dataAccuracy: 90, rawScore: 84 });
+    expect(r.action).toBe('upgrade');
+    expect(r.keep).toBe(3);
+    expect(r.stats).toEqual({ count: 3, averageStars: 4.3, fiveStar: 1 });
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});

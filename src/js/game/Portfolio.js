@@ -3,10 +3,20 @@
  * (#2715), versioned so later formats can migrate old saves (#2717).
  * Saved with the game (GameState.toJSON), so it survives reloads and travels
  * with exported saves. IndexedDB storage is tracked separately in #2714.
+ *
+ * The rules (schema version, migration decision, stars/score rounding, the
+ * list cap, filtering, domains, stats) run in Rust (crates/ds-core/src/portfolio.rs).
+ * This module coerces the loosely typed saved and submitted values the way the
+ * original did, keeps the chart config (any JS value), assembles the entry in
+ * its saved key order, and renders the modal.
  */
+import {
+    portfolioSchemaVersion, portfolioMaxEntries, portfolioMigrationAction, portfolioMakeEntry,
+    portfolioKeepFrom, portfolioFilterIndexes, portfolioDomains as coreDomains, portfolioStats as coreStats
+} from '../wasm/core.js';
 
-export const PORTFOLIO_SCHEMA_VERSION = 1;
-export const PORTFOLIO_MAX = 100;
+export const PORTFOLIO_SCHEMA_VERSION = portfolioSchemaVersion();
+export const PORTFOLIO_MAX = portfolioMaxEntries();
 
 const CHART_FIELDS = ['type', 'palette', 'showLegend', 'showGrid', 'showDataLabels', 'title'];
 
@@ -18,31 +28,42 @@ function pickChartConfig(cfg) {
     return out;
 }
 
-function clampStars(n) {
-    const v = Math.round(Number(n));
-    return Number.isFinite(v) ? Math.max(1, Math.min(5, v)) : 1;
-}
-
 /** Build a portfolio entry from a scored submission. */
 export function makePortfolioEntry(task, chartConfig, score, { day = 0, now = Date.now() } = {}) {
-    const round = (n) => (Number.isFinite(Number(n)) ? Math.round(Number(n)) : 0);
-    return {
-        schemaVersion: PORTFOLIO_SCHEMA_VERSION,
+    const name = task?.name || task?.title;
+    const domain = task?.domain;
+    const e = portfolioMakeEntry({
         taskId: String(task?.id ?? ''),
-        taskName: String(task?.name || task?.title || 'Untitled task'),
-        domain: String(task?.domain || 'general'),
-        difficulty: Number(task?.difficulty) || 0,
+        taskName: name ? String(name) : null,
+        domain: domain ? String(domain) : null,
+        difficulty: Number(task?.difficulty),
+        stars: Number(score?.stars),
+        chartAppropriateness: Number(score?.chartAppropriateness),
+        visualClarity: Number(score?.visualClarity),
+        dataAccuracy: Number(score?.dataAccuracy),
+        rawScore: Number(score?.rawScore),
+        moneyEarned: Number(score?.moneyEarned),
+        day: Number(day),
+        submittedAt: Number(now)
+    });
+    // Key order is the saved order (exports are JSON text)
+    return {
+        schemaVersion: e.schemaVersion,
+        taskId: e.taskId,
+        taskName: e.taskName,
+        domain: e.domain,
+        difficulty: e.difficulty,
         chartConfig: pickChartConfig(chartConfig),
-        stars: clampStars(score?.stars),
+        stars: e.stars,
         scores: {
-            chartAppropriateness: round(score?.chartAppropriateness),
-            visualClarity: round(score?.visualClarity),
-            dataAccuracy: round(score?.dataAccuracy),
-            rawScore: round(score?.rawScore)
+            chartAppropriateness: e.scores.chartAppropriateness,
+            visualClarity: e.scores.visualClarity,
+            dataAccuracy: e.scores.dataAccuracy,
+            rawScore: e.scores.rawScore
         },
-        moneyEarned: round(score?.moneyEarned),
-        day: Number(day) || 0,
-        submittedAt: Number(now) || 0
+        moneyEarned: e.moneyEarned,
+        day: e.day,
+        submittedAt: e.submittedAt
     };
 }
 
@@ -55,49 +76,59 @@ export function makePortfolioEntry(task, chartConfig, score, { day = 0, now = Da
  */
 export function migratePortfolioEntry(raw) {
     if (!raw || typeof raw !== 'object') return null;
-    const version = Number.isInteger(raw.schemaVersion) ? raw.schemaVersion : 0;
-    if (version > PORTFOLIO_SCHEMA_VERSION) return { ...raw };
-    if (!raw.taskId && !raw.taskName) return null;
+    const action = portfolioMigrationAction(
+        typeof raw.schemaVersion === 'number' ? raw.schemaVersion : 0,
+        Boolean(raw.taskId || raw.taskName)
+    );
+    if (action === 'newer') return { ...raw };
+    if (action === 'drop') return null;
     // v0 -> v1: add the version, normalise scores/config, timestamp field name
-    const entry = makePortfolioEntry(
+    return makePortfolioEntry(
         { id: raw.taskId, name: raw.taskName, domain: raw.domain, difficulty: raw.difficulty },
         raw.chartConfig,
         { ...(raw.scores || {}), stars: raw.stars, moneyEarned: raw.moneyEarned },
         { day: raw.day, now: raw.submittedAt ?? raw.timestamp ?? 0 }
     );
-    return entry;
 }
 
 /** Migrate and cap a saved list (newest last). */
 export function normalizePortfolio(list) {
     if (!Array.isArray(list)) return [];
-    return list.map(migratePortfolioEntry).filter(Boolean).slice(-PORTFOLIO_MAX);
+    const migrated = list.map(migratePortfolioEntry).filter(Boolean);
+    return migrated.slice(portfolioKeepFrom(migrated.length));
 }
 
 /** Append an entry, keeping at most PORTFOLIO_MAX (oldest dropped). */
 export function addPortfolioEntry(list, entry) {
     const next = Array.isArray(list) ? [...list, entry] : [entry];
-    return next.slice(-PORTFOLIO_MAX);
+    return next.slice(portfolioKeepFrom(next.length));
 }
 
 /** Filter by domain ('all' or empty = any) and minimum stars. */
 export function filterPortfolio(list, { domain = 'all', minStars = 1 } = {}) {
-    return (Array.isArray(list) ? list : []).filter(e =>
-        (domain === 'all' || !domain || e.domain === domain) && (e.stars || 0) >= minStars);
+    const items = Array.isArray(list) ? list : [];
+    // A truthy non-string domain can match no stored (string) domain
+    if (domain && domain !== 'all' && typeof domain !== 'string') return [];
+    const keep = portfolioFilterIndexes({
+        stars: items.map(e => Number(e.stars || 0)),
+        domains: items.map(e => (typeof e.domain === 'string' ? e.domain : null)),
+        domain: typeof domain === 'string' ? domain : null,
+        minStars: Number(minStars)
+    });
+    return Array.from(keep, i => items[i]);
 }
 
 export function portfolioDomains(list) {
-    return [...new Set((Array.isArray(list) ? list : []).map(e => e.domain))].sort();
+    const items = Array.isArray(list) ? list : [];
+    return coreDomains({ stars: [], domains: items.map(e => (typeof e.domain === 'string' ? e.domain : null)) });
 }
 
 export function portfolioStats(list) {
     const items = Array.isArray(list) ? list : [];
-    const avg = items.length ? items.reduce((s, e) => s + (e.stars || 0), 0) / items.length : 0;
-    return {
-        count: items.length,
-        averageStars: Math.round(avg * 10) / 10,
-        fiveStar: items.filter(e => e.stars === 5).length
-    };
+    return coreStats({
+        stars: items.map(e => Number(e.stars || 0)),
+        domains: items.map(() => null)
+    });
 }
 
 /** JSON export for backups or a personal website. */
