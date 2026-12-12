@@ -1576,3 +1576,23 @@ pub fn project_data_points(difficulty: f64, stage_count: f64) -> f64 {
 pub fn contract_multiplier_in_range(n: f64) -> bool {
     contract::multiplier_in_range(n)
 }
+
+#[wasm_bindgen(js_name = utilsClamp)]
+pub fn utils_clamp(value: f64, min: f64, max: f64) -> f64 {
+    crate::numeric_utils::clamp(value, min, max)
+}
+
+#[wasm_bindgen(js_name = utilsLerp)]
+pub fn utils_lerp(start: f64, end: f64, t: f64) -> f64 {
+    crate::numeric_utils::lerp(start, end, t)
+}
+
+#[wasm_bindgen(js_name = utilsMapRange)]
+pub fn utils_map_range(value: f64, in_min: f64, in_max: f64, out_min: f64, out_max: f64) -> f64 {
+    crate::numeric_utils::map_range(value, in_min, in_max, out_min, out_max)
+}
+
+#[wasm_bindgen(js_name = utilsFormatDuration)]
+pub fn utils_format_duration(ms: f64) -> String {
+    crate::numeric_utils::format_duration(ms)
+}

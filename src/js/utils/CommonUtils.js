@@ -5,6 +5,7 @@
  */
 
 import { ValidationUtils } from './ValidationUtils.js';
+import { utilsClamp, utilsLerp, utilsMapRange, utilsFormatDuration } from '../wasm/core.js';
 
 export class CommonUtils {
     /**
@@ -37,21 +38,21 @@ export class CommonUtils {
      * Clamp value between min and max
      */
     static clamp(value, min, max) {
-        return Math.min(Math.max(value, min), max);
+        return utilsClamp(Number(value), Number(min), Number(max));
     }
 
     /**
      * Linear interpolation
      */
     static lerp(start, end, t) {
-        return start + (end - start) * t;
+        return utilsLerp(Number(start), Number(end), Number(t));
     }
 
     /**
      * Map value from one range to another
      */
     static mapRange(value, inMin, inMax, outMin, outMax) {
-        return ((value - inMin) * (outMax - outMin)) / (inMax - inMin) + outMin;
+        return utilsMapRange(Number(value), Number(inMin), Number(inMax), Number(outMin), Number(outMax));
     }
 
     /**
@@ -188,15 +189,7 @@ export class CommonUtils {
      * Format time duration
      */
     static formatDuration(ms) {
-        const seconds = Math.floor(ms / 1000);
-        const minutes = Math.floor(seconds / 60);
-        const hours = Math.floor(minutes / 60);
-        const days = Math.floor(hours / 24);
-
-        if (days > 0) return `${days}d ${hours % 24}h`;
-        if (hours > 0) return `${hours}h ${minutes % 60}m`;
-        if (minutes > 0) return `${minutes}m ${seconds % 60}s`;
-        return `${seconds}s`;
+        return utilsFormatDuration(Number(ms));
     }
 
     /**

@@ -623,3 +623,26 @@ test('bonus multiplier range runs through the Rust/WASM contract rules', async (
     expect(r).toEqual([true, false, false]);
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('CommonUtils numeric helpers run through the Rust/WASM utils rules', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return {
+            clamped: core.utilsClamp(5, 0, 3),
+            mapped: core.utilsMapRange(5, 0, 10, 0, 100),
+            duration: core.utilsFormatDuration(125000),
+            negInf: core.utilsFormatDuration(-Infinity)
+        };
+    });
+    expect(r.clamped).toBe(3);
+    expect(r.mapped).toBe(50);
+    expect(r.duration).toBe('2m 5s');
+    expect(r.negInf).toBe('-Infinitys');
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});
