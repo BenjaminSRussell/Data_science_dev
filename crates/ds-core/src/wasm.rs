@@ -1864,3 +1864,8 @@ pub fn task_difficulty_for_rank(rank_index: f64) -> f64 {
 pub fn task_potential_reward(salary_multiplier: f64, difficulty: f64) -> f64 {
     crate::task_difficulty::potential_reward(salary_multiplier, difficulty)
 }
+
+#[wasm_bindgen(js_name = workBossAfterTask)]
+pub fn work_boss_after_task(stars: f64, relationship: f64, readiness: f64) -> Vec<f64> {
+    crate::work_feedback::boss_after_task(stars, relationship, readiness).to_vec()
+}
