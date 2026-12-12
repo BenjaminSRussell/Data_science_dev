@@ -62,6 +62,7 @@ pub mod news;
 pub mod npc_gift;
 pub mod map_helpers;
 pub mod npc_greetings;
+pub mod npc_choice;
 pub mod npc_relationship;
 pub mod npc_unlock;
 pub mod npc_week;

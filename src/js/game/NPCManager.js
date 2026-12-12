@@ -3,6 +3,7 @@
  * Dynamic conversations based on relationship level and player choices
  */
 
+import { npcChoiceUnlocked, npcChoiceXpAmount, npcChoiceStatGrantApplies } from '../wasm/core.js';
 import { npcNetWorth, npcEthicsBlocks } from '../wasm/core.js';
 import { npcRelationshipClamp, npcRelationshipApplied, npcRelationshipCarry, npcCarryAtBound, npcGiftGain } from '../wasm/core.js';
 // Greeting pools, the personality fallback greetings and the pick come from Rust/WASM
@@ -1674,7 +1675,7 @@ export class NPCManager {
             const node = DIALOGUE_TREES[npcId][state.currentNode || 'root'] || DIALOGUE_TREES[npcId].root;
             if (node) {
                 return (node.choices || [])
-                    .filter(c => !c.requiredRelationship || relationship >= c.requiredRelationship)
+                    .filter(c => npcChoiceUnlocked(relationship, Number(c.requiredRelationship)))
                     .map(c => ({ ...c }));
             }
         }
@@ -1690,7 +1691,7 @@ export class NPCManager {
                 return node.choices.map(c => {
                     const need = Number(c.conditions?.relationship) || 0;
                     const out = { text: c.text, next: c.id, effect: {}, treeNode: true };
-                    if (need && relationship < need) {
+                    if (!npcChoiceUnlocked(relationship, need)) {
                         out.locked = true;
                         out.conditions = { relationship: need };
                     }
@@ -1702,7 +1703,7 @@ export class NPCManager {
         // 3. Legacy staged choices
         const choices = DIALOGUE_CHOICES[stage] || DIALOGUE_CHOICES['greeting'];
         return choices
-            .filter(c => !c.requiredRelationship || relationship >= c.requiredRelationship)
+            .filter(c => npcChoiceUnlocked(relationship, Number(c.requiredRelationship)))
             .map(c => ({ ...c }));
     }
 
@@ -1717,7 +1718,7 @@ export class NPCManager {
         while (++idx < CONVERSATION_STAGES.length) {
             const stage = CONVERSATION_STAGES[idx];
             const available = (DIALOGUE_CHOICES[stage] || [])
-                .filter(c => !c.requiredRelationship || relationship >= c.requiredRelationship);
+                .filter(c => npcChoiceUnlocked(relationship, Number(c.requiredRelationship)));
             if (available.length) {
                 conv.stage = stage;
                 return true;
@@ -1908,12 +1909,12 @@ export class NPCManager {
         if (effects.xp) {
             const statId = XP_STAT_ALIASES[effects.xp] || effects.xp;
             effects.xp = statId;
-            stats?.addExperience?.(statId, effects.xpAmount || 20);
+            stats?.addExperience?.(statId, npcChoiceXpAmount(Number(effects.xpAmount)));
         }
 
         // Direct stat rewards from story phases, e.g. { intelligence: 5 }
         ['intelligence', 'charisma', 'focus', 'luck', 'analytics', 'python_sql', 'statistics'].forEach(id => {
-            if (typeof effects[id] === 'number' && effects[id] > 0) stats?.addExperience?.(id, effects[id]);
+            if (typeof effects[id] === 'number' && npcChoiceStatGrantApplies(effects[id])) stats?.addExperience?.(id, effects[id]);
         });
 
         if (effects.ethics) stats?.modifyEthics?.(effects.ethics);

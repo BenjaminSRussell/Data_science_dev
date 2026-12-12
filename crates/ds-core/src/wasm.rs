@@ -2710,3 +2710,18 @@ pub fn npc_greeting_pick_wasm(draw: f64, len: f64) -> f64 {
 pub fn npc_personality_greeting_wasm(personality: &str, draw: f64) -> Option<String> {
     crate::npc_greetings::personality_greeting(personality, draw).map(str::to_string)
 }
+
+#[wasm_bindgen(js_name = npcChoiceUnlocked)]
+pub fn npc_choice_unlocked_wasm(relationship: f64, required: f64) -> bool {
+    crate::npc_choice::choice_unlocked(relationship, required)
+}
+
+#[wasm_bindgen(js_name = npcChoiceXpAmount)]
+pub fn npc_choice_xp_amount_wasm(amount: f64) -> f64 {
+    crate::npc_choice::choice_xp_amount(amount)
+}
+
+#[wasm_bindgen(js_name = npcChoiceStatGrantApplies)]
+pub fn npc_choice_stat_grant_applies_wasm(amount: f64) -> bool {
+    crate::npc_choice::choice_stat_grant_applies(amount)
+}
