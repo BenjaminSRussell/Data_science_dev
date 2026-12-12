@@ -18,6 +18,7 @@ pub mod company_salary;
 pub mod company_week;
 pub mod contract;
 pub mod crime;
+pub mod crime_paper_gain;
 pub mod data_format;
 pub mod data_generator;
 pub mod day_phase;
