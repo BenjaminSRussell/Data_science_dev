@@ -96,3 +96,34 @@ describe('WorldEvolutionSystem parity', () => {
         }
     });
 });
+
+describe('WorldEvolutionSystem.updateUnemploymentRate parity', () => {
+    it('matches the original JS across 400 rosters', () => {
+        for (let seed = 1; seed <= 400; seed++) {
+            const r = prng(seed * 6007);
+            const ref = new RefSystem({});
+            const live = new LiveSystem({});
+            const count = Math.floor(r() * 7); // 0..6 businesses, including none
+            const roster = [];
+            for (let k = 0; k < count; k++) {
+                roster.push({
+                    id: `b${k}`,
+                    name: `Business ${k}`,
+                    type: 'tech',
+                    health: 50,
+                    employees: r() < 0.1 ? 0 : Math.floor(r() * 600),
+                    closed: r() < 0.3,
+                    spawned: r() < 0.3
+                });
+            }
+            const laidOff = r() < 0.3 ? 0 : Math.floor(r() * 400);
+            for (const sys of [ref, live]) {
+                sys.businesses = roster.map(b => ({ ...b }));
+                sys.worldState.laidOff = laidOff;
+            }
+            ref.updateUnemploymentRate();
+            live.updateUnemploymentRate();
+            expect(live.worldState.unemploymentRate, `seed ${seed}`).toBe(ref.worldState.unemploymentRate);
+        }
+    });
+});

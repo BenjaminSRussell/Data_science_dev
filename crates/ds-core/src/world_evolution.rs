@@ -101,6 +101,48 @@ pub fn health_step(input: &HealthInput) -> HealthOutput {
     }
 }
 
+/// Unemployment rate starts at this base and grows with jobless staff
+pub const BASE_UNEMPLOYMENT: f64 = 5.0;
+pub const MAX_UNEMPLOYMENT: f64 = 20.0;
+/// Jobless staff per point of unemployment (a rough estimate, as in the JS)
+pub const JOBLESS_PER_POINT: f64 = 1000.0;
+pub const UNEMPLOYMENT_PER_POINT: f64 = 10.0;
+
+#[derive(Debug, Clone, Default, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UnemploymentBusiness {
+    pub employees: f64,
+    pub closed: bool,
+    pub spawned: bool,
+}
+
+#[derive(Debug, Clone, Default, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct UnemploymentInput {
+    pub businesses: Vec<UnemploymentBusiness>,
+    /// Staff laid off at businesses that stayed open; missing counts as 0
+    pub laid_off: f64,
+}
+
+/// Unemployment: staff lost to closures and layoffs, less the jobs at
+/// new businesses (#1084), capped at 20%.
+pub fn unemployment_rate(input: &UnemploymentInput) -> f64 {
+    // Folds from +0.0 in roster order, as the JS reduce did
+    let closed_employees = input
+        .businesses
+        .iter()
+        .filter(|b| b.closed)
+        .fold(0.0, |sum, b| sum + b.employees);
+    let new_jobs = input
+        .businesses
+        .iter()
+        .filter(|b| b.spawned && !b.closed)
+        .fold(0.0, |sum, b| sum + b.employees);
+    let jobless = js_math::max(0.0, closed_employees + input.laid_off - new_jobs);
+    let unemployment = (jobless / JOBLESS_PER_POINT) * UNEMPLOYMENT_PER_POINT;
+    js_math::min(MAX_UNEMPLOYMENT, BASE_UNEMPLOYMENT + unemployment)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -150,6 +192,27 @@ mod tests {
         assert_eq!(out.health, 0.0);
         assert!(out.closes);
         assert!(!out.layoff_eligible);
+    }
+
+    #[test]
+    fn unemployment_counts_closures_and_layoffs_less_new_jobs_and_caps() {
+        let biz = |employees: f64, closed: bool, spawned: bool| UnemploymentBusiness {
+            employees,
+            closed,
+            spawned,
+        };
+        // 200 closed + 100 laid off - 50 at a new business = 250 jobless -> +2.5
+        let out = unemployment_rate(&UnemploymentInput {
+            businesses: vec![biz(200.0, true, false), biz(50.0, false, true)],
+            laid_off: 100.0,
+        });
+        assert!((out - 7.5).abs() < 1e-12);
+        // Huge losses cap at 20
+        let capped = unemployment_rate(&UnemploymentInput {
+            businesses: vec![biz(1_000_000.0, true, false)],
+            laid_off: 0.0,
+        });
+        assert_eq!(capped, 20.0);
     }
 
     #[test]
