@@ -3,6 +3,7 @@
  * Manages dating, marriage, and family mechanics
  */
 import { readGameplayFlag } from './settings/GameplaySettings.js';
+import { romanceClampScore, romanceDivorceCost } from '../wasm/core.js';
 
 export class RomanceSystem {
     constructor(gameState) {
@@ -139,7 +140,8 @@ export class RomanceSystem {
     }
 
     modifyHappiness(amount) {
-        this.relationshipScore = Math.max(0, Math.min(500, this.relationshipScore + amount));
+        // Rust: romanceClampScore (0..500). The sum stays here so string amounts concatenate as before.
+        this.relationshipScore = romanceClampScore(Number(this.relationshipScore + amount));
     }
 
     propose() {
@@ -191,7 +193,8 @@ export class RomanceSystem {
         let divorceCost = 0;
         if (previousStatus === 'married') {
             // Splitting assets: a quarter of your cash and one step down in housing
-            divorceCost = Math.max(0, Math.floor((Number(this.gameState.money) || 0) * 0.25));
+            // Rust: romanceDivorceCost (a quarter of cash, floored, never negative)
+            divorceCost = romanceDivorceCost(Number(this.gameState.money) || 0);
             this.gameState.money = (Number(this.gameState.money) || 0) - divorceCost;
             this.houseLevel = Math.max(0, (this.houseLevel || 0) - 1);
         }
