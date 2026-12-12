@@ -6,6 +6,7 @@
 
 import { pickState, applyState } from '../../utils/StateSerializer.js';
 import { readGameplayNumber } from '../settings/GameplaySettings.js';
+import { bossDifficultyFactor, bossSatisfactionChange, bossSatisfactionAfter } from '../../wasm/core.js';
 
 export class DemandingBossSystem {
     static PRAISE_AT = 80;
@@ -153,26 +154,13 @@ export class DemandingBossSystem {
      * Evaluate task completion
      */
     evaluateTask(task, quality, onTime) {
-        let satisfactionChange = 0;
-        
-        if (quality >= 80) {
-            satisfactionChange += 10;
-        } else if (quality < 60) {
-            satisfactionChange -= 15;
-        }
-        
-        if (onTime) {
-            satisfactionChange += 5;
-        } else {
-            satisfactionChange -= 10;
-        }
+        // Rust: quality and on-time give the base swing, the task's difficulty
+        // scales it (#1777), and the result is clamped to 0..100. JS keeps the
+        // Number() coercions and the boss record update.
+        const satisfactionChange = bossSatisfactionChange(Number(quality), Boolean(onTime), Number(task?.difficulty));
 
-        // The task matters (#1777): nailing a hard task impresses more, and
-        // stumbling on one is forgiven a little; easy tasks are the reverse.
-        satisfactionChange = Math.round(satisfactionChange * DemandingBossSystem.difficultyFactor(task, satisfactionChange));
-        
         const before = this.satisfaction;
-        this.satisfaction = Math.max(0, Math.min(100, this.satisfaction + satisfactionChange));
+        this.satisfaction = bossSatisfactionAfter(Number(this.satisfaction), satisfactionChange);
         // Keep the boss record's copy in sync with the system value
         if (this.boss) this.boss.satisfaction = this.satisfaction;
         
@@ -189,10 +177,7 @@ export class DemandingBossSystem {
      * as calculateDifficulty produces). Neutral (1.0) when unknown.
      */
     static difficultyFactor(task, change) {
-        let d = Number(task?.difficulty);
-        if (!Number.isFinite(d) || d <= 0) return 1;
-        const hardness = (Math.min(100, d) - 50) / 100; // -0.5 .. +0.5
-        return change >= 0 ? 1 + hardness : 1 - hardness;
+        return bossDifficultyFactor(Number(task?.difficulty), Number(change));
     }
 
     /**
