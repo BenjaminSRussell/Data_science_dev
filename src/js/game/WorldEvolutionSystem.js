@@ -3,7 +3,7 @@
  * World changes: businesses closing, new ones opening, economic shifts
  */
 
-import { worldClimateStep, worldBusinessHealthStep } from '../wasm/core.js';
+import { worldClimateStep, worldBusinessHealthStep, worldUnemploymentRate } from '../wasm/core.js';
 
 /** Cap on the persistent world-event log */
 const MAX_EVENTS = 50;
@@ -211,14 +211,18 @@ export class WorldEvolutionSystem {
      * at businesses that stayed open (#1084); new businesses rehire some.
      */
     updateUnemploymentRate() {
-        const closedEmployees = this.businesses.filter(b => b.closed).reduce((sum, b) => sum + b.employees, 0);
-        const newJobs = this.businesses.filter(b => b.spawned && !b.closed).reduce((sum, b) => sum + b.employees, 0);
-        const jobless = Math.max(0, closedEmployees + (this.worldState.laidOff || 0) - newJobs);
-
-        // Simplified unemployment calculation
-        const baseRate = 5.0;
-        const unemployment = (jobless / 1000) * 10; // Rough estimate
-        this.worldState.unemploymentRate = Math.min(20, baseRate + unemployment);
+        // Rust: worldUnemploymentRate sums staff lost to closures and layoffs,
+        // less new-business jobs, and applies the 5..20% rate. Employee counts
+        // and laid-off staff are coerced with Number() (declared deviation: a
+        // string count used to concatenate in the original sum).
+        this.worldState.unemploymentRate = worldUnemploymentRate({
+            businesses: this.businesses.map(b => ({
+                employees: Number(b.employees),
+                closed: Boolean(b.closed),
+                spawned: Boolean(b.spawned)
+            })),
+            laidOff: Number(this.worldState.laidOff || 0)
+        });
     }
 
     /**

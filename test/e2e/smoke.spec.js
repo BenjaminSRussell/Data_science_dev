@@ -899,3 +899,18 @@ test('World evolution climate and business health run through the Rust/WASM rule
     expect(r.health.layoffs).toBe(10);
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('Unemployment rate runs through the Rust/WASM world rules', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const rate = await page.evaluate(() => window.__DS_CORE__.worldUnemploymentRate({
+        businesses: [{ employees: 200, closed: true, spawned: false }, { employees: 50, closed: false, spawned: true }],
+        laidOff: 100
+    }));
+    expect(rate).toBeCloseTo(7.5, 10);
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});
