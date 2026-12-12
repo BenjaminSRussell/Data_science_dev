@@ -13,6 +13,7 @@ pub mod breakdown_triggers;
 pub mod character;
 pub mod company_productivity;
 pub mod company_progress;
+pub mod company_salary;
 pub mod company_week;
 pub mod contract;
 pub mod crime;

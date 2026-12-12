@@ -1889,3 +1889,8 @@ pub fn company_satisfaction_step(current: f64, delta: f64) -> f64 {
 pub fn company_retainer_revenue(budget: f64, satisfaction: f64) -> f64 {
     crate::company_week::retainer_revenue(budget, satisfaction)
 }
+
+#[wasm_bindgen(js_name = companyHireSalary)]
+pub fn company_hire_salary(skill_levels: &[f64], experience: f64) -> f64 {
+    crate::company_salary::hire_salary(skill_levels, experience)
+}
