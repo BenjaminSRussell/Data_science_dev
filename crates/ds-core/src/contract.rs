@@ -156,6 +156,33 @@ pub fn work_amount(work: f64, is_cleaning: bool, stage_multiplier: f64, bug_chan
     WorkAmount { amount, bugged }
 }
 
+/// Inputs to ContractSystem.checkBonusCondition. JS reads the game state and
+/// passes plain numbers. `value` is Number(condition.value); `reputation` is
+/// Number(reputation || 0), so NaN stays NaN and never becomes 0
+#[derive(Debug, Clone, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BonusInput {
+    pub kind: String,
+    pub value: f64,
+    pub achieved: bool,
+    pub quality: f64,
+    pub skill_value: f64,
+    pub has_skill_stats: bool,
+    pub reputation: f64,
+}
+
+/// The bonus conditions that decide from numbers. early_completion and unknown
+/// types are never met here (early bonus is paid separately)
+pub fn bonus_condition_met(input: &BonusInput) -> bool {
+    match input.kind.as_str() {
+        // Fires when delivered at or above the bar; achieved always counts (#1624)
+        "perfect_quality" => input.achieved || perfect_quality(input.quality, input.value),
+        "skill_requirement" => input.has_skill_stats && meets(input.skill_value, js_math::or_zero(input.value)),
+        "reputation_threshold" => meets(input.reputation, js_math::or_zero(input.value)),
+        _ => false,
+    }
+}
+
 /// Reputation granted on completion: floor(difficulty * 10), 0 when missing
 pub fn reputation_reward(difficulty: f64) -> f64 {
     (js_math::or_zero(difficulty) * 10.0).floor()
