@@ -5,6 +5,7 @@
  */
 
 import { LAWYER_TIERS } from '../game/LegalSystem.js';
+import { mapVehicleSalePrice, mapGridPercent } from '../wasm/core.js';
 import { CameraSystem } from '../camera/CameraSystem.js';
 import { updateMapLocationIcons, updateLockBadges } from './MapIconRenderer.js';
 import { DOMUtils } from '../utils/DOMUtils.js';
@@ -486,6 +487,11 @@ function updateVehicleDisplay(game) {
 /**
  * Cars can only be bought at the car dealership; the bus pass is sold anywhere (#1703).
  */
+/** Resale price for an owned vehicle: half its price, rounded down (Rust rule). */
+export function vehicleSalePrice(price) {
+    return mapVehicleSalePrice(price);
+}
+
 export function vehicleRequiresDealership(vehicle) {
     return !!vehicle && vehicle.id !== 'walking' && vehicle.id !== 'bus_pass';
 }
@@ -746,7 +752,7 @@ function handleSellCar(game) {
             id: v.id,
             name: v.name,
             price: v.price,
-            salePrice: Math.floor(v.price * 0.5)
+            salePrice: vehicleSalePrice(v.price)
         }));
 
     if (vehicleList.length === 0) {
@@ -799,8 +805,8 @@ function handleSellCar(game) {
 export function playerMarkerPercent(game, position) {
     const gridSize = game?.unifiedMapSystem?.gridSize || WORLD_GRID_SIZE;
     return {
-        x: (position.x / gridSize) * 100,
-        y: (position.y / gridSize) * 100
+        x: mapGridPercent(position.x, gridSize),
+        y: mapGridPercent(position.y, gridSize)
     };
 }
 
@@ -846,7 +852,7 @@ export function renderNavigationPath(game) {
         svg.appendChild(line);
     }
     line.setAttribute('points', path.map(p =>
-        `${(p.x / gridSize) * 100},${(p.y / gridSize) * 100}`
+        `${mapGridPercent(p.x, gridSize)},${mapGridPercent(p.y, gridSize)}`
     ).join(' '));
 }
 

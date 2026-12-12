@@ -2650,3 +2650,63 @@ pub fn save_is_newer_than_supported_wasm(version: f64, supported: f64) -> bool {
 pub fn save_steps_to_current_wasm(version: f64, supported: f64) -> f64 {
     crate::save_version::steps_to_current(version, supported)
 }
+
+#[wasm_bindgen(js_name = mapVehicleSalePrice)]
+pub fn map_vehicle_sale_price_wasm(price: f64) -> f64 {
+    crate::map_helpers::vehicle_sale_price(price)
+}
+
+#[wasm_bindgen(js_name = mapGridPercent)]
+pub fn map_grid_percent_wasm(value: f64, grid_size: f64) -> f64 {
+    crate::map_helpers::grid_percent(value, grid_size)
+}
+
+#[wasm_bindgen(js_name = npcRelationshipClamp)]
+pub fn npc_relationship_clamp_wasm(v: f64) -> f64 {
+    crate::npc_relationship::relationship_clamp(v)
+}
+
+#[wasm_bindgen(js_name = npcRelationshipApplied)]
+pub fn npc_relationship_applied_wasm(exact: f64) -> f64 {
+    crate::npc_relationship::relationship_applied(exact)
+}
+
+#[wasm_bindgen(js_name = npcRelationshipCarry)]
+pub fn npc_relationship_carry_wasm(exact: f64, applied: f64) -> f64 {
+    crate::npc_relationship::relationship_carry(exact, applied)
+}
+
+#[wasm_bindgen(js_name = npcCarryAtBound)]
+pub fn npc_carry_at_bound_wasm(level: f64, carry: f64) -> f64 {
+    crate::npc_relationship::carry_at_bound(level, carry)
+}
+
+#[wasm_bindgen(js_name = npcGiftGain)]
+pub fn npc_gift_gain_wasm(base: f64, rel: f64) -> f64 {
+    crate::npc_relationship::gift_gain(base, rel)
+}
+
+#[wasm_bindgen(js_name = npcEthicsBlocks)]
+pub fn npc_ethics_blocks_wasm(ethics: f64, required: f64) -> bool {
+    crate::npc_unlock::ethics_blocks(ethics, required)
+}
+
+#[wasm_bindgen(js_name = npcNetWorth)]
+pub fn npc_net_worth_wasm(money: f64, savings: f64, portfolio: f64, loan: f64) -> f64 {
+    crate::npc_unlock::net_worth(money, savings, portfolio, loan)
+}
+
+#[wasm_bindgen(js_name = npcGreetingPool)]
+pub fn npc_greeting_pool_wasm(relationship: f64, first_meeting: bool) -> String {
+    crate::npc_greetings::POOLS[crate::npc_greetings::pool_index(relationship, first_meeting)].to_string()
+}
+
+#[wasm_bindgen(js_name = npcGreetingPick)]
+pub fn npc_greeting_pick_wasm(draw: f64, len: f64) -> f64 {
+    crate::npc_greetings::pick(draw, len)
+}
+
+#[wasm_bindgen(js_name = npcPersonalityGreeting)]
+pub fn npc_personality_greeting_wasm(personality: &str, draw: f64) -> Option<String> {
+    crate::npc_greetings::personality_greeting(personality, draw).map(str::to_string)
+}
