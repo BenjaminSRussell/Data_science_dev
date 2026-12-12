@@ -4,11 +4,9 @@
  */
 
 import { pickState, applyState } from '../utils/StateSerializer.js';
+import { relationshipEmotionalModifier, relationshipChange } from '../wasm/core.js';
 
 const DEFAULT_EMOTIONS = { trust: 50, affection: 50, respect: 50, anger: 0, fear: 0 };
-
-/** Max relationship lost to neglect in one day (#1548) */
-const MAX_NEGLECT_PENALTY = 10;
 
 export class RelationshipEmotionSystem {
     constructor(gameState) {
@@ -79,67 +77,33 @@ export class RelationshipEmotionSystem {
      * slight hurt more.
      */
     applyEmotionalModifier(change, state) {
-        if (!change) return 0;
-        if (change > 0) {
-            const factor = (0.5 + state.trust / 100) * (1 - state.fear / 200);
-            return Math.round(change * factor * 10) / 10;
-        }
-        return Math.round(change * (1 + state.anger / 100) * 10) / 10;
+        // Rust: relationshipEmotionalModifier (zero or NaN change gives 0)
+        return relationshipEmotionalModifier({
+            change: Number(change),
+            trust: Number(state.trust),
+            fear: Number(state.fear),
+            anger: Number(state.anger)
+        });
     }
 
     /**
      * Calculate relationship change based on action
      */
     calculateRelationshipChange(action, npc, ethics, currentRel, context) {
-        let change = 0;
-
-        // Ethics-based actions
-        if (action === 'unethical_choice') {
-            if (npc.type === 'romance' && npc.romanceOptions?.minEthics > ethics) {
-                change = -15; // Romantic partner leaves if ethics drop
-            } else if (npc.personality === 'professional') {
-                change = -10;
-            } else {
-                change = -5;
-            }
-        }
-
-        // Neglect (not talking to NPCs); capped so one day can't wipe a relationship (#1548)
-        if (action === 'neglect') {
-            const daysSinceLastTalk = context.daysSinceLastTalk || 0;
-            if (daysSinceLastTalk > 7 && npc.type === 'romance') {
-                change = -Math.min(MAX_NEGLECT_PENALTY, 5 * (daysSinceLastTalk - 7)); // Accelerating penalty
-            } else if (daysSinceLastTalk > 14) {
-                change = -2;
-            }
-        }
-
-        // Betrayal
-        if (action === 'betrayal') {
-            if (currentRel > 60) {
-                change = -30; // High relationship = bigger betrayal
-            } else {
-                change = -15;
-            }
-        }
-
-        // Positive actions. Gifts are scored only by NPCManager.giveGift (#1306).
-        if (action === 'help') {
-            change = 8;
-        }
-        if (action === 'support') {
-            change = 12;
-        }
-
-        // Money issues (for romantic partners)
-        if (action === 'financial_stress' && npc.type === 'romance') {
-            const debt = context.debt || 0;
-            if (debt > 5000) {
-                change = -5; // Financial stress affects relationship
-            }
-        }
-
-        return change;
+        // Rust: relationshipChange holds the action table (#1306, #1548, #1849).
+        // Context values are read only for the action that uses them, as before.
+        const daysSinceLastTalk = action === 'neglect' ? Number(context.daysSinceLastTalk || 0) : 0;
+        const debt = action === 'financial_stress' ? Number(context.debt || 0) : 0;
+        return relationshipChange({
+            action: String(action ?? ''),
+            npcType: String(npc.type ?? ''),
+            personality: String(npc.personality ?? ''),
+            romanceMinEthics: Number(npc.romanceOptions?.minEthics),
+            ethics: Number(ethics),
+            currentRel: Number(currentRel),
+            daysSinceLastTalk,
+            debt
+        });
     }
 
     /**
