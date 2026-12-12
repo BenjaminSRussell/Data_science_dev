@@ -1410,3 +1410,22 @@ test('Company hiring productivity runs through the Rust/WASM rule', async ({ pag
     expect(r).toEqual({ points: 8, average: 7, floor: 5, cap: 100 });
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('Event calendar absolute day runs through the Rust/WASM rule', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return {
+            first: core.eventAbsoluteDay(1, 0, 1),
+            mid: core.eventAbsoluteDay(2, 3, 15),
+            floor: core.eventAbsoluteDay(-4, 0, 1)
+        };
+    });
+    expect(r).toEqual({ first: 1, mid: 465, floor: 1 });
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});

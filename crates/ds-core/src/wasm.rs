@@ -1899,3 +1899,8 @@ pub fn company_hire_salary(skill_levels: &[f64], experience: f64) -> f64 {
 pub fn company_hire_productivity(skill_levels: &[f64], skill_points: f64, min_productivity: f64) -> f64 {
     crate::company_hire_productivity::hire_productivity(skill_levels, skill_points, min_productivity)
 }
+
+#[wasm_bindgen(js_name = eventAbsoluteDay)]
+pub fn event_absolute_day(year: f64, month: f64, day: f64) -> f64 {
+    crate::event_calendar::absolute_day(year, month, day)
+}
