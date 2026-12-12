@@ -2373,3 +2373,18 @@ pub fn research_paper_due_wasm(
 pub fn research_read_xp_wasm(breakthrough: bool) -> f64 {
     crate::research_notify::read_xp(breakthrough)
 }
+
+#[wasm_bindgen(js_name = dirtyDataIsCaught)]
+pub fn dirty_data_is_caught_wasm(roll: f64, risk: f64) -> bool {
+    crate::dirty_data::is_caught(roll, risk)
+}
+
+#[wasm_bindgen(js_name = dirtyDataCaughtReputationDelta)]
+pub fn dirty_data_caught_reputation_delta_wasm(delta: f64) -> f64 {
+    crate::dirty_data::caught_reputation_delta(delta)
+}
+
+#[wasm_bindgen(js_name = dirtyDataReputationAfter)]
+pub fn dirty_data_reputation_after_wasm(current: f64, delta: f64) -> f64 {
+    crate::dirty_data::reputation_after(current, delta)
+}
