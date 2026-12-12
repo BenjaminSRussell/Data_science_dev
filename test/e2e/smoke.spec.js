@@ -437,3 +437,37 @@ test('achievement unlocks run through the Rust/WASM milestone rules', async ({ p
     expect(r.top).toEqual(['first_task', 'first_promotion', 'earned_10k', 'close_friend', 'chief_data_officer']);
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('calendar, energy and save loading run through the Rust/WASM time rules', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        const cal = { timeSlot: 0, day: 30, dayOfWeek: 6, month: 11, year: 2, totalDays: 13, energy: 20, maxEnergy: 100 };
+        const step = core.timeAdvanceDay(cal);
+        return {
+            step,
+            use: core.timeUseEnergy(50, 100, 30),
+            short: core.timeUseEnergy(10, 100, 30),
+            load: core.timeLoad({ timeSlot: 99, day: 0, dayOfWeek: NaN, month: 3.7, year: -2, totalDays: 0, maxEnergy: 0, energy: 500 }),
+            status: core.timeActionStatus(2, 3, 100, 0)
+        };
+    });
+    expect(r.step.calendar.day).toBe(1);
+    expect(r.step.calendar.month).toBe(0);
+    expect(r.step.calendar.year).toBe(3);
+    expect(r.step.monthRolled).toBe(true);
+    expect(r.step.yearRolled).toBe(true);
+    expect(r.step.newWeek).toBe(Math.floor(14 / 7));
+    expect(r.use).toEqual({ status: 'ok', energy: 20 });
+    expect(r.short.status).toBe('short');
+    expect(r.load.timeSlot).toBe(5);
+    expect(r.load.day).toBe(1);
+    expect(r.load.energy).toBe(1);
+    expect(r.status).toBe('time');
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});

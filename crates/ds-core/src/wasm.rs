@@ -2,7 +2,7 @@
 //! the pure modules.
 
 use crate::{
-    achievements, bank, crime, data_format, economy_system, education, housing, jobs, legal_system, portfolio,
+    achievements, bank, crime, data_format, economy_system, education, housing, jobs, legal_system, portfolio, time,
     work_rewards,
 };
 use wasm_bindgen::prelude::*;
@@ -1361,4 +1361,44 @@ pub fn work_reward_grant(
 pub fn achievements_newly_earned(stats: JsValue, have: Vec<String>) -> Result<Vec<String>, JsValue> {
     let s: achievements::Stats = serde_wasm_bindgen::from_value(stats)?;
     Ok(achievements::newly_earned(&s, &have))
+}
+
+/// One day advance of the calendar (see time.rs).
+#[wasm_bindgen(js_name = timeAdvanceDay)]
+pub fn time_advance_day(calendar: JsValue) -> Result<JsValue, JsValue> {
+    let c: time::Calendar = serde_wasm_bindgen::from_value(calendar)?;
+    to_js(&time::advance_day(&c))
+}
+
+#[wasm_bindgen(js_name = timeUseEnergy)]
+pub fn time_use_energy(energy: f64, max_energy: f64, amount: f64) -> Result<JsValue, JsValue> {
+    to_js(&time::use_energy(energy, max_energy, amount))
+}
+
+#[wasm_bindgen(js_name = timeRestoreEnergy)]
+pub fn time_restore_energy(energy: f64, max_energy: f64, amount: f64) -> f64 {
+    time::restore_energy(energy, max_energy, amount)
+}
+
+#[wasm_bindgen(js_name = timeDrainEnergy)]
+pub fn time_drain_energy(energy: f64, amount: f64) -> Result<JsValue, JsValue> {
+    to_js(&time::drain_energy(energy, amount))
+}
+
+#[wasm_bindgen(js_name = timeHasEnergy)]
+pub fn time_has_energy(energy: f64, amount: f64) -> bool {
+    time::has_energy(energy, amount)
+}
+
+/// "ok", "time" or "energy".
+#[wasm_bindgen(js_name = timeActionStatus)]
+pub fn time_action_status(remaining_slots: f64, time_slots: f64, energy: f64, energy_cost: f64) -> String {
+    time::action_status(remaining_slots, time_slots, energy, energy_cost)
+}
+
+/// Save fields (all numbers, NaN when missing) to the clamped calendar.
+#[wasm_bindgen(js_name = timeLoad)]
+pub fn time_load(input: JsValue) -> Result<JsValue, JsValue> {
+    let i: time::LoadInput = serde_wasm_bindgen::from_value(input)?;
+    to_js(&time::load(&i))
 }
