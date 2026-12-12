@@ -2489,3 +2489,13 @@ pub fn visual_current_tier_wasm(mid: bool, premium: bool) -> u32 {
 pub fn visual_backdrop_wasm(tier: i32) -> u32 {
     crate::visual_progression::backdrop(tier)
 }
+
+#[wasm_bindgen(js_name = mapRoadWidthOffsets)]
+pub fn map_road_width_offsets_wasm(width: f64) -> Vec<f64> {
+    crate::map_road::width_offsets(width)
+}
+
+#[wasm_bindgen(js_name = mapRoadIntersectionType)]
+pub fn map_road_intersection_type_wasm(hx0: f64, hx1: f64, hy: f64, vx: f64, vy0: f64, vy1: f64) -> String {
+    crate::map_road::intersection_type(hx0, hx1, hy, vx, vy0, vy1).to_string()
+}
