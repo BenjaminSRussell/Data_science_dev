@@ -6,7 +6,7 @@
 
 import { pickState, applyState } from '../../utils/StateSerializer.js';
 import { readGameplayNumber } from '../settings/GameplaySettings.js';
-import { bossDifficultyFactor, bossSatisfactionChange, bossSatisfactionAfter } from '../../wasm/core.js';
+import { bossDifficultyFactor, bossSatisfactionChange, bossSatisfactionAfter, bossDifficulty, bossDeadlineDays } from '../../wasm/core.js';
 
 export class DemandingBossSystem {
     static PRAISE_AT = 80;
@@ -91,23 +91,20 @@ export class DemandingBossSystem {
      * Calculate task difficulty based on demand level
      */
     calculateDifficulty() {
-        const base = 30;
-        const demandBonus = this.demandLevel * 0.5;
-        return Math.min(100, base + demandBonus);
+        // Rust: base 30 plus half the demand level, capped at 100
+        return bossDifficulty(Number(this.demandLevel));
     }
     
     /**
      * Calculate deadline (demanding boss = shorter deadlines)
      */
     calculateDeadline() {
-        const baseDays = 7;
-        const demandReduction = this.demandLevel * 0.05;
         // Task frequency 3 and competition 50 are the defaults and add nothing.
         // A missing settings object uses those same neutrals. Rewards are untouched (#2276).
         const freq = readGameplayNumber(this.gameState, 'difficulty', 'taskFrequency', 3);
         const competition = readGameplayNumber(this.gameState, 'difficulty', 'competition', 50);
-        const extra = (freq - 3) * 0.15 + (competition - 50) / 50;
-        return Math.max(1, baseDays - demandReduction - extra);
+        // Rust: 7 days less the demand reduction and the settings extra, at least 1
+        return bossDeadlineDays(Number(this.demandLevel), freq, competition);
     }
     
     /**

@@ -1252,3 +1252,23 @@ test('Boss satisfaction change and clamp run through the Rust/WASM rules', async
     expect(r).toEqual({ hard: 21, easyFail: -25, unknown: 15, capped: 100, floored: 0 });
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('Boss difficulty and deadline run through the Rust/WASM rules', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return {
+            difficulty: core.bossDifficulty(50),
+            capped: core.bossDifficulty(200),
+            deadline: core.bossDeadlineDays(50, 3, 50),
+            floored: core.bossDeadlineDays(100, 30, 50)
+        };
+    });
+    expect(r).toEqual({ difficulty: 55, capped: 100, deadline: 4.5, floored: 1 });
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});
