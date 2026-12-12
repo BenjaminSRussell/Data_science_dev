@@ -74,6 +74,7 @@ pub mod stage_percent;
 pub mod std_random;
 pub mod stock;
 pub mod stock_helpers;
+pub mod storyline;
 pub mod task_difficulty;
 pub mod time;
 pub mod visual_progression;
