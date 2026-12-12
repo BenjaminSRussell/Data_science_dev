@@ -5,6 +5,7 @@
 
 import { pickState, applyState } from '../utils/StateSerializer.js';
 import { ValidationUtils } from '../utils/ValidationUtils.js';
+import { ecommerceWeek } from '../wasm/core.js';
 
 // isNonNegative treats Infinity as in range; a money amount must also be finite.
 const isAmount = (v) => ValidationUtils.isNonNegative(v) && Number.isFinite(v);
@@ -189,37 +190,27 @@ export class InvestmentEcommerceSystem {
         if (!this.ecommerceBusiness) return null;
 
         const business = this.ecommerceBusiness;
-        const marketingEffect = Math.min(2.0, 1 + (business.marketingBudget / 1000));
-        const reputationEffect = 1 + (business.reputation / 100);
-        
-        // Calculate sales
-        const baseSales = business.products.length * 10;
-        const sales = Math.floor(baseSales * marketingEffect * reputationEffect);
-        
-        // Calculate revenue from units actually shipped
-        let revenue = 0;
-        let unitsSold = 0;
-        const demandPerProduct = business.products.length ? Math.floor(sales / business.products.length) : 0;
-        business.products.forEach(product => {
-            const sold = Math.min(demandPerProduct, business.inventory[product.id] || 0);
-            revenue += sold * product.price;
-            unitsSold += sold;
-            business.inventory[product.id] = (business.inventory[product.id] || 0) - sold;
+        // Rust: ecommerceWeek does the sales, shipping, revenue, costs, marketing
+        // decay and reputation arithmetic (#1005, #1356). JS reads each product's
+        // stock and price and writes the results back.
+        const products = business.products;
+        const week = ecommerceWeek({
+            prices: products.map(product => Number(product.price)),
+            inventory: products.map(product => business.inventory[product.id] || 0),
+            marketingBudget: business.marketingBudget,
+            reputation: business.reputation
         });
+        products.forEach((product, i) => {
+            business.inventory[product.id] = week.remainingInventory[i];
+        });
+        const { revenue, expenses, profit, sales, unitsSold } = week;
 
-        // Marketing was paid up front in investInMarketing(); only operating
-        // costs recur (#1005). The campaign's effect fades 25% a week.
-        const expenses = business.products.length * 50; // Base operating costs
-        business.marketingBudget = Math.floor(business.marketingBudget * 0.75);
-
-        // Customers and reputation come from orders filled, not demand (#1356)
+        business.marketingBudget = week.marketingBudget;
         business.revenue += revenue;
         business.expenses += expenses;
         business.customers += unitsSold;
-        business.reputation = Math.min(100, business.reputation + Math.floor(unitsSold / 10));
+        business.reputation = week.reputation;
 
-        // Profit
-        const profit = revenue - expenses;
         this.gameState.money += profit;
 
         return {
