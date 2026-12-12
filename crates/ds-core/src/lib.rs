@@ -33,6 +33,7 @@ pub mod project;
 pub mod relationship;
 pub mod rent_split;
 pub mod romance;
+pub mod romance_project;
 pub mod scorer;
 pub mod std_random;
 pub mod stock;
