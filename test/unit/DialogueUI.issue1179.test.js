@@ -229,7 +229,7 @@ describe('DialogueUI', () => {
             expect(dialogueUI.currentNode).toBe(newNode);
         });
 
-        it('should populate text in the dialogue container', (done) => {
+        it('should populate text in the dialogue container', async () => {
             const newNode = {
                 id: 'node_2',
                 text: 'Test dialogue text',
@@ -238,12 +238,13 @@ describe('DialogueUI', () => {
 
             dialogueUI.showNode(newNode);
 
-            // Wait for typing animation to complete (default speed 30ms per char)
-            setTimeout(() => {
+            // Wait for the typing animation (30ms per char) to finish. Polling for the
+            // full text instead of a fixed 500ms sleep keeps this from flaking when the
+            // machine is busy, and the timer always settles before the test ends.
+            await vi.waitFor(() => {
                 const textEl = dialogueUI.container.querySelector('#dialogue-text');
                 expect(textEl.textContent).toBe('Test dialogue text');
-                done();
-            }, 500);
+            }, { timeout: 3000, interval: 25 });
         });
 
         it('should show provided choices', () => {
