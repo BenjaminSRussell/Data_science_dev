@@ -5,6 +5,7 @@
 
 import { SLOTS_PER_DAY } from './TimeManager.js';
 import { readGameplayNumber } from './settings/GameplaySettings.js';
+import { newsRollProbability } from '../wasm/core.js';
 
 // News categories
 export const NEWS_CATEGORIES = {
@@ -508,10 +509,16 @@ export class NewsManager {
      * (0 silences it, 100 doubles the base 0.04). Every other event is unchanged.
      */
     rollProbability(event) {
-        const base = Number(event?.probability) || 0;
-        if (event?.id !== 'competitor_steal') return base;
-        const competition = readGameplayNumber(this.gameState, 'difficulty', 'competition', 50);
-        return Math.min(1, Math.max(0, base * (competition / 50)));
+        // Rust: newsRollProbability. Only competitor_steal reads the setting.
+        const scaled = event?.id === 'competitor_steal';
+        const competition = scaled
+            ? readGameplayNumber(this.gameState, 'difficulty', 'competition', 50)
+            : 50;
+        return newsRollProbability({
+            probability: Number(event?.probability),
+            scaledByCompetition: scaled,
+            competition: Number(competition)
+        });
     }
 
     /**
