@@ -986,3 +986,28 @@ test('Relationship changes run through the Rust/WASM relationship rules', async 
     expect(r.loss).toBe(-15);
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('Day phase for a slot runs through the Rust/WASM day-phase rule', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return {
+            early: core.dayPhaseForSlot(0),
+            afternoon: core.dayPhaseForSlot(2),
+            evening: core.dayPhaseForSlot(4),
+            night: core.dayPhaseForSlot(5),
+            nan: core.dayPhaseForSlot(NaN)
+        };
+    });
+    expect(r.early).toBe('morning');
+    expect(r.afternoon).toBe('afternoon');
+    expect(r.evening).toBe('evening');
+    expect(r.night).toBe('night');
+    expect(r.nan).toBeNull();
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});
