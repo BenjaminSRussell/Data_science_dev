@@ -509,3 +509,30 @@ test('character XP, ethics and bonuses run through the Rust/WASM stat rules', as
     expect(r.start).toBe(8);
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('project idle reminders and work ticks run through the Rust/WASM project rules', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return {
+            remind: core.projectIdleCheck(13, 10, 10, NaN).remind,
+            quiet: core.projectIdleCheck(12, 10, 10, NaN).remind,
+            fallback: core.projectIdleCheck(20, NaN, 15, NaN).idleDays,
+            work: core.projectStageWork(2, 1, 0, 0, 2, 1.5),
+            bugged: core.projectBuggedWork(10, true),
+            bugChance: core.projectBugChance(0.3, 0.5)
+        };
+    });
+    expect(r.remind).toBe(true);
+    expect(r.quiet).toBe(false);
+    expect(r.fallback).toBe(5);
+    expect(r.work).toBe(9);
+    expect(r.bugged).toBe(5);
+    expect(r.bugChance).toBe(0);
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});

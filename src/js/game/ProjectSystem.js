@@ -3,6 +3,7 @@
  * Manages active projects, progress, and stage transitions.
  */
 import { CONTRACTS } from './ProjectDatabase.js';
+import { projectIdleCheck, projectStageWork, projectBugChance, projectBuggedWork } from '../wasm/core.js';
 import { grantWorkReward } from './work/workRewards.js';
 import {
     stageWorkMultiplier,
@@ -10,8 +11,7 @@ import {
     effectiveCreativity,
     isCreativeStage,
     isCleaningStage,
-    libraryRequirementMet,
-    CLEANING_BUG_WASTE
+    libraryRequirementMet
 } from './LibraryEffects.js';
 
 /**
@@ -173,15 +173,17 @@ export class ProjectSystem {
         // Learned libraries multiply scraping (static) and cleaning on top (#2418).
         const hardwareMultiplier = this.gameState.hardwareManager?.getProductivityMultiplier?.() || 1;
         const libraryMultiplier = stageWorkMultiplier(this.gameState, stage);
-        let effectiveWork = Math.max(0, ((Number(workPower) || 0) + aiBonus + creativityWork + intelligenceWork) * hardwareMultiplier * libraryMultiplier);
+        let effectiveWork = projectStageWork(
+            Number(workPower), aiBonus, creativityWork, intelligenceWork, hardwareMultiplier, libraryMultiplier
+        );
 
         // A cleaning bug wastes half this tick. RegEx halves how often that happens (#2418).
         // intelligenceRating lowers that chance (#1806). No rng: direct calls stay exact.
         let bugged = false;
-        const bugChance = Math.max(0, cleaningBugChance(this.gameState) - errorCut);
+        const bugChance = projectBugChance(cleaningBugChance(this.gameState), errorCut);
         if (isCleaningStage(stage) && typeof rng === 'function' && rng() < bugChance) {
-            effectiveWork *= CLEANING_BUG_WASTE;
             bugged = true;
+            effectiveWork = projectBuggedWork(effectiveWork, true);
             this.activeProject.cleaningBugs = (this.activeProject.cleaningBugs || 0) + 1;
         }
 
@@ -328,14 +330,16 @@ export class ProjectSystem {
     checkIdleWork(day = this.currentDay()) {
         const p = this.activeProject;
         if (!p) return null;
+        // Rust decides the reminder (projectIdleCheck, crates/ds-core/src/project.rs)
+        const r = projectIdleCheck(
+            Number(day), Number(p.lastWorkedDay), Number(p.startDay), Number(p.lastIdleReminderDay)
+        );
         // Projects from older saves start their idle clock now
         if (!Number.isFinite(Number(p.lastWorkedDay))) {
             p.lastWorkedDay = Number.isFinite(Number(p.startDay)) ? Number(p.startDay) : day;
         }
-        const idleDays = day - Number(p.lastWorkedDay);
-        if (idleDays < ProjectSystem.IDLE_DAYS) return null;
-        const last = Number(p.lastIdleReminderDay);
-        if (Number.isFinite(last) && day - last < ProjectSystem.IDLE_REMIND_EVERY) return null;
+        if (!r.remind) return null;
+        const idleDays = r.idleDays;
         p.lastIdleReminderDay = day;
         const stage = Array.isArray(p.stages) ? p.stages[p.currentStageIndex]?.name : null;
         return {

@@ -3,7 +3,7 @@
 
 use crate::{
     achievements, bank, character, crime, data_format, economy_system, education, housing, jobs, legal_system,
-    portfolio, time, work_rewards,
+    portfolio, project, time, work_rewards,
 };
 use wasm_bindgen::prelude::*;
 
@@ -1466,4 +1466,38 @@ pub fn character_threshold_met(threshold: f64, level: f64) -> bool {
 #[wasm_bindgen(js_name = characterTrainingGain)]
 pub fn character_training_gain(xp_gain: f64, luck: f64) -> f64 {
     character::training_gain(xp_gain, luck)
+}
+
+#[wasm_bindgen(js_name = projectIdleCheck)]
+pub fn project_idle_check(day: f64, last_worked: f64, start_day: f64, last_reminder: f64) -> Result<JsValue, JsValue> {
+    to_js(&project::idle_check(day, last_worked, start_day, last_reminder))
+}
+
+#[wasm_bindgen(js_name = projectStageWork)]
+pub fn project_stage_work(
+    work_power: f64,
+    ai_bonus: f64,
+    creativity: f64,
+    intelligence_work: f64,
+    hardware_multiplier: f64,
+    library_multiplier: f64,
+) -> f64 {
+    project::stage_work(
+        work_power,
+        ai_bonus,
+        creativity,
+        intelligence_work,
+        hardware_multiplier,
+        library_multiplier,
+    )
+}
+
+#[wasm_bindgen(js_name = projectBugChance)]
+pub fn project_bug_chance(base: f64, error_cut: f64) -> f64 {
+    project::bug_chance(base, error_cut)
+}
+
+#[wasm_bindgen(js_name = projectBuggedWork)]
+pub fn project_bugged_work(effective: f64, bugged: bool) -> f64 {
+    project::bugged_work(effective, bugged)
 }
