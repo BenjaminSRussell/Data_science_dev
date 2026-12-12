@@ -3,6 +3,7 @@
  * Dynamic conversations based on relationship level and player choices
  */
 
+import { npcNetWorth, npcEthicsBlocks } from '../wasm/core.js';
 import { npcRelationshipClamp, npcRelationshipApplied, npcRelationshipCarry, npcCarryAtBound, npcGiftGain } from '../wasm/core.js';
 import { getNPCImage, getNPCFallback } from '../utils/NPCImageMapper.js';
 import { dialogueTreeSystem } from './dialogue/DialogueTreeSystem.js';
@@ -1274,7 +1275,7 @@ export class NPCManager {
         const savings = gs.bank?.savings || 0;
         const loan = gs.bank?.loan || 0;
         const portfolio = gs.stockMarket?.getPortfolioValue?.() || 0;
-        return (gs.money || 0) + savings + portfolio - loan;
+        return npcNetWorth(gs.money || 0, savings, portfolio, loan);
     }
 
     /**
@@ -1293,7 +1294,7 @@ export class NPCManager {
         if (req.netWorth && this.getPlayerNetWorth() < req.netWorth) return false;
         if (req.ethics !== undefined) {
             const ethics = gs.characterStats?.ethics ?? 0;
-            if (req.ethics >= 0 ? ethics < req.ethics : ethics > req.ethics) return false;
+            if (npcEthicsBlocks(ethics, req.ethics)) return false;
         }
         if (req.relationship) {
             for (const [npcId, level] of Object.entries(req.relationship)) {

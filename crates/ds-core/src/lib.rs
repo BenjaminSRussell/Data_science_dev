@@ -54,6 +54,7 @@ pub mod map_route_slots;
 pub mod narrative_clarity;
 pub mod news;
 pub mod npc_relationship;
+pub mod npc_unlock;
 pub mod npc_week;
 pub mod numeric_utils;
 pub mod player_age;
