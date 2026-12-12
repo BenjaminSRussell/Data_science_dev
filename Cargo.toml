@@ -1,0 +1,15 @@
+[workspace]
+resolver = "3"
+members = ["crates/ds-core"]
+
+[workspace.package]
+edition = "2024"
+license = "MIT"
+publish = false
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+
+[profile.release]
+opt-level = "s"
+lto = true

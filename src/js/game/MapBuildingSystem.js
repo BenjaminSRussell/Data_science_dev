@@ -4,6 +4,8 @@
  * Handles building sizes, placement rules, and rendering
  */
 
+import { mapBuildingStart } from '../wasm/core.js';
+
 export class MapBuildingSystem {
     constructor(gridSystem, roadSystem, blockSystem, zoneSystem = null) {
         this.gridSystem = gridSystem;
@@ -113,8 +115,8 @@ export class MapBuildingSystem {
         const blockHeight = block.bounds.height;
         
         // Calculate position to center building in block
-        const startX = block.bounds.x + Math.floor((blockWidth - size.width) / 2);
-        const startY = block.bounds.y + Math.floor((blockHeight - size.height) / 2);
+        const startX = mapBuildingStart(block.bounds.x, blockWidth, size.width);
+        const startY = mapBuildingStart(block.bounds.y, blockHeight, size.height);
         
         // Ensure building doesn't overlap roads
         if (this.canPlaceBuilding(startX, startY, size.width, size.height)) {

@@ -59,7 +59,7 @@ describe('UIUpdater', () => {
         // limit = 1000 + reputation(10) * 100 = 2000, scaled by 500/500, less the loan
         expect(mockElements['bank-loan-limit'].textContent).toBe('$1,800');
         // money(100) + savings(50) - loan(200)
-        expect(mockElements['bank-net-worth'].textContent).toBe('$-50');
+        expect(mockElements['bank-net-worth'].textContent).toBe('-$50');
     });
 
     it('should compute remaining credit from reputation and credit score', () => {
@@ -69,7 +69,7 @@ describe('UIUpdater', () => {
 
         uiUpdater.updateBankScreen();
         expect(mockElements['bank-loan-limit'].textContent).toBe('$1,800');
-        expect(mockElements['bank-net-worth'].textContent).toBe('$-50');
+        expect(mockElements['bank-net-worth'].textContent).toBe('-$50');
     });
 
     it('should show a negative net worth when loans exceed cash and savings', () => {
@@ -79,7 +79,7 @@ describe('UIUpdater', () => {
         mockGameState.bank.loan = 50;
 
         uiUpdater.updateBankScreen();
-        expect(mockElements['bank-net-worth'].textContent).toBe('$-50');
+        expect(mockElements['bank-net-worth'].textContent).toBe('-$50');
     });
 
     it('should render bank savings and loan as $0 when both are 0', () => {

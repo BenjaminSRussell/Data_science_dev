@@ -4,19 +4,22 @@
  * Showcases AI development and world changes
  */
 
+import { researchPhaseReached, researchPaperDue, researchReadXp } from '../../wasm/core.js';
+
+// Phase reached, paper due and read XP come from Rust/WASM
+// (crates/ds-core/src/research_notify.rs); this file keeps the papers, inbox and saves.
 export class ResearchPaperNotificationSystem {
     static PHASE_ORDER = ['pre_attention', 'attention_era', 'post_attention'];
     // XP for reading a paper the first time (#1669)
-    static READ_XP = 5;
-    static BREAKTHROUGH_READ_XP = 15;
+    static READ_XP = researchReadXp(false);
+    static BREAKTHROUGH_READ_XP = researchReadXp(true);
 
     /** True once `current` has reached or passed `required` (#1323, #929) */
     static phaseReached(current, required) {
         const order = ResearchPaperNotificationSystem.PHASE_ORDER;
         const c = order.indexOf(current);
         const r = order.indexOf(required);
-        if (r === -1) return true;
-        return c >= r;
+        return researchPhaseReached(c, r);
     }
 
     constructor(gameState) {
@@ -314,13 +317,13 @@ export class ResearchPaperNotificationSystem {
             const paper = this.papers[schedule.paperId];
             if (!paper || paper.unlocked) return;
             
-            // Check if day requirement met
-            if (currentDay < schedule.unlockDay) return;
-            
+            // The day requirement, then the storyline phase.
             // Phase requirement: reached-or-passed, never exact equality, so
             // advancing past a phase can't lock its papers out (#1323, #929)
-            if (schedule.requiresPhase && storylinePhase &&
-                !ResearchPaperNotificationSystem.phaseReached(storylinePhase, schedule.phase)) return;
+            const reached = Boolean(storylinePhase) && ResearchPaperNotificationSystem.phaseReached(storylinePhase, schedule.phase);
+            if (!researchPaperDue(Number(currentDay), schedule.unlockDay, Boolean(schedule.requiresPhase),
+                Boolean(storylinePhase), reached)) return;
+            
             
             // Unlock and add to inbox
             this.unlockPaper(schedule.paperId);
@@ -391,9 +394,7 @@ export class ResearchPaperNotificationSystem {
         if (this.readPapers.has(notification.paperId)) return null;
         this.readPapers.add(notification.paperId);
         const paper = this.papers[notification.paperId];
-        const xp = paper?.isBreakthrough
-            ? ResearchPaperNotificationSystem.BREAKTHROUGH_READ_XP
-            : ResearchPaperNotificationSystem.READ_XP;
+        const xp = researchReadXp(Boolean(paper?.isBreakthrough));
         const stats = this.gameState?.characterStats;
         if (typeof stats?.addExperience === 'function') stats.addExperience('intelligence', xp);
         return { paperId: notification.paperId, xp, stat: 'intelligence' };

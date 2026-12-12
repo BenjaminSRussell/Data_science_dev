@@ -5,7 +5,13 @@
  */
 
 import { grantWorkReward } from '../work/workRewards.js';
-import { libraryRequirementMet, stageWorkMultiplier, cleaningBugChance, CLEANING_BUG_WASTE } from '../LibraryEffects.js';
+import { libraryRequirementMet, stageWorkMultiplier, cleaningBugChance } from '../LibraryEffects.js';
+import {
+    contractWorkStep, contractWorkFinished, contractCompletionPercent,
+    contractDaysEarly, contractEarlyBonus, contractReputationReward,
+    contractNotBelow, contractAcceptDeadline,
+    contractMultiplierInRange, contractPayout, contractWorkAmount, contractBonusConditionMet
+} from '../../wasm/core.js';
 
 /**
  * Contract Categories - Different types of work contracts
@@ -550,15 +556,16 @@ export class ContractSystem {
         }
         
         // Check requirements
-        if (this.gameState.reputation < contract.requirements.reputation) {
+        // Requirement comparisons run in Rust (contractNotBelow)
+        if (!contractNotBelow(Number(this.gameState.reputation), Number(contract.requirements.reputation))) {
             return { success: false, reason: 'Insufficient reputation' };
         }
-        
+
         // Check stats
         if (contract.requirements.stats) {
             for (const [stat, value] of Object.entries(contract.requirements.stats)) {
-                const playerStat = this.gameState.characterStats?.getStat?.(stat) || 0;
-                if (playerStat < value) {
+                const playerStat = Number(this.gameState.characterStats?.getStat?.(stat) || 0);
+                if (!contractNotBelow(playerStat, Number(value))) {
                     return { success: false, reason: `Insufficient ${stat} (need ${value}, have ${playerStat})` };
                 }
             }
@@ -573,7 +580,7 @@ export class ContractSystem {
             ...contract,
             acceptedAt,
             acceptedDay,
-            deadlineDay: acceptedDay + (Number(contract.timeRequired) || 0),
+            deadlineDay: contractAcceptDeadline(acceptedDay, Number(contract.timeRequired)),
             progress: 0,
             status: 'active'
         });
@@ -589,25 +596,27 @@ export class ContractSystem {
         if (!contract) return null;
 
         // Pandas speeds data-cleaning work. A passed rng can waste a buggy tick (#2418).
-        let amount = Math.max(0, Number(workAmount) || 0);
-        if (contract.category === 'DATA_CLEANING') {
-            amount *= stageWorkMultiplier(this.gameState, { type: 'cleaning' });
-            if (typeof options.rng === 'function' && options.rng() < cleaningBugChance(this.gameState)) {
-                amount *= CLEANING_BUG_WASTE;
-                contract.cleaningBugs = (contract.cleaningBugs || 0) + 1;
-            }
-        }
-        contract.progress += amount;
-        
-        // Check completion
-        if (contract.progress >= contract.timeRequired) {
+        // The amount rule runs in Rust (contractWorkAmount)
+        const isCleaning = contract.category === 'DATA_CLEANING';
+        const hasRng = isCleaning && typeof options.rng === 'function';
+        const stageMultiplier = isCleaning ? stageWorkMultiplier(this.gameState, { type: 'cleaning' }) : 1;
+        const bugChance = hasRng ? cleaningBugChance(this.gameState) : 0;
+        const roll = hasRng ? options.rng() : NaN;
+        const work = contractWorkAmount(Number(workAmount), isCleaning, stageMultiplier, bugChance, roll);
+        if (work.bugged) contract.cleaningBugs = (contract.cleaningBugs || 0) + 1;
+        const amount = work.amount;
+        // Progress step and completion gate run in Rust (contractWorkStep)
+        const step = contractWorkStep(Number(contract.progress), amount, Number(contract.timeRequired));
+        contract.progress = step.progress;
+
+        if (step.complete) {
             return this.completeContract(contractId, options);
         }
-        
+
         return {
             status: 'working',
-            progress: (contract.progress / contract.timeRequired) * 100,
-            remaining: contract.timeRequired - contract.progress
+            progress: step.percent,
+            remaining: step.remaining
         };
     }
     
@@ -620,11 +629,11 @@ export class ContractSystem {
 
         // No payout until the work is done (#2112, #968)
         const required = Number(contract.timeRequired) || 0;
-        if ((Number(contract.progress) || 0) < required) {
+        if (!contractWorkFinished(Number(contract.progress), required)) {
             return {
                 success: false,
                 reason: 'Contract work is not finished',
-                progress: required > 0 ? ((Number(contract.progress) || 0) / required) * 100 : 0
+                progress: contractCompletionPercent(Number(contract.progress), required)
             };
         }
 
@@ -632,29 +641,38 @@ export class ContractSystem {
         // that already included earlier bonuses (#1622)
         const basePay = Number(contract.basePay) || 0;
         let pay = basePay;
-        let bonuses = [];
+        const multipliers = [];
+        const met = [];
+        const metTypes = [];
         const context = { quality: options.quality };
         
         // Check bonus conditions
         (contract.bonusConditions || []).forEach(condition => {
             const multiplier = ContractSystem.validMultiplier(condition?.multiplier);
             if (multiplier === null) return; // malformed: ignore, never NaN (#1625)
-            if (this.checkBonusCondition(condition, context)) {
-                const bonus = basePay * multiplier;
-                pay += bonus;
-                bonuses.push({ type: condition.type, amount: bonus });
-            }
+            multipliers.push(multiplier);
+            met.push(this.checkBonusCondition(condition, context) ? 1 : 0);
+            metTypes.push(condition.type);
         });
         
         // Early completion bonus, in in-game days (#2113). Old saves with only a
         // wall-clock deadline get no early bonus rather than a real-time one.
-        const deadlineDay = Number(contract.deadlineDay);
-        const daysEarly = Number.isFinite(deadlineDay) ? Math.max(0, deadlineDay - this.getCurrentDay()) : 0;
+        let earlyBonus = 0;
+        let hasEarly = false;
+        const daysEarly = contractDaysEarly(Number(contract.deadlineDay), this.getCurrentDay());
         if (daysEarly > 0 && required > 0) {
-            const earlyBonus = basePay * 0.1 * Math.min(daysEarly / required, 1);
-            pay += earlyBonus;
-            bonuses.push({ type: 'early_completion', amount: earlyBonus });
+            earlyBonus = contractEarlyBonus(basePay, daysEarly, required);
+            hasEarly = true;
         }
+
+        // Rust sums basePay, the met bonuses in order, then the early bonus
+        const payout = contractPayout(basePay, new Float64Array(multipliers), new Uint8Array(met), earlyBonus);
+        pay = payout.total;
+        const bonuses = [];
+        metTypes.forEach((type, i) => {
+            if (met[i]) bonuses.push({ type, amount: payout.bonusAmounts[i] });
+        });
+        if (hasEarly) bonuses.push({ type: 'early_completion', amount: earlyBonus });
         
         // Move to completed
         this.activeContracts = this.activeContracts.filter(c => c.id !== contractId);
@@ -667,13 +685,14 @@ export class ContractSystem {
         
         // Award pay; contract pay is income like task pay, so it's taxed weekly (#1989).
         // Shared with the other work systems (#267)
-        grantWorkReward(this.gameState, { money: pay, reputation: Math.floor((Number(contract.difficulty) || 0) * 10) });
-        
+        const reputation = contractReputationReward(Number(contract.difficulty));
+        grantWorkReward(this.gameState, { money: pay, reputation });
+
         return {
             success: true,
             pay,
             bonuses,
-            reputation: Math.floor((Number(contract.difficulty) || 0) * 10)
+            reputation
         };
     }
     
@@ -682,30 +701,20 @@ export class ContractSystem {
      */
     checkBonusCondition(condition, context = {}) {
         if (!condition || !this.gameState) return false;
-        
-        switch (condition.type) {
-            case 'early_completion':
-                // Already handled in completeContract
-                return false;
-            case 'perfect_quality':
-                // Fires when the work is delivered at (or above) the quality
-                // bar; nothing ever set condition.achieved before (#1624)
-                if (condition.achieved) return true;
-                return Number.isFinite(Number(context.quality))
-                    && Number(context.quality) >= (Number(condition.value) || 100);
-            case 'skill_requirement':
-                // Check if player has required skill level
-                if (this.gameState.characterStats) {
-                    const skill = this.gameState.characterStats.getStat?.(condition.skill);
-                    return skill >= (condition.value || 0);
-                }
-                return false;
-            case 'reputation_threshold':
-                // Check if player has required reputation
-                return (this.gameState.reputation || 0) >= (condition.value || 0);
-            default:
-                return false;
-        }
+
+        // JS reads the skill stat and reputation; the decision runs in Rust (contractBonusConditionMet).
+        // early_completion is handled in completeContract, and unknown types are never met.
+        const stats = this.gameState.characterStats;
+        const isSkill = condition.type === 'skill_requirement';
+        return contractBonusConditionMet({
+            kind: String(condition.type),
+            value: Number(condition.value),
+            achieved: Boolean(condition.achieved),
+            quality: Number(context.quality),
+            skillValue: isSkill && stats ? Number(stats.getStat?.(condition.skill)) : NaN,
+            hasSkillStats: isSkill && Boolean(stats),
+            reputation: Number(this.gameState.reputation || 0)
+        });
     }
     
     /**
@@ -735,10 +744,10 @@ export class ContractSystem {
      * returns null and the bonus is skipped (#1625)
      */
     static validMultiplier(value) {
+        // null, undefined and empty values are never a multiplier; the range check is Rust
+        if (value === null || value === undefined || value === '') return null;
         const n = Number(value);
-        if (value === null || value === undefined || value === '' || !Number.isFinite(n)) return null;
-        if (n < 0 || n > 5) return null;
-        return n;
+        return contractMultiplierInRange(n) ? n : null;
     }
     
     /**

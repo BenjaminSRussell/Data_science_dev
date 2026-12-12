@@ -7,6 +7,7 @@
  */
 
 import { SKILL_TO_STAT } from '../ProjectSystem.js';
+import { aiEpochForProgress } from '../../wasm/core.js';
 
 export class AITrainingStoryline {
     /** XP per skill learned from a university model (#268) */
@@ -192,8 +193,7 @@ export class AITrainingStoryline {
         project.progress = progress;
         
         // Calculate epoch progress
-        const epochProgress = (progress / 100) * project.epochs;
-        project.currentEpoch = Math.floor(epochProgress);
+        project.currentEpoch = aiEpochForProgress(Number(progress), Number(project.epochs));
         
         // Check if complete
         if (progress >= 100) {

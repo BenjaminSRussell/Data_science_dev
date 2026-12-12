@@ -12,6 +12,7 @@ import { logger } from '../utils/Logger.js';
 import { GIFT_COSTS } from '../game/NPCManager.js';
 import { RELATIONSHIP } from '../game/RealisticDialogueSystem.js';
 import { npcDialogueLoader } from '../game/dialogue/NPCDialogueLoader.js';
+import { npcRoundGiftGain } from '../wasm/core.js';
 
 /**
  * Handle visiting an NPC (opens clean dialogue interface)
@@ -161,7 +162,7 @@ export function handleNPCGift(game, npcId, giftId = 'coffee') {
             return line;
         })
         .catch(() => null);
-    const gain = Math.round((result.relationshipGain || 0) * 10) / 10;
+    const gain = npcRoundGiftGain(result.relationshipGain || 0);
     const reaction = result.liked ? 'loved it' : 'accepted it';
     game.showToast?.(`Gift given (-$${result.cost}): they ${reaction}. Relationship ${gain >= 0 ? '+' : ''}${gain}`, result.liked ? 'success' : 'info');
     game.uiUpdater?.updateAllUI?.();

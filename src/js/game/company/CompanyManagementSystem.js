@@ -5,6 +5,7 @@
 
 import { pickState, applyState } from '../../utils/StateSerializer.js';
 import { companyFeature } from '../settings/GameplaySettings.js';
+import { companyTaskProgress, companyEffectiveProductivity, companySatisfactionStep, companyRetainerRevenue, companyHireSalary, companyHireProductivity } from '../../wasm/core.js';
 
 export class CompanyManagementSystem {
     /** Staff headcount cap (#1402) */
@@ -145,40 +146,33 @@ export class CompanyManagementSystem {
      * Calculate salary based on skills
      */
     calculateSalary(candidate) {
-        let baseSalary = 500;
-        let skillBonus = 0;
-
-        this.skills.forEach(skill => {
-            const level = Number(candidate?.skills?.[skill]) || 0;
-            skillBonus += level * 100;
-        });
-
-        // Missing experience counts as 0 instead of producing NaN (#1011)
+        // JS reads each skill level and the experience (a missing value counts as 0, #1011);
+        // Rust: base 500, 100 per skill level, 50 per year of experience
+        const levels = this.skills.map(skill => Number(candidate?.skills?.[skill]) || 0);
         const experience = Number(candidate?.experience) || 0;
-        return baseSalary + skillBonus + (experience * 50);
+        return companyHireSalary(new Float64Array(levels), experience);
     }
 
     /**
      * Calculate productivity based on skills
      */
     calculateProductivity(candidate) {
-        let productivity = 0;
-        this.skills.forEach(skill => {
-            const level = Number(candidate?.skills?.[skill]) || 0;
-            productivity += level;
-        });
-        // Skills learned at events (conferences, workshops) boost productivity
-        const skillBonus = (this.playerCompany?.skillPoints || 0) * 0.5;
-        const value = productivity / this.skills.length + skillBonus;
-        return Math.min(100, Math.max(CompanyManagementSystem.MIN_PRODUCTIVITY, value));
+        // JS reads each skill level (a missing value counts as 0) and the skill points
+        // (conferences, workshops). Rust: average level plus half the points, kept
+        // between the minimum productivity and 100.
+        const levels = this.skills.map(skill => Number(candidate?.skills?.[skill]) || 0);
+        const skillPoints = Number(this.playerCompany?.skillPoints || 0);
+        return companyHireProductivity(new Float64Array(levels), skillPoints, CompanyManagementSystem.MIN_PRODUCTIVITY);
     }
 
     /**
      * Satisfaction scales output: 50 is neutral, 0 halves it, 100 is +50% (#2043)
      */
     getEffectiveProductivity(employee) {
+        // JS keeps the finite check on satisfaction (default 50) and the `|| 0`
+        // on productivity; Rust does the product and the satisfaction factor.
         const satisfaction = Number.isFinite(employee?.satisfaction) ? employee.satisfaction : 50;
-        return (employee?.productivity || 0) * (0.5 + satisfaction / 100);
+        return companyEffectiveProductivity(Number(employee?.productivity || 0), satisfaction);
     }
 
     /**
@@ -242,11 +236,15 @@ export class CompanyManagementSystem {
         }
 
         const task = employee.currentTask;
-        // A task assigned "later" than today (clock reset, bad save) is 0 days in, not negative (#1399)
-        const daysWorking = Math.max(0, (this.gameState.timeManager?.totalDays || 1) - (Number(task.assigned) || 0));
-        const difficulty = Number(task.difficulty) > 0 ? Number(task.difficulty) : 1;
-        const raw = (daysWorking / difficulty) * this.getEffectiveProductivity(employee);
-        const progress = Number.isFinite(raw) ? Math.min(100, Math.max(0, raw)) : 0;
+        // Rust: days since the assignment (never negative, #1399) over the difficulty
+        // (1 unless above zero), times productivity, clamped to 0..100
+        const totalDays = this.gameState.timeManager?.totalDays || 1;
+        const progress = companyTaskProgress(
+            Number(totalDays),
+            Number(task.assigned),
+            Number(task.difficulty),
+            this.getEffectiveProductivity(employee)
+        );
 
         return {
             status: 'working',
@@ -347,20 +345,21 @@ export class CompanyManagementSystem {
             result.payroll += employee.salary || 0;
             // Idle staff get bored; busy staff stay engaged
             const delta = employee.currentTask ? 2 : -5;
-            employee.satisfaction = Math.max(0, Math.min(100, (employee.satisfaction ?? 50) + delta));
+            // Rust: the step, kept within 0..100. JS keeps the ?? 50 default.
+            employee.satisfaction = companySatisfactionStep(Number(employee.satisfaction ?? 50), delta);
         }
 
         for (const client of [...this.clients]) {
             const active = this.projects.some(p => p.clientId === client.id && p.status === 'in_progress');
-            client.satisfaction = Math.max(0, Math.min(100, (client.satisfaction ?? 50) + (active ? 5 : -10)));
+            client.satisfaction = companySatisfactionStep(Number(client.satisfaction ?? 50), active ? 5 : -10);
             if (client.satisfaction <= 0) {
                 this.clients = this.clients.filter(c => c.id !== client.id);
                 this.playerCompany.clients = this.playerCompany.clients.filter(id => id !== client.id);
                 result.lostClients.push(client.name);
                 continue;
             }
-            // Weekly retainer: a quarter of the monthly budget, scaled by satisfaction
-            result.revenue += Math.round((client.budget || 0) / 4 * (client.satisfaction / 100));
+            // Weekly retainer: a quarter of the monthly budget, scaled by satisfaction (Rust)
+            result.revenue += companyRetainerRevenue(Number(client.budget || 0), client.satisfaction);
         }
 
         this.gameState.money = this.getMoney() - result.payroll + result.revenue;

@@ -7,6 +7,7 @@
 
 import { JOB_CATEGORIES } from '../JobSystem.js';
 import { grantWorkReward } from './workRewards.js';
+import { taskPickIndex, taskStepToComplete, taskDone, taskHistoryDrop, taskProgress } from '../../wasm/core.js';
 import {
     JOB_CATEGORY_ROLES,
     describeWorkReward,
@@ -445,7 +446,7 @@ export class RealWorldTaskSystem {
         const availableTasks = this.getAvailableTasks(jobId, context);
         if (availableTasks.length === 0) return null;
         
-        const taskType = availableTasks[Math.floor(Math.random() * availableTasks.length)];
+        const taskType = availableTasks[taskPickIndex(Math.random(), availableTasks.length)];
         const taskTemplate = this.taskTypes[taskType];
         
         return {
@@ -524,19 +525,15 @@ export class RealWorldTaskSystem {
         const steps = this.currentTask.steps || [];
         // A corrupt/out-of-range index must not stall the task forever (#2095):
         // past the end means done, anything else snaps to the first open step
-        if (!(this.currentTask.currentStep >= 0 && this.currentTask.currentStep < steps.length)) {
-            if (this.currentTask.currentStep >= steps.length) return this.completeTask();
-            const open = steps.findIndex(s => !s.completed);
-            if (open === -1) return this.completeTask();
-            this.currentTask.currentStep = open;
-        }
-
+        const index = taskStepToComplete(Number(this.currentTask.currentStep), steps.length, steps.findIndex(s => !s?.completed));
+        if (index === -1) return this.completeTask();
+        if (index !== Number(this.currentTask.currentStep)) this.currentTask.currentStep = index;
         const step = steps[this.currentTask.currentStep];
         step.completed = true;
         this.currentTask.currentStep++;
 
         // Check if task is complete
-        if (this.currentTask.currentStep >= steps.length) {
+        if (taskDone(Number(this.currentTask.currentStep), steps.length)) {
             return this.completeTask();
         }
         
@@ -556,9 +553,8 @@ export class RealWorldTaskSystem {
             duration: Date.now() - task.startedAt
         });
         // Keep history bounded; it is re-serialized into every save (#2096)
-        if (this.taskHistory.length > 100) {
-            this.taskHistory.splice(0, this.taskHistory.length - 100);
-        }
+        const drop = taskHistoryDrop(this.taskHistory.length);
+        if (drop > 0) this.taskHistory.splice(0, drop);
         
         // Apply rewards
         if (task.reward) {
@@ -609,7 +605,7 @@ export class RealWorldTaskSystem {
         if (!this.currentTask) return 0;
         
         const completed = this.currentTask.steps.filter(s => s.completed).length;
-        return (completed / this.currentTask.steps.length) * 100;
+        return taskProgress(completed, this.currentTask.steps.length);
     }
 }
 

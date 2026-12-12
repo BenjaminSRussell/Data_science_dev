@@ -4,6 +4,8 @@
  * Enhanced with multiple markets, correlations, and world events
  */
 
+import { stockStep } from '../wasm/core.js';
+
 export class Stock {
     constructor(id, ticker, name, price, volatility, sector, market = 'US', correlation = {}) {
         this.id = id;
@@ -73,25 +75,24 @@ export class Stock {
             }
         });
 
-        // Random daily fluctuation based on volatility
-        // Volatile news days widen the swings (#1366)
-        const noise = (Math.random() - 0.5) * 2 * this.volatility * (volatilityMultiplier || 1);
-
-        // Calculate total percentage change
-        const changePct = baseTrend + sectorEffect + correlationEffect + worldEventEffect + noise;
-
-        // Apply change
-        this.price = this.price * (1 + changePct);
-
-        // Ensure price doesn't go below minimum (penny stock)
-        if (this.price < 0.01) this.price = 0.01;
-
-        // Track change
-        this.lastChange = this.price - oldPrice;
-        this.lastChangePct = changePct;
-
-        // Simulate trading volume (higher on big moves)
-        this.volume = Math.abs(changePct) * 1000000 + Math.random() * 500000;
+        // Daily noise (volatile news days widen it, #1366), total change, penny
+        // floor, last change and volume. Rust: stockStep. The two random draws
+        // happen here, noise first, as before.
+        const step = stockStep({
+            oldPrice: Number(oldPrice),
+            baseTrend: Number(baseTrend),
+            sectorEffect: Number(sectorEffect),
+            correlationEffect: Number(correlationEffect),
+            worldEventEffect: Number(worldEventEffect),
+            volatility: Number(this.volatility),
+            volatilityMultiplier: Number(volatilityMultiplier),
+            noiseRoll: Math.random(),
+            volumeRoll: Math.random()
+        });
+        this.price = step.price;
+        this.lastChange = step.lastChange;
+        this.lastChangePct = step.lastChangePct;
+        this.volume = step.volume;
 
         // Add to history (keep last 100 days for better charts)
         this.history.push(this.price);

@@ -4,6 +4,7 @@
  */
 
 import { RANKS } from '../data/ranks.js';
+import { hardwareTotals } from '../wasm/core.js';
 
 export const HARDWARE_TYPES = {
     COOLING: 'cooling',
@@ -149,47 +150,30 @@ export class HardwareManager {
      * both count toward aesthetics (#1330).
      */
     getTotalStats() {
-        const stats = {
-            cooling: 0,
-            noise: 0,
-            noiseDampening: 0,
-            aesthetics: 0,
-            compute: 0,
-            vram: 0,
-            airflow: 0,
-            powerDraw: 0,
-            resolution: 0,
-            refreshRate: 0,
-            productivity: 1.0,
-            reliability: 1.0
-        };
-
+        // Rust: hardwareTotals sums the equipped parts (#2038, #1330, #1895,
+        // #1896); JS only looks each part up and passes its raw stat fields
+        const parts = [];
         for (const [type, partId] of Object.entries(this.equippedParts)) {
             const s = HardwareManager.findPart(type, partId)?.stats;
             if (!s) continue;
-            stats.cooling += s.cooling || 0;
-            stats.noise += s.noise || 0;
-            stats.noiseDampening += s.noise_dampening || 0;
-            stats.aesthetics += (s.aesthetics || 0) + (s.style || 0);
-            stats.compute += s.compute || 0;
-            stats.vram += s.vram || 0;
-            stats.airflow += s.airflow || 0;
-            stats.powerDraw += s.power_draw || 0;
-            stats.resolution = Math.max(stats.resolution, s.resolution || 0);
-            stats.refreshRate = Math.max(stats.refreshRate, s.refresh_rate || 0);
-            // Each category adds its gain over its own stock part, so RAM,
-            // storage and monitor upgrades all count (#1895)
-            if (Number.isFinite(s.productivity)) stats.productivity += s.productivity - stockProductivity(type);
-            if (s.reliability) stats.reliability *= s.reliability;
+            parts.push({
+                cooling: s.cooling,
+                noise: s.noise,
+                noiseDampening: s.noise_dampening,
+                aesthetics: s.aesthetics,
+                style: s.style,
+                compute: s.compute,
+                vram: s.vram,
+                airflow: s.airflow,
+                powerDraw: s.power_draw,
+                resolution: s.resolution,
+                refreshRate: s.refresh_rate,
+                productivity: s.productivity,
+                stockProductivity: stockProductivity(type),
+                reliability: s.reliability
+            });
         }
-        // What you actually hear: fan noise minus the case's dampening
-        stats.effectiveNoise = Math.max(0, stats.noise - stats.noiseDampening);
-        // CPU power draw against what the cooling can carry (#1896)
-        stats.thermalBudget = THERMAL_BASE_WATTS + stats.cooling * THERMAL_WATTS_PER_COOLING;
-        stats.overheating = stats.powerDraw > stats.thermalBudget;
-        if (stats.overheating) stats.productivity *= (1 - OVERHEAT_PRODUCTIVITY_PENALTY);
-        stats.productivity = Math.max(0.1, stats.productivity);
-        return stats;
+        return hardwareTotals({ parts });
     }
 
     /**

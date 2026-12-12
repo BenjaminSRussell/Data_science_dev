@@ -1127,7 +1127,9 @@ a:hover {
 
 .quick-nav {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    /* One column: the heading and the button grid stack in the sidebar. The old three columns
+       put the button grid in the middle column, which overflowed the 280px sidebar. */
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-2);
     padding: var(--space-4);
 }
@@ -2044,6 +2046,13 @@ a:hover {
 }
 
 @media (max-width: 480px) {
+    /* Phone widths: the header is in normal flow (not fixed), so its right-hand buttons can wrap
+       to a second line instead of running about 20px past a 360px screen and widening the page */
+    #top-bar .top-bar-right {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+
     .menu-container {
         padding: clamp(1rem, 3vw, 2rem) clamp(0.875rem, 2.5vw, 1.5rem);
         gap: clamp(1rem, 3.5vw, 2rem);
@@ -2423,6 +2432,8 @@ html.quality-no-animations *::after {
 .university-courses .location-actions-label {
     flex-basis: 100%;
     font-weight: 600;
+}
+
 /* Gameplay settings. Classes are only present when a toggle leaves its default (#2276). */
 .gameplay-settings-heading {
     margin: var(--space-3) 0 var(--space-2);
@@ -2477,4 +2488,21 @@ html.gp-no-details #menu-particles-canvas {
 html.gp-smooth canvas,
 html.gp-smooth img {
     image-rendering: auto;
+}
+
+/* Touch screens (any width, including tablets): the header's grey buttons were 21px tall,
+   far below the 44px touch target, so the inbox, map, bank, options, sound, theme and radio
+   buttons were hard to tap. Only coarse pointers get the larger target. */
+@media (pointer: coarse) {
+    #top-bar .top-bar-right .btn-grey {
+        min-height: 44px;
+        min-width: 44px;
+    }
+
+    /* Main-screen controls (the screens and their grey and primary buttons). Height only, so
+       rows grow but no width changes. */
+    .screen-container .btn-grey,
+    .screen-container .btn {
+        min-height: 44px;
+    }
 }

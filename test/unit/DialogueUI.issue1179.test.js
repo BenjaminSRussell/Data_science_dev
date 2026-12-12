@@ -229,21 +229,26 @@ describe('DialogueUI', () => {
             expect(dialogueUI.currentNode).toBe(newNode);
         });
 
-        it('should populate text in the dialogue container', (done) => {
-            const newNode = {
-                id: 'node_2',
-                text: 'Test dialogue text',
-                choices: [{ id: 'choice', text: 'Continue' }]
-            };
+        it('should populate text in the dialogue container', () => {
+            // Fake timers: the typewriter runs one character per 30ms, so advancing the
+            // clock by exactly the text's duration is deterministic. A real 500ms wait
+            // flaked whenever the machine was loaded and the last characters came late.
+            vi.useFakeTimers();
+            try {
+                const newNode = {
+                    id: 'node_2',
+                    text: 'Test dialogue text',
+                    choices: [{ id: 'choice', text: 'Continue' }]
+                };
 
-            dialogueUI.showNode(newNode);
+                dialogueUI.showNode(newNode);
+                vi.advanceTimersByTime(30 * newNode.text.length);
 
-            // Wait for typing animation to complete (default speed 30ms per char)
-            setTimeout(() => {
                 const textEl = dialogueUI.container.querySelector('#dialogue-text');
                 expect(textEl.textContent).toBe('Test dialogue text');
-                done();
-            }, 500);
+            } finally {
+                vi.useRealTimers();
+            }
         });
 
         it('should show provided choices', () => {
@@ -432,22 +437,25 @@ describe('DialogueUI', () => {
             expect(mockTree.getNode).toHaveBeenCalledWith('choice_1');
         });
 
-        it('should return to root node when next node does not exist', (done) => {
-            dialogueUI.currentNode = {
-                id: 'node_with_missing_next',
-                text: 'Choose',
-                choices: [{ id: 'choice_1', text: 'Option', nextNode: 'missing_node' }]
-            };
+        it('should return to root node when next node does not exist', () => {
+            // Fake timers: the root fallback runs on the 1000ms timeout, so advance the clock past it
+            vi.useFakeTimers();
+            try {
+                dialogueUI.currentNode = {
+                    id: 'node_with_missing_next',
+                    text: 'Choose',
+                    choices: [{ id: 'choice_1', text: 'Option', nextNode: 'missing_node' }]
+                };
 
-            mockTree.getNode.mockReturnValue(null);
+                mockTree.getNode.mockReturnValue(null);
 
-            dialogueUI.handleChoice('choice_1');
+                dialogueUI.handleChoice('choice_1');
+                vi.advanceTimersByTime(1000);
 
-            // Wait for timeout (1000ms) to complete
-            setTimeout(() => {
                 expect(mockTree.getRootNode).toHaveBeenCalled();
-                done();
-            }, 1100);
+            } finally {
+                vi.useRealTimers();
+            }
         });
     });
 

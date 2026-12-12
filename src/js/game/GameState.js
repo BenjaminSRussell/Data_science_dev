@@ -7,6 +7,7 @@ import { AchievementSystem } from './AchievementSystem.js';
 import { RANKS } from '../data/ranks.js';
 import { normalizePortfolio } from './Portfolio.js';
 import { isHousingLevel } from './Housing.js';
+import { rankProgress } from '../wasm/core.js';
 
 
 export class GameState {
@@ -187,9 +188,7 @@ export class GameState {
 
         const currentReq = this.currentRank.repRequired;
         const nextReq = this.nextRank.repRequired;
-        const progress = ((this.reputation - currentReq) / (nextReq - currentReq)) * 100;
-
-        return Math.min(100, Math.max(0, progress));
+        return rankProgress(Number(this.reputation), Number(currentReq), Number(nextReq));
     }
 
     /**

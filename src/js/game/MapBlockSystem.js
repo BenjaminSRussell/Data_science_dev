@@ -4,6 +4,8 @@
  * Blocks are areas bounded by roads where buildings can be placed
  */
 
+import { mapBlockCenter, mapBlockFits } from '../wasm/core.js';
+
 export class MapBlockSystem {
     constructor(gridSystem, roadSystem, zoneSystem) {
         this.gridSystem = gridSystem;
@@ -120,8 +122,8 @@ export class MapBlockSystem {
                     height
                 },
                 center: {
-                    x: minX + Math.floor(width / 2),
-                    y: minY + Math.floor(height / 2)
+                    x: mapBlockCenter(minX, width),
+                    y: mapBlockCenter(minY, height)
                 },
                 zone: null,
                 locations: [],
@@ -201,8 +203,7 @@ export class MapBlockSystem {
 
         // Filter by size and availability
         const available = blocks.filter(block =>
-            block.bounds.width >= minWidth &&
-            block.bounds.height >= minHeight &&
+            mapBlockFits(block.bounds.width, block.bounds.height, minWidth, minHeight) &&
             block.locations.length === 0 // No locations yet
         );
         
@@ -219,7 +220,7 @@ export class MapBlockSystem {
         // enough instead of always piling onto blocks[0] (#1944). Blocks that
         // are too small are never returned.
         const bigEnough = blocks.filter(block =>
-            block.bounds.width >= minWidth && block.bounds.height >= minHeight
+            mapBlockFits(block.bounds.width, block.bounds.height, minWidth, minHeight)
         );
         if (bigEnough.length > 0) {
             return bigEnough.reduce((best, block) =>

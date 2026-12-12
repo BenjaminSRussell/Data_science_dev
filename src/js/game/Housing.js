@@ -1,28 +1,30 @@
 /**
  * Homes the player can buy at Property Investments.
  * gameState.housingLevel is what LocationBackgroundSystem paints at home (#2009).
+ * The rules (ladder, buying, weekly rent) run in Rust
+ * (crates/ds-core/src/housing.rs); this module keeps the labels and writes
+ * the results into the game state.
  */
+import {
+    housingLadder, housingLevelIndex, housingTierIndex, housingNextIndex, housingBuyNext, housingCollectRent
+} from '../wasm/core.js';
 
-export const HOUSING_LADDER = [
-    { id: 'apartment', name: 'Studio Apartment', price: 0, weeklyRent: 0 },
-    { id: 'condo', name: 'Condo', price: 50000, weeklyRent: 250 },
-    { id: 'house', name: 'House', price: 200000, weeklyRent: 800 },
-    { id: 'mansion', name: 'Mansion', price: 1000000, weeklyRent: 2500 }
-];
+export const HOUSING_LADDER = housingLadder();
 
-const BY_ID = new Map(HOUSING_LADDER.map(tier => [tier.id, tier]));
+/** Levels are ids; anything that isn't a string matches no tier */
+const levelId = level => (typeof level === 'string' ? level : undefined);
 
 export function isHousingLevel(level) {
-    return BY_ID.has(level);
+    return housingLevelIndex(levelId(level)) !== -1;
 }
 
 export function housingTier(level) {
-    return BY_ID.get(level) || HOUSING_LADDER[0];
+    return HOUSING_LADDER[housingTierIndex(levelId(level))];
 }
 
 export function nextHousingTier(level) {
-    const index = HOUSING_LADDER.indexOf(housingTier(level));
-    return HOUSING_LADDER[index + 1] || null;
+    const index = housingNextIndex(levelId(level));
+    return index === -1 ? null : HOUSING_LADDER[index];
 }
 
 /**
@@ -56,16 +58,16 @@ export function housingListings(level) {
  */
 export function buyNextHome(gameState) {
     if (!gameState) return { success: false, message: 'Real estate office is closed.' };
-    const next = nextHousingTier(gameState.housingLevel);
-    if (!next) return { success: false, message: 'You already live in a mansion.' };
+    const r = housingBuyNext(levelId(gameState.housingLevel), Number(gameState.money), Number(gameState.totalSpent));
+    if (r.error === 'maxed') return { success: false, message: 'You already live in a mansion.' };
 
-    const money = Number(gameState.money) || 0;
-    if (money < next.price) {
+    const next = HOUSING_LADDER[r.index];
+    if (r.error === 'funds') {
         return { success: false, message: `Not enough money! A ${next.name} costs $${next.price.toLocaleString()}.` };
     }
 
-    gameState.money = money - next.price;
-    gameState.totalSpent = (Number(gameState.totalSpent) || 0) + next.price;
+    gameState.money = r.money;
+    gameState.totalSpent = r.totalSpent;
     gameState.housingLevel = next.id;
     gameState.worldMap?.updateLocation?.('home', {
         name: next.name,
@@ -85,21 +87,26 @@ export function buyNextHome(gameState) {
  */
 export function collectHousingRent(gameState) {
     if (!gameState) return { success: false, message: 'Real estate office is closed.' };
-    const tier = housingTier(gameState.housingLevel);
-    if (!tier.weeklyRent) {
+    const last = gameState.lastHousingRentWeek;
+    const r = housingCollectRent(
+        levelId(gameState.housingLevel),
+        Number(gameState.timeManager?.totalDays),
+        // === only ever matches a number
+        typeof last === 'number' ? last : undefined,
+        Number(gameState.money), Number(gameState.totalEarned), Number(gameState.weeklyIncome)
+    );
+    if (r.error === 'no_rent') {
         return { success: false, message: "This place doesn't pay rent. Buy a bigger home first." };
     }
-
-    const day = Number(gameState.timeManager?.totalDays);
-    const week = Number.isFinite(day) ? Math.floor(day / 7) : 0;
-    if (gameState.lastHousingRentWeek === week) {
+    if (r.error === 'collected') {
         return { success: false, message: 'Rent was already collected this week.' };
     }
 
-    gameState.lastHousingRentWeek = week;
-    gameState.money = (Number(gameState.money) || 0) + tier.weeklyRent;
-    gameState.totalEarned = (Number(gameState.totalEarned) || 0) + tier.weeklyRent;
-    gameState.weeklyIncome = (Number(gameState.weeklyIncome) || 0) + tier.weeklyRent;
+    const tier = HOUSING_LADDER[r.index];
+    gameState.lastHousingRentWeek = r.week;
+    gameState.money = r.money;
+    gameState.totalEarned = r.totalEarned;
+    gameState.weeklyIncome = r.weeklyIncome;
     return {
         success: true,
         amount: tier.weeklyRent,

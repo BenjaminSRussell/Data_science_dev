@@ -246,6 +246,21 @@ export class MainGame {
      * Sync GameState with Zustand store (Phase 4)
      * Maintains backward compatibility during migration
      */
+    /**
+     * Push the loaded GameState values into the store (the opposite direction of
+     * syncGameStateToStore). A save loads into gameState only, so without this the store
+     * subscriber copies the stale new-game defaults back over the save on the next store write.
+     */
+    hydrateStoreFromGameState() {
+        const patch = {};
+        for (const field of MainGame.STORE_SYNC_FIELDS) {
+            if (this.gameState[field] !== undefined) {
+                patch[field] = MainGame.copyStoreValue(this.gameState[field]);
+            }
+        }
+        this.gameStore.setState(patch);
+    }
+
     syncGameStateToStore() {
         const store = this.gameStore.getState();
 
@@ -1129,10 +1144,11 @@ export class MainGame {
         // Bank Actions
         const handleBankAction = (action, inputId) => {
             const input = document.getElementById(inputId);
-            const amount = parseInt(input?.value || 0);
+            // Number, not parseInt: parseInt('1e3') read 1 and parseInt('12.9') read 12 without a word
+            const amount = Number(input?.value || 0);
 
             if (!this.bankSystem) return;
-            if (isNaN(amount) || amount <= 0) {
+            if (!Number.isInteger(amount) || amount <= 0) {
                 this.showToast('Invalid amount', 'error');
                 return;
             }
@@ -1978,6 +1994,11 @@ export class MainGame {
             this.screenManager.showScreen('screen-menu');
             return;
         }
+
+        // The store still holds the new-game defaults (money 100, ...). Its subscriber copies
+        // every synced field back into gameState on the next store write, so the loaded values
+        // must be pushed into the store first or a save is silently reset (playtest).
+        if (loaded) this.hydrateStoreFromGameState();
 
         // A muted save stays muted (#135)
         if (loaded) this.applyAudioPrefsFromState();

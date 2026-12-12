@@ -4,6 +4,7 @@
 
 import { OFFICE_LOCATIONS, TIME_OF_DAY, WEATHER_EFFECTS, OFFICE_EVENTS, DESK_ITEMS } from '../data/locations.js';
 import { slotStartHour } from './TimeManager.js';
+import { environmentTimeSlot, environmentWeightedIndex, environmentEventPasses, environmentEventIndex, environmentEnergyAfterBoost } from '../wasm/core.js';
 
 export class EnvironmentManager {
     static DAILY_EVENT_CHANCE = 0.25;
@@ -267,13 +268,13 @@ export class EnvironmentManager {
     updateTimeOfDay() {
         const hour = this.getGameHour();
 
-        for (const time of TIME_OF_DAY) {
-            if (time.hours.includes(hour)) {
-                if (this.currentTimeOfDay?.id !== time.id) {
-                    this.currentTimeOfDay = time;
-                    this.applyTimeOfDayStyles();
-                }
-                break;
+        // Rust: environmentTimeSlot finds the first band that includes the hour
+        const index = environmentTimeSlot({ hour: Number(hour), slots: TIME_OF_DAY.map(time => time.hours) });
+        if (index !== null) {
+            const time = TIME_OF_DAY[index];
+            if (this.currentTimeOfDay?.id !== time.id) {
+                this.currentTimeOfDay = time;
+                this.applyTimeOfDayStyles();
             }
         }
 
@@ -328,16 +329,15 @@ export class EnvironmentManager {
      * Pick random weather
      */
     updateWeather() {
-        const totalWeight = WEATHER_EFFECTS.reduce((sum, w) => sum + w.weight, 0);
-        let random = Math.random() * totalWeight;
-
-        for (const weather of WEATHER_EFFECTS) {
-            random -= weather.weight;
-            if (random <= 0) {
-                this.currentWeather = weather;
-                this.applyWeatherStyles();
-                break;
-            }
+        // Rust: environmentWeightedIndex scales the roll by the total weight and
+        // picks the first entry the remaining roll falls into
+        const index = environmentWeightedIndex({
+            weights: WEATHER_EFFECTS.map(w => w.weight),
+            unitRoll: Math.random()
+        });
+        if (index !== null) {
+            this.currentWeather = WEATHER_EFFECTS[index];
+            this.applyWeatherStyles();
         }
 
         return this.currentWeather;
@@ -476,7 +476,7 @@ export class EnvironmentManager {
                 const tm = gs.timeManager;
                 if (!tm) return null;
                 const max = Number(tm.maxEnergy) || 100;
-                tm.energy = Math.min(max, (Number(tm.energy) || 0) + EnvironmentManager.EVENT_ENERGY);
+                tm.energy = environmentEnergyAfterBoost(Number(tm.energy) || 0, max, EnvironmentManager.EVENT_ENERGY);
                 return `+${EnvironmentManager.EVENT_ENERGY} energy`;
             }
             case 'time_pressure':
@@ -503,8 +503,12 @@ export class EnvironmentManager {
      * @returns {{event: object, result: string}|null}
      */
     rollDailyEvent(rand = Math.random) {
-        if (rand() >= EnvironmentManager.DAILY_EVENT_CHANCE) return null;
-        const event = OFFICE_EVENTS[Math.floor(rand() * OFFICE_EVENTS.length)] || OFFICE_EVENTS[0];
+        // Rust: environmentEventPasses and environmentEventIndex. The two draws
+        // stay in order, and the second only happens when the first passes.
+        const passes = environmentEventPasses({ roll: rand(), chance: EnvironmentManager.DAILY_EVENT_CHANCE });
+        if (!passes) return null;
+        const index = environmentEventIndex({ roll: rand(), count: OFFICE_EVENTS.length });
+        const event = OFFICE_EVENTS[index] || OFFICE_EVENTS[0];
         // A new morning replaces an event still on the board, so the
         // active-event guard inside triggerRandomEvent cannot swallow the roll.
         this.dismissActiveEvent();

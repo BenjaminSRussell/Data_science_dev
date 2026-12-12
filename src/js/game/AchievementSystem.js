@@ -5,28 +5,35 @@
  * GameState), each as { id, day, earnedAt }, and are never awarded twice.
  */
 
-const relationshipValues = gs => Object.values(gs?.npcManager?.relationships || {}).map(Number);
+import { achievementsNewlyEarned } from '../wasm/core.js';
 
+// Names and descriptions are content; the unlock conditions run in Rust
+// (crates/ds-core/src/achievements.rs), keyed by id.
 export const ACHIEVEMENTS = [
-    { id: 'first_task', name: 'Hello, World', description: 'Complete your first chart request',
-        test: gs => (Number(gs.tasksCompleted) || 0) >= 1 },
-    { id: 'first_promotion', name: 'Moving Up', description: 'Earn your first promotion',
-        test: gs => (Number(gs.rankIndex) || 0) >= 1 },
-    { id: 'perfect_chart', name: 'Pixel Perfect', description: 'Deliver a perfect-score chart',
-        test: gs => (Number(gs.perfectScores) || 0) >= 1 },
-    { id: 'earned_10k', name: 'Five Figures', description: 'Earn $10,000 in total',
-        test: gs => (Number(gs.totalEarned) || 0) >= 10000 },
-    { id: 'first_project', name: 'Freelancer', description: 'Finish a freelance project',
-        test: gs => (gs.projectSystem?.completedProjects || []).length >= 1 },
-    { id: 'close_friend', name: 'Inner Circle', description: 'Become close friends with someone (relationship 80+)',
-        test: gs => relationshipValues(gs).some(v => v >= 80) },
-    { id: 'first_crime', name: 'Off the Books', description: 'Commit your first crime',
-        test: gs => (Number(gs.crimeSystem?.crimesCommitted) || 0) >= 1 },
-    { id: 'first_year', name: 'One Year In', description: 'Survive a full year in the city',
-        test: gs => (Number(gs.timeManager?.totalDays) || 0) >= 365 },
-    { id: 'chief_data_officer', name: 'The Top', description: 'Reach Chief Data Officer',
-        test: gs => (Number(gs.rankIndex) || 0) >= 6 }
+    { id: 'first_task', name: 'Hello, World', description: 'Complete your first chart request' },
+    { id: 'first_promotion', name: 'Moving Up', description: 'Earn your first promotion' },
+    { id: 'perfect_chart', name: 'Pixel Perfect', description: 'Deliver a perfect-score chart' },
+    { id: 'earned_10k', name: 'Five Figures', description: 'Earn $10,000 in total' },
+    { id: 'first_project', name: 'Freelancer', description: 'Finish a freelance project' },
+    { id: 'close_friend', name: 'Inner Circle', description: 'Become close friends with someone (relationship 80+)' },
+    { id: 'first_crime', name: 'Off the Books', description: 'Commit your first crime' },
+    { id: 'first_year', name: 'One Year In', description: 'Survive a full year in the city' },
+    { id: 'chief_data_officer', name: 'The Top', description: 'Reach Chief Data Officer' }
 ];
+
+/** The numbers the unlock conditions read, from the game state (NaN allowed). */
+function achievementStats(gs) {
+    return {
+        tasksCompleted: Number(gs.tasksCompleted),
+        rankIndex: Number(gs.rankIndex),
+        perfectScores: Number(gs.perfectScores),
+        totalEarned: Number(gs.totalEarned),
+        completedProjects: (gs.projectSystem?.completedProjects || []).length,
+        relationships: Object.values(gs?.npcManager?.relationships || {}).map(Number),
+        crimesCommitted: Number(gs.crimeSystem?.crimesCommitted),
+        totalDays: Number(gs.timeManager?.totalDays)
+    };
+}
 
 export class AchievementSystem {
     /**
@@ -38,20 +45,19 @@ export class AchievementSystem {
     static check(gameState) {
         if (!gameState) return [];
         if (!Array.isArray(gameState.completedAchievements)) gameState.completedAchievements = [];
-        const have = new Set(gameState.completedAchievements.map(a => (typeof a === 'string' ? a : a?.id)));
+        const have = gameState.completedAchievements
+            .map(a => (typeof a === 'string' ? a : a?.id))
+            .filter(id => typeof id === 'string');
+        const ids = achievementsNewlyEarned(achievementStats(gameState), have);
         const earned = [];
-        for (const a of ACHIEVEMENTS) {
-            if (have.has(a.id)) continue;
-            let ok = false;
-            try { ok = Boolean(a.test(gameState)); } catch { ok = false; }
-            if (!ok) continue;
+        for (const id of ids) {
+            const a = ACHIEVEMENTS.find(x => x.id === id);
             gameState.completedAchievements.push({
-                id: a.id,
+                id,
                 day: Number(gameState.timeManager?.totalDays) || 0,
                 earnedAt: Date.now()
             });
-            have.add(a.id);
-            earned.push({ id: a.id, name: a.name, description: a.description });
+            earned.push({ id, name: a.name, description: a.description });
         }
         return earned;
     }

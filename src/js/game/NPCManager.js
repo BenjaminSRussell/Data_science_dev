@@ -3,8 +3,15 @@
  * Dynamic conversations based on relationship level and player choices
  */
 
+import { npcChoiceUnlocked, npcChoiceXpAmount, npcChoiceStatGrantApplies } from '../wasm/core.js';
+import { npcNetWorth, npcEthicsBlocks } from '../wasm/core.js';
+import { npcRelationshipClamp, npcRelationshipApplied, npcRelationshipCarry, npcCarryAtBound, npcGiftGain } from '../wasm/core.js';
+// Greeting pools, the personality fallback greetings and the pick come from Rust/WASM
+// (crates/ds-core/src/npc_greetings.rs).
+import { npcGreetingPool, npcGreetingPick, npcPersonalityGreeting } from '../wasm/core.js';
 import { getNPCImage, getNPCFallback } from '../utils/NPCImageMapper.js';
 import { dialogueTreeSystem } from './dialogue/DialogueTreeSystem.js';
+import { npcPayoutRewarding, npcPayoutStripped, npcHistoryShouldTrim } from '../wasm/core.js';
 import { conversationSituation, SOCIAL_REACTION_ACTIONS } from './RealisticDialogueSystem.js';
 import { relationshipStage } from '../data/relationshipStages.js';
 import { relationshipFeature } from './settings/GameplaySettings.js';
@@ -123,6 +130,11 @@ export const DEFAULT_PERSONALITY_TRAIT = { relationshipGain: 1.0, dialogueTone: 
 /**
  * Look up personality traits with a safe fallback for unknown personalities.
  */
+/** Gift gain after the progressive taper for the current relationship (Rust rule). */
+export function giftGainFor(baseGain, currentRel) {
+    return npcGiftGain(baseGain, currentRel);
+}
+
 export function getPersonalityTrait(personality) {
     return PERSONALITY_TRAITS[personality] || DEFAULT_PERSONALITY_TRAIT;
 }
@@ -1184,7 +1196,7 @@ export class NPCManager {
         this.relationships = {};
         for (const [id, value] of Object.entries(data.relationships || {})) {
             const v = Number(value);
-            this.relationships[id] = Number.isFinite(v) ? Math.max(0, Math.min(100, v)) : 0;
+            this.relationships[id] = Number.isFinite(v) ? npcRelationshipClamp(v) : 0;
         }
         this.npcStates = data.npcStates || {};
         this.interactionHistory = data.interactionHistory || {};
@@ -1268,7 +1280,7 @@ export class NPCManager {
         const savings = gs.bank?.savings || 0;
         const loan = gs.bank?.loan || 0;
         const portfolio = gs.stockMarket?.getPortfolioValue?.() || 0;
-        return (gs.money || 0) + savings + portfolio - loan;
+        return npcNetWorth(gs.money || 0, savings, portfolio, loan);
     }
 
     /**
@@ -1287,7 +1299,7 @@ export class NPCManager {
         if (req.netWorth && this.getPlayerNetWorth() < req.netWorth) return false;
         if (req.ethics !== undefined) {
             const ethics = gs.characterStats?.ethics ?? 0;
-            if (req.ethics >= 0 ? ethics < req.ethics : ethics > req.ethics) return false;
+            if (npcEthicsBlocks(ethics, req.ethics)) return false;
         }
         if (req.relationship) {
             for (const [npcId, level] of Object.entries(req.relationship)) {
@@ -1405,17 +1417,14 @@ export class NPCManager {
         // losses symmetric (Math.floor used to erase small gains and amplify
         // small losses).
         const exact = amount * personality.relationshipGain + (this.relationshipCarry[npcId] || 0);
-        const applied = Math.trunc(exact);
-        this.relationshipCarry[npcId] = Math.round((exact - applied) * 1000) / 1000;
+        const applied = npcRelationshipApplied(exact);
+        this.relationshipCarry[npcId] = npcRelationshipCarry(exact, applied);
 
         const before = this.relationships[npcId] || 0;
-        this.relationships[npcId] = Math.max(0, Math.min(100, before + applied));
+        this.relationships[npcId] = npcRelationshipClamp(before + applied);
 
         // Don't bank progress past the 0/100 bounds
-        if ((this.relationships[npcId] === 100 && this.relationshipCarry[npcId] > 0) ||
-            (this.relationships[npcId] === 0 && this.relationshipCarry[npcId] < 0)) {
-            this.relationshipCarry[npcId] = 0;
-        }
+        this.relationshipCarry[npcId] = npcCarryAtBound(this.relationships[npcId], this.relationshipCarry[npcId]);
 
         const after = this.relationships[npcId];
         const appliedDelta = after - before;
@@ -1434,7 +1443,7 @@ export class NPCManager {
         const v = Number(value);
         if (!Number.isFinite(v)) return this.relationships[npcId] || 0;
         const before = this.relationships[npcId] || 0;
-        this.relationships[npcId] = Math.max(0, Math.min(100, Math.round(v)));
+        this.relationships[npcId] = npcRelationshipClamp(Math.round(v));
         this.relationshipCarry[npcId] = 0;
         const after = this.relationships[npcId];
         if (after !== before || cause) {
@@ -1562,7 +1571,7 @@ export class NPCManager {
         } else {
             // Fallback to template system
             const greetingPool = this.getGreetingPool(relationship, isFirstMeeting);
-            greetingText = greetingPool[Math.floor(Math.random() * greetingPool.length)].text;
+            greetingText = greetingPool[npcGreetingPick(Math.random(), greetingPool.length)].text;
         }
 
         const previousConversation = this.currentConversation;
@@ -1667,7 +1676,7 @@ export class NPCManager {
             const node = DIALOGUE_TREES[npcId][state.currentNode || 'root'] || DIALOGUE_TREES[npcId].root;
             if (node) {
                 return (node.choices || [])
-                    .filter(c => !c.requiredRelationship || relationship >= c.requiredRelationship)
+                    .filter(c => npcChoiceUnlocked(relationship, Number(c.requiredRelationship)))
                     .map(c => ({ ...c }));
             }
         }
@@ -1683,7 +1692,7 @@ export class NPCManager {
                 return node.choices.map(c => {
                     const need = Number(c.conditions?.relationship) || 0;
                     const out = { text: c.text, next: c.id, effect: {}, treeNode: true };
-                    if (need && relationship < need) {
+                    if (!npcChoiceUnlocked(relationship, need)) {
                         out.locked = true;
                         out.conditions = { relationship: need };
                     }
@@ -1695,7 +1704,7 @@ export class NPCManager {
         // 3. Legacy staged choices
         const choices = DIALOGUE_CHOICES[stage] || DIALOGUE_CHOICES['greeting'];
         return choices
-            .filter(c => !c.requiredRelationship || relationship >= c.requiredRelationship)
+            .filter(c => npcChoiceUnlocked(relationship, Number(c.requiredRelationship)))
             .map(c => ({ ...c }));
     }
 
@@ -1710,7 +1719,7 @@ export class NPCManager {
         while (++idx < CONVERSATION_STAGES.length) {
             const stage = CONVERSATION_STAGES[idx];
             const available = (DIALOGUE_CHOICES[stage] || [])
-                .filter(c => !c.requiredRelationship || relationship >= c.requiredRelationship);
+                .filter(c => npcChoiceUnlocked(relationship, Number(c.requiredRelationship)));
             if (available.length) {
                 conv.stage = stage;
                 return true;
@@ -1827,8 +1836,9 @@ export class NPCManager {
      * @returns {object} the effects to apply
      */
     limitRepeatPayout(npcId, choice, effects) {
-        const rewarding = (Number(effects.money) > 0) || (Number(effects.reputation) > 0) ||
-            Boolean(effects.xp) || (Number(effects.relationship) > 0);
+        // The rewarding test and the strip decision come from Rust/WASM (npc_payouts.rs)
+        const rewarding = npcPayoutRewarding(Number(effects.money), Number(effects.reputation),
+            Boolean(effects.xp), Number(effects.relationship));
         if (!rewarding) return effects;
         const strip = () => {
             if (Number(effects.money) > 0) delete effects.money;
@@ -1839,13 +1849,15 @@ export class NPCManager {
             return effects;
         };
         const flags = this.getNPCFlags(npcId);
-        if (effects.flag) return flags[effects.flag] ? strip() : effects;
+        const today = Number(this.gameState.timeManager?.totalDays ?? 0);
+        if (effects.flag) {
+            return npcPayoutStripped(true, Boolean(flags[effects.flag]), undefined, today) ? strip() : effects;
+        }
 
         const state = this.getNPCState(npcId);
         if (!state.payouts || typeof state.payouts !== 'object') state.payouts = {};
-        const today = this.gameState.timeManager?.totalDays ?? 0;
         const key = `${this.currentConversation?.currentNode || state.currentNode || 'root'}:${choice.text}`;
-        if (state.payouts[key] === today) return strip();
+        if (npcPayoutStripped(false, false, state.payouts[key], today)) return strip();
         state.payouts[key] = today;
         return effects;
     }
@@ -1878,11 +1890,11 @@ export class NPCManager {
         const day = this.gameState.timeManager?.totalDays ?? 0;
         if (!this.interactionHistory[npcId]) this.interactionHistory[npcId] = [];
         this.interactionHistory[npcId].push({ day, text });
-        if (this.interactionHistory[npcId].length > 20) this.interactionHistory[npcId].shift();
+        if (npcHistoryShouldTrim(this.interactionHistory[npcId].length)) this.interactionHistory[npcId].shift();
         const state = this.getNPCState(npcId);
         if (!Array.isArray(state.history)) state.history = [];
         state.history.push(text);
-        if (state.history.length > 20) state.history.shift();
+        if (npcHistoryShouldTrim(state.history.length)) state.history.shift();
     }
 
     /**
@@ -1901,12 +1913,12 @@ export class NPCManager {
         if (effects.xp) {
             const statId = XP_STAT_ALIASES[effects.xp] || effects.xp;
             effects.xp = statId;
-            stats?.addExperience?.(statId, effects.xpAmount || 20);
+            stats?.addExperience?.(statId, npcChoiceXpAmount(Number(effects.xpAmount)));
         }
 
         // Direct stat rewards from story phases, e.g. { intelligence: 5 }
         ['intelligence', 'charisma', 'focus', 'luck', 'analytics', 'python_sql', 'statistics'].forEach(id => {
-            if (typeof effects[id] === 'number' && effects[id] > 0) stats?.addExperience?.(id, effects[id]);
+            if (typeof effects[id] === 'number' && npcChoiceStatGrantApplies(effects[id])) stats?.addExperience?.(id, effects[id]);
         });
 
         if (effects.ethics) stats?.modifyEthics?.(effects.ethics);
@@ -1944,56 +1956,18 @@ export class NPCManager {
             return rootNode.text;
         }
 
-        // Fallback greeting generation
-        const personalityGreetings = {
-            friendly: [
-                "Hey! Great to see you!",
-                "Hi there! How's it going?",
-                "Hello! Always happy to chat!"
-            ],
-            professional: [
-                "Good day. How can I assist you?",
-                "Hello. What brings you here?",
-                "Greetings. How may I help?"
-            ],
-            competitive: [
-                "Oh, it's you. What do you want?",
-                "Hey. Still trying to keep up?",
-                "What's up? Got something to prove?"
-            ],
-            mysterious: [
-                "...",
-                "You again.",
-                "*nods silently*"
-            ],
-            generous: [
-                "Hello! I'm here to help!",
-                "Hi! Need anything?",
-                "Welcome! What can I do for you?"
-            ]
-        };
-
-        const greetings = personalityGreetings[npc.personality] || personalityGreetings.friendly;
-        return greetings[Math.floor(Math.random() * greetings.length)];
+        // Fallback greeting by personality; unknown personalities speak as friendly
+        const personality = typeof npc.personality === 'string' ? npc.personality : '';
+        return npcPersonalityGreeting(personality, Math.random());
     }
 
     /**
      * Get greeting pool based on relationship
      */
     getGreetingPool(relationship, isFirstMeeting) {
-        if (isFirstMeeting) {
-            return DIALOGUE_TEMPLATES.first_meeting;
-        // Boundaries follow RELATIONSHIP_STAGES: stranger/friendly (<40),
-        // acquaintance (<60), friend (<80), close friend
-        } else if (relationship < 40) {
-            return DIALOGUE_TEMPLATES.low_relationship;
-        } else if (relationship < 60) {
-            return DIALOGUE_TEMPLATES.medium_relationship;
-        } else if (relationship < 80) {
-            return DIALOGUE_TEMPLATES.high_relationship;
-        } else {
-            return DIALOGUE_TEMPLATES.max_relationship;
-        }
+        // Bands follow RELATIONSHIP_STAGES: stranger/friendly (<40), acquaintance (<60),
+        // friend (<80), close friend; a first meeting has its own pool
+        return DIALOGUE_TEMPLATES[npcGreetingPool(Number(relationship), Boolean(isFirstMeeting))];
     }
 
     /**
@@ -2029,9 +2003,7 @@ export class NPCManager {
 
         // Progressive relationship: Higher relationships get less gain (harder to maintain)
         const currentRel = this.relationships[npcId] || 0;
-        let adjustedGain = baseGain;
-        if (currentRel > 60) adjustedGain = Math.max(3, baseGain * 0.5);
-        if (currentRel > 85) adjustedGain = Math.max(2, baseGain * 0.3);
+        const adjustedGain = giftGainFor(baseGain, currentRel);
 
         const before = this.relationships[npcId] || 0;
         this.modifyRelationship(npcId, adjustedGain);

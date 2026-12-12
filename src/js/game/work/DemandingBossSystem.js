@@ -6,6 +6,7 @@
 
 import { pickState, applyState } from '../../utils/StateSerializer.js';
 import { readGameplayNumber } from '../settings/GameplaySettings.js';
+import { bossDifficultyFactor, bossSatisfactionChange, bossSatisfactionAfter, bossDifficulty, bossDeadlineDays } from '../../wasm/core.js';
 
 export class DemandingBossSystem {
     static PRAISE_AT = 80;
@@ -90,23 +91,20 @@ export class DemandingBossSystem {
      * Calculate task difficulty based on demand level
      */
     calculateDifficulty() {
-        const base = 30;
-        const demandBonus = this.demandLevel * 0.5;
-        return Math.min(100, base + demandBonus);
+        // Rust: base 30 plus half the demand level, capped at 100
+        return bossDifficulty(Number(this.demandLevel));
     }
     
     /**
      * Calculate deadline (demanding boss = shorter deadlines)
      */
     calculateDeadline() {
-        const baseDays = 7;
-        const demandReduction = this.demandLevel * 0.05;
         // Task frequency 3 and competition 50 are the defaults and add nothing.
         // A missing settings object uses those same neutrals. Rewards are untouched (#2276).
         const freq = readGameplayNumber(this.gameState, 'difficulty', 'taskFrequency', 3);
         const competition = readGameplayNumber(this.gameState, 'difficulty', 'competition', 50);
-        const extra = (freq - 3) * 0.15 + (competition - 50) / 50;
-        return Math.max(1, baseDays - demandReduction - extra);
+        // Rust: 7 days less the demand reduction and the settings extra, at least 1
+        return bossDeadlineDays(Number(this.demandLevel), freq, competition);
     }
     
     /**
@@ -153,26 +151,13 @@ export class DemandingBossSystem {
      * Evaluate task completion
      */
     evaluateTask(task, quality, onTime) {
-        let satisfactionChange = 0;
-        
-        if (quality >= 80) {
-            satisfactionChange += 10;
-        } else if (quality < 60) {
-            satisfactionChange -= 15;
-        }
-        
-        if (onTime) {
-            satisfactionChange += 5;
-        } else {
-            satisfactionChange -= 10;
-        }
+        // Rust: quality and on-time give the base swing, the task's difficulty
+        // scales it (#1777), and the result is clamped to 0..100. JS keeps the
+        // Number() coercions and the boss record update.
+        const satisfactionChange = bossSatisfactionChange(Number(quality), Boolean(onTime), Number(task?.difficulty));
 
-        // The task matters (#1777): nailing a hard task impresses more, and
-        // stumbling on one is forgiven a little; easy tasks are the reverse.
-        satisfactionChange = Math.round(satisfactionChange * DemandingBossSystem.difficultyFactor(task, satisfactionChange));
-        
         const before = this.satisfaction;
-        this.satisfaction = Math.max(0, Math.min(100, this.satisfaction + satisfactionChange));
+        this.satisfaction = bossSatisfactionAfter(Number(this.satisfaction), satisfactionChange);
         // Keep the boss record's copy in sync with the system value
         if (this.boss) this.boss.satisfaction = this.satisfaction;
         
@@ -189,10 +174,7 @@ export class DemandingBossSystem {
      * as calculateDifficulty produces). Neutral (1.0) when unknown.
      */
     static difficultyFactor(task, change) {
-        let d = Number(task?.difficulty);
-        if (!Number.isFinite(d) || d <= 0) return 1;
-        const hardness = (Math.min(100, d) - 50) / 100; // -0.5 .. +0.5
-        return change >= 0 ? 1 + hardness : 1 - hardness;
+        return bossDifficultyFactor(Number(task?.difficulty), Number(change));
     }
 
     /**

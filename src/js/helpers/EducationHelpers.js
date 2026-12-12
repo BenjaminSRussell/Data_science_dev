@@ -4,6 +4,7 @@
  */
 import * as MapHelpers from './MapHelpers.js';
 import { EducationSystem } from '../game/EducationSystem.js';
+import { eduExamPercent, eduExamPassed } from '../wasm/core.js';
 
 let examKeyHandler = null;
 let examReturnFocus = null;
@@ -215,9 +216,10 @@ export function finishExam(game) {
 
     const total = exam.questions.length;
     const score = exam.score || 0;
-    const pct = total > 0 ? Math.round((score / total) * 100) : 0;
-    // Pass on a count of correct answers, matching what the intro shows (#1265)
-    const passed = total > 0 && score >= EducationSystem.requiredCorrect(total);
+    // Percentage and pass decision come from Rust/WASM (eduExamPercent / eduExamPassed). A pass is a
+    // count of correct answers, matching what the intro shows (#1265)
+    const pct = eduExamPercent(Number(score), total);
+    const passed = eduExamPassed(Number(score), total);
 
     const questionsEl = document.getElementById('exam-questions');
     const resultsEl = document.getElementById('exam-results');

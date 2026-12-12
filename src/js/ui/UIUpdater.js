@@ -20,6 +20,7 @@ import { renderTaskPanel, bossPreferenceText } from './taskPanel.js';
 import { logger } from '../utils/Logger.js';
 import { NEWS_CATEGORIES } from '../game/NewsManager.js';
 import { housingActivityLabel } from '../game/Housing.js';
+import { heatDisplay, creditAvailableFormula, stagePercent, libraryRankMet } from '../wasm/core.js';
 
 // Moved to taskPanel.js with the rest of the task panel (#1133)
 export { bossPreferenceText };
@@ -41,7 +42,7 @@ export class UIUpdater {
      * Whether the player's rank meets a library's reqLevel (1-based)
      */
     static libraryRankMet(lib, rankIndex) {
-        return (Number(rankIndex) || 0) >= ((Number(lib?.reqLevel) || 1) - 1);
+        return libraryRankMet(Number(rankIndex) || 0, Number(lib?.reqLevel) || 1);
     }
 
     constructor(game) {
@@ -300,9 +301,7 @@ export class UIUpdater {
             setText('current-stage-name', currentStage.name);
             setText('current-stage-desc', currentStage.description);
 
-            const pct = currentStage.maxProgress > 0
-                ? Math.min(100, (ps.activeProject.stageProgress / currentStage.maxProgress) * 100)
-                : 0;
+            const pct = stagePercent(Number(ps.activeProject.stageProgress), Number(currentStage.maxProgress));
             const fill = document.getElementById('project-progress-fill');
             if (fill) fill.style.width = `${pct}%`;
 
@@ -921,8 +920,7 @@ export class UIUpdater {
         if (bankSystem?.getAvailableCredit) {
             available = bankSystem.getAvailableCredit();
         } else {
-            const limit = 1000 + ((this.gameState.reputation || 0) * 100);
-            available = Math.max(0, Math.floor(limit * (creditScore / 500)) - loan);
+            available = creditAvailableFormula(Number(this.gameState.reputation || 0), Number(creditScore), Number(loan));
         }
 
         const netWorth = (this.gameState.money || 0) + savings - loan;
@@ -930,8 +928,10 @@ export class UIUpdater {
         if (savingsEl) savingsEl.textContent = `$${savings.toLocaleString()}`;
         if (loanEl) loanEl.textContent = `$${loan.toLocaleString()}`;
         if (creditScoreEl) creditScoreEl.textContent = creditScore;
-        if (loanLimitEl) loanLimitEl.textContent = `$${available.toLocaleString()}`;
-        if (netWorthEl) netWorthEl.textContent = `$${netWorth.toLocaleString()}`;
+        // The sign goes before the dollar sign (-$641, as in the top bar); a bare "$" template gave "$-641"
+        const signedDollars = (n) => `${n < 0 ? '-' : ''}$${Math.abs(n).toLocaleString()}`;
+        if (loanLimitEl) loanLimitEl.textContent = signedDollars(available);
+        if (netWorthEl) netWorthEl.textContent = signedDollars(netWorth);
 
         this.renderBankTransactions();
     }
@@ -972,7 +972,7 @@ export class UIUpdater {
      */
     updateHeatMeter() {
         const crime = this.gameState?.crimeSystem;
-        const heat = Math.max(0, Math.min(100, Math.floor(crime?.heat || 0)));
+        const heat = heatDisplay(Number(crime?.heat || 0));
 
         const heatValue = document.getElementById('heat-value');
         if (heatValue) heatValue.textContent = heat;

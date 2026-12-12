@@ -7,6 +7,7 @@
 
 import { IndexedDBSaveStore, LEGACY_UNSLOTTED_SAVE_KEY } from './IndexedDBSaveStore.js';
 import { ValidationUtils } from '../utils/ValidationUtils.js';
+import { saveIsNewerThanSupported, saveStepsToCurrent } from '../wasm/core.js';
 
 export { LEGACY_UNSLOTTED_SAVE_KEY, LOCALSTORAGE_MIGRATION } from './IndexedDBSaveStore.js';
 
@@ -36,11 +37,12 @@ export function migrateSaveRecord(record) {
     if (!record || typeof record !== 'object' || Array.isArray(record)) return null;
     let current = record;
     let version = Number.isInteger(current.version) ? current.version : 0;
-    if (version > SAVE_VERSION) {
+    if (saveIsNewerThanSupported(version, SAVE_VERSION)) {
         console.warn(`Save version ${version} is newer than supported version ${SAVE_VERSION}`);
         return null;
     }
-    while (version < SAVE_VERSION) {
+    const steps = saveStepsToCurrent(version, SAVE_VERSION);
+    for (let n = 0; n < steps; n++) {
         const step = SAVE_MIGRATIONS[version];
         if (!step) {
             console.warn(`No save migration registered for version ${version}`);
