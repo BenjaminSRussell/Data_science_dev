@@ -1854,3 +1854,13 @@ pub fn boss_difficulty(demand_level: f64) -> f64 {
 pub fn boss_deadline_days(demand_level: f64, task_frequency: f64, competition: f64) -> f64 {
     crate::boss_difficulty::deadline_days(demand_level, task_frequency, competition)
 }
+
+#[wasm_bindgen(js_name = taskDifficultyForRank)]
+pub fn task_difficulty_for_rank(rank_index: f64) -> f64 {
+    crate::task_difficulty::difficulty_for_rank(rank_index)
+}
+
+#[wasm_bindgen(js_name = taskPotentialReward)]
+pub fn task_potential_reward(salary_multiplier: f64, difficulty: f64) -> f64 {
+    crate::task_difficulty::potential_reward(salary_multiplier, difficulty)
+}
