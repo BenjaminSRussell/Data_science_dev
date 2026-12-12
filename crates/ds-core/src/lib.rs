@@ -5,6 +5,7 @@
 //! only argument coercion that depends on JS semantics.
 
 pub mod achievements;
+pub mod ai;
 pub mod bank;
 pub mod character;
 pub mod contract;
