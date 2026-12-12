@@ -2454,3 +2454,18 @@ pub fn project_terms_wasm() -> Vec<f64> {
     use crate::project_helpers::*;
     vec![WORK_ENERGY, WORK_HOURS, TICKS_PER_HOUR, TRAIN_ENERGY, TRAIN_COST]
 }
+
+#[wasm_bindgen(js_name = mapGridIsValidCoord)]
+pub fn map_grid_is_valid_coord_wasm(x: f64, y: f64, max_x: f64, max_y: f64) -> bool {
+    crate::map_grid::is_valid_grid_coord(x, y, max_x, max_y)
+}
+
+#[wasm_bindgen(js_name = mapGridClampAxis)]
+pub fn map_grid_clamp_axis_wasm(v: f64, max: f64) -> f64 {
+    crate::map_grid::clamp_grid_axis(v, max)
+}
+
+#[wasm_bindgen(js_name = mapGridInCircle)]
+pub fn map_grid_in_circle_wasm(dx: f64, dy: f64, radius: f64) -> bool {
+    crate::map_grid::in_grid_circle(dx, dy, radius)
+}
