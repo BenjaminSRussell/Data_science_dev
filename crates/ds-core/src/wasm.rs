@@ -1635,6 +1635,30 @@ pub fn world_unemployment_rate(input: JsValue) -> Result<JsValue, JsValue> {
     to_js(&crate::world_evolution::unemployment_rate(&i))
 }
 
+#[wasm_bindgen(js_name = environmentTimeSlot)]
+pub fn environment_time_slot(input: JsValue) -> Result<JsValue, JsValue> {
+    let i: crate::environment::TimeSlotInput = serde_wasm_bindgen::from_value(input)?;
+    to_js(&crate::environment::time_slot_index(&i))
+}
+
+#[wasm_bindgen(js_name = environmentWeightedIndex)]
+pub fn environment_weighted_index(input: JsValue) -> Result<JsValue, JsValue> {
+    let i: crate::environment::WeightedInput = serde_wasm_bindgen::from_value(input)?;
+    to_js(&crate::environment::weighted_index(&i))
+}
+
+#[wasm_bindgen(js_name = environmentEventPasses)]
+pub fn environment_event_passes(input: JsValue) -> Result<JsValue, JsValue> {
+    let i: crate::environment::EventChanceInput = serde_wasm_bindgen::from_value(input)?;
+    to_js(&crate::environment::event_passes(&i))
+}
+
+#[wasm_bindgen(js_name = environmentEventIndex)]
+pub fn environment_event_index(input: JsValue) -> Result<JsValue, JsValue> {
+    let i: crate::environment::EventPickInput = serde_wasm_bindgen::from_value(input)?;
+    to_js(&crate::environment::event_index(&i))
+}
+
 #[wasm_bindgen(js_name = libraryEffects)]
 pub fn library_effects(input: JsValue) -> Result<JsValue, JsValue> {
     let i: library::LibraryInput = serde_wasm_bindgen::from_value(input)?;
