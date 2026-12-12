@@ -1829,3 +1829,18 @@ pub fn utils_is_non_negative(value: f64) -> bool {
 pub fn utils_is_in_range(value: f64, min: f64, max: f64) -> bool {
     crate::numeric_utils::is_in_range(value, min, max)
 }
+
+#[wasm_bindgen(js_name = bossDifficultyFactor)]
+pub fn boss_difficulty_factor(difficulty: f64, change: f64) -> f64 {
+    crate::boss_evaluation::difficulty_factor(difficulty, change)
+}
+
+#[wasm_bindgen(js_name = bossSatisfactionChange)]
+pub fn boss_satisfaction_change(quality: f64, on_time: bool, difficulty: f64) -> f64 {
+    crate::boss_evaluation::satisfaction_change(quality, on_time, difficulty)
+}
+
+#[wasm_bindgen(js_name = bossSatisfactionAfter)]
+pub fn boss_satisfaction_after(current: f64, change: f64) -> f64 {
+    crate::boss_evaluation::satisfaction_after(current, change)
+}

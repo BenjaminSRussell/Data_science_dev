@@ -7,6 +7,7 @@
 pub mod achievements;
 pub mod ai;
 pub mod bank;
+pub mod boss_evaluation;
 pub mod breakdown_triggers;
 pub mod character;
 pub mod contract;
