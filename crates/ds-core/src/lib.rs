@@ -37,6 +37,7 @@ pub mod event_market;
 pub mod event_npc;
 pub mod game_ending;
 pub mod game_state;
+pub mod gameplay_settings;
 pub mod gift_gain;
 pub mod hardware;
 pub mod heat_meter;
