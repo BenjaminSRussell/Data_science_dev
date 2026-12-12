@@ -1676,6 +1676,18 @@ pub fn day_phase_for_slot_js(slot: f64) -> Result<JsValue, JsValue> {
     to_js(&crate::day_phase::day_phase_for_slot(slot))
 }
 
+#[wasm_bindgen(js_name = jealousyIncrease)]
+pub fn jealousy_increase(input: JsValue) -> Result<JsValue, JsValue> {
+    let i: crate::jealousy::IncreaseInput = serde_wasm_bindgen::from_value(input)?;
+    to_js(&crate::jealousy::increase(&i))
+}
+
+#[wasm_bindgen(js_name = jealousyReduce)]
+pub fn jealousy_reduce(input: JsValue) -> Result<JsValue, JsValue> {
+    let i: crate::jealousy::ReduceInput = serde_wasm_bindgen::from_value(input)?;
+    to_js(&crate::jealousy::reduce(&i))
+}
+
 #[wasm_bindgen(js_name = relationshipChange)]
 pub fn relationship_change(input: JsValue) -> Result<JsValue, JsValue> {
     let i: crate::relationship::ChangeInput = serde_wasm_bindgen::from_value(input)?;

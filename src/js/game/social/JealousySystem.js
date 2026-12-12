@@ -5,6 +5,7 @@
  */
 
 import { relationshipFeature } from '../settings/GameplaySettings.js';
+import { jealousyIncrease, jealousyReduce } from '../../wasm/core.js';
 
 export class JealousySystem {
     constructor(gameState) {
@@ -67,17 +68,18 @@ export class JealousySystem {
         amount = Number(amount);
         if (!Number.isFinite(amount) || amount <= 0) return;
         const current = this.jealousyLevels.get(npcId) || 0;
-        const newLevel = Math.min(100, current + amount);
-        this.jealousyLevels.set(npcId, newLevel);
-        
+        // Rust: jealousyIncrease (cap at 100 and the threshold crossings)
+        const step = jealousyIncrease({ current, amount });
+        this.jealousyLevels.set(npcId, step.newLevel);
+
         // Penalties fire once, when a threshold is CROSSED, not on every
         // further success while already above it (#1408, #2182)
-        if (current <= 50 && newLevel > 50) {
+        if (step.crossedRelationshipHit) {
             this.affectRelationship(npcId, -5);
         }
-        
+
         // If jealousy is very high, NPC stops talking and may break down
-        if (current <= 75 && newLevel > 75) {
+        if (step.crossedStopTalking) {
             this.stopTalking(npcId);
             const rel = this.gameState.npcManager?.getRelationship?.(npcId);
             this.gameState.npcManager?.considerEmotionalBreakdown?.(npcId, 0, rel, 'jealousy');
@@ -132,11 +134,12 @@ export class JealousySystem {
      */
     reduceJealousy(npcId, amount = 1) {
         const current = this.jealousyLevels.get(npcId) || 0;
-        const newLevel = Math.max(0, current - amount);
-        this.jealousyLevels.set(npcId, newLevel);
-        
+        // Rust: jealousyReduce (floor at 0 and the calm check)
+        const step = jealousyReduce({ current, amount: Number(amount) });
+        this.jealousyLevels.set(npcId, step.newLevel);
+
         // If jealousy drops, NPC might start talking again
-        if (newLevel < 50) {
+        if (step.calmed) {
             const flags = this.gameState.npcManager?.getNPCFlags?.(npcId);
             if (flags) {
                 flags.willNotTalk = false;
