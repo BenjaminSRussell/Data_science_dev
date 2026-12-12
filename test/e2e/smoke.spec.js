@@ -1124,3 +1124,24 @@ test('Romance milestones run through the Rust/WASM milestone rules', async ({ pa
     expect(r.again.proposeUnlocked).toBe(false);
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('Date gate runs through the Rust/WASM romance date rule', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return {
+            broke: core.romanceDateGate({ money: 10, cost: 20, energy: null, energyCost: 10 }),
+            tired: core.romanceDateGate({ money: 100, cost: 20, energy: 5, energyCost: 10 }),
+            ok: core.romanceDateGate({ money: 100, cost: 20, energy: null, energyCost: 10 })
+        };
+    });
+    expect(r.broke).toBe('cannot_afford');
+    expect(r.tired).toBe('too_tired');
+    expect(r.ok).toBe('ok');
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});
