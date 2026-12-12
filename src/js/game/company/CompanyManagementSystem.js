@@ -5,7 +5,7 @@
 
 import { pickState, applyState } from '../../utils/StateSerializer.js';
 import { companyFeature } from '../settings/GameplaySettings.js';
-import { companyTaskProgress, companyEffectiveProductivity } from '../../wasm/core.js';
+import { companyTaskProgress, companyEffectiveProductivity, companySatisfactionStep, companyRetainerRevenue } from '../../wasm/core.js';
 
 export class CompanyManagementSystem {
     /** Staff headcount cap (#1402) */
@@ -354,20 +354,21 @@ export class CompanyManagementSystem {
             result.payroll += employee.salary || 0;
             // Idle staff get bored; busy staff stay engaged
             const delta = employee.currentTask ? 2 : -5;
-            employee.satisfaction = Math.max(0, Math.min(100, (employee.satisfaction ?? 50) + delta));
+            // Rust: the step, kept within 0..100. JS keeps the ?? 50 default.
+            employee.satisfaction = companySatisfactionStep(Number(employee.satisfaction ?? 50), delta);
         }
 
         for (const client of [...this.clients]) {
             const active = this.projects.some(p => p.clientId === client.id && p.status === 'in_progress');
-            client.satisfaction = Math.max(0, Math.min(100, (client.satisfaction ?? 50) + (active ? 5 : -10)));
+            client.satisfaction = companySatisfactionStep(Number(client.satisfaction ?? 50), active ? 5 : -10);
             if (client.satisfaction <= 0) {
                 this.clients = this.clients.filter(c => c.id !== client.id);
                 this.playerCompany.clients = this.playerCompany.clients.filter(id => id !== client.id);
                 result.lostClients.push(client.name);
                 continue;
             }
-            // Weekly retainer: a quarter of the monthly budget, scaled by satisfaction
-            result.revenue += Math.round((client.budget || 0) / 4 * (client.satisfaction / 100));
+            // Weekly retainer: a quarter of the monthly budget, scaled by satisfaction (Rust)
+            result.revenue += companyRetainerRevenue(Number(client.budget || 0), client.satisfaction);
         }
 
         this.gameState.money = this.getMoney() - result.payroll + result.revenue;
