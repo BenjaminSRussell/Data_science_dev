@@ -1617,6 +1617,18 @@ pub fn ecommerce_week(input: JsValue) -> Result<JsValue, JsValue> {
     to_js(&crate::ecommerce::week(&i))
 }
 
+#[wasm_bindgen(js_name = worldClimateStep)]
+pub fn world_climate_step(input: JsValue) -> Result<JsValue, JsValue> {
+    let i: crate::world_evolution::ClimateInput = serde_wasm_bindgen::from_value(input)?;
+    to_js(&crate::world_evolution::climate_step(&i))
+}
+
+#[wasm_bindgen(js_name = worldBusinessHealthStep)]
+pub fn world_business_health_step(input: JsValue) -> Result<JsValue, JsValue> {
+    let i: crate::world_evolution::HealthInput = serde_wasm_bindgen::from_value(input)?;
+    to_js(&crate::world_evolution::health_step(&i))
+}
+
 #[wasm_bindgen(js_name = libraryEffects)]
 pub fn library_effects(input: JsValue) -> Result<JsValue, JsValue> {
     let i: library::LibraryInput = serde_wasm_bindgen::from_value(input)?;
