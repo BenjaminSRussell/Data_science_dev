@@ -803,3 +803,29 @@ test('stock price step runs through the Rust/WASM stock rules', async ({ page })
     expect(r.floor).toBe(0.01);
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('AI training and stage modifiers run through the Rust/WASM AI rules', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        const train = core.aiTrain({ dataPoints: 10, trainingMultiplier: 1, xp: 0, level: 1, xpToNextLevel: 100 });
+        return {
+            gained: train.xpGained,
+            levels: train.levelsGained,
+            nextThreshold: train.xpToNextLevel,
+            power: core.aiProcessingPower(2, 3),
+            cleaning: core.aiStageModifiers({ rating: 4, isCleaning: true, isModeling: false })
+        };
+    });
+    expect(r.gained).toBe(100);
+    expect(r.levels).toBe(1);
+    expect(r.nextThreshold).toBe(150);
+    expect(r.power).toBe(9);
+    expect(r.cleaning).toEqual({ work: 4, errorCut: 0.08 });
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});

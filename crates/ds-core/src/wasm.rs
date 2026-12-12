@@ -2,7 +2,7 @@
 //! the pure modules.
 
 use crate::{
-    achievements, bank, character, contract, crime, data_format, economy_system, education, housing, jobs,
+    achievements, ai, bank, character, contract, crime, data_format, economy_system, education, housing, jobs,
     legal_system, library, portfolio, project, stock, time, work_rewards,
 };
 use wasm_bindgen::prelude::*;
@@ -1580,6 +1580,23 @@ pub fn contract_multiplier_in_range(n: f64) -> bool {
 #[wasm_bindgen(js_name = contractBonusAmount)]
 pub fn contract_bonus_amount(base_pay: f64, multiplier: f64) -> f64 {
     contract::bonus_amount(base_pay, multiplier)
+}
+
+#[wasm_bindgen(js_name = aiProcessingPower)]
+pub fn ai_processing_power(speed: f64, hardware_bonus: f64) -> f64 {
+    ai::processing_power(speed, hardware_bonus)
+}
+
+#[wasm_bindgen(js_name = aiStageModifiers)]
+pub fn ai_stage_modifiers(input: JsValue) -> Result<JsValue, JsValue> {
+    let i: ai::StageInput = serde_wasm_bindgen::from_value(input)?;
+    to_js(&ai::stage_modifiers(&i))
+}
+
+#[wasm_bindgen(js_name = aiTrain)]
+pub fn ai_train(input: JsValue) -> Result<JsValue, JsValue> {
+    let i: ai::TrainInput = serde_wasm_bindgen::from_value(input)?;
+    to_js(&ai::train(&i))
 }
 
 #[wasm_bindgen(js_name = stockStep)]
