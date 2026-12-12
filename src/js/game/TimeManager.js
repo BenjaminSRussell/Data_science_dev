@@ -5,6 +5,7 @@
  * (crates/ds-core/src/time.rs); this file keeps the slot loop, sleep, the
  * event objects and the date strings.
  */
+import { timeRemainingSlots } from '../wasm/core.js';
 import {
     timeAdvanceDay, timeUseEnergy, timeRestoreEnergy, timeDrainEnergy,
     timeHasEnergy, timeActionStatus, timeLoad,
@@ -115,7 +116,7 @@ export class TimeManager {
      * Get remaining time slots today
      */
     getRemainingSlots() {
-        return Math.max(0, SLOTS_PER_DAY - this.timeSlot);
+        return timeRemainingSlots(this.timeSlot);
     }
 
     /**
