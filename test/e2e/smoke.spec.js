@@ -412,3 +412,28 @@ test('work rewards run through the Rust/WASM bookkeeping rules', async ({ page }
     expect(r.loss.reputation).toBe(-20);
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('achievement unlocks run through the Rust/WASM milestone rules', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        const base = {
+            tasksCompleted: 1, rankIndex: 0, perfectScores: 0, totalEarned: 10000,
+            completedProjects: 0, relationships: [79.9, 80], crimesCommitted: 0, totalDays: 364
+        };
+        return {
+            all: core.achievementsNewlyEarned(base, []),
+            skipHave: core.achievementsNewlyEarned(base, ['first_task']),
+            top: core.achievementsNewlyEarned({ ...base, rankIndex: 6 }, [])
+        };
+    });
+    expect(r.all).toEqual(['first_task', 'earned_10k', 'close_friend']);
+    expect(r.skipHave).toEqual(['earned_10k', 'close_friend']);
+    expect(r.top).toEqual(['first_task', 'first_promotion', 'earned_10k', 'close_friend', 'chief_data_officer']);
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});
