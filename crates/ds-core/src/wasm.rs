@@ -2039,3 +2039,8 @@ pub fn library_rank_met_wasm(rank_index: f64, req_level: f64) -> bool {
 pub fn map_feature_count_wasm(span_x: f64, span_y: f64, divisor: f64) -> f64 {
     crate::map_feature_count::feature_count(span_x, span_y, divisor)
 }
+
+#[wasm_bindgen(js_name = mapSlotsForRoute)]
+pub fn map_slots_for_route_wasm(path_len: f64, tiles: f64) -> f64 {
+    crate::map_route_slots::slots_for_route(path_len, tiles)
+}
