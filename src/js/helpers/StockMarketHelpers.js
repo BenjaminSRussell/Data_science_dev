@@ -275,7 +275,9 @@ export function handleBuyStock(game, stockId) {
         game.showError('The stock market is not available right now.');
         return;
     }
-    const qty = parseInt(prompt("How many shares to buy?", "10"), 10);
+    // Number, not parseInt: parseInt('1e3') bought 1 share and '2.5' bought 2. A fraction now
+    // reaches buyStock, which rejects it with a message.
+    const qty = Number(prompt("How many shares to buy?", "10"));
     if (!qty || qty <= 0) return;
 
     const result = game.stockMarket.buyStock(stockId, qty);
@@ -304,7 +306,7 @@ export function handleSellStock(game, stockId) {
         game.showError('The stock market is not available right now.');
         return;
     }
-    const qty = parseInt(prompt("How many shares to sell?", "10"), 10);
+    const qty = Number(prompt("How many shares to sell?", "10"));
     if (!qty || qty <= 0) return;
 
     const result = game.stockMarket.sellStock(stockId, qty);
