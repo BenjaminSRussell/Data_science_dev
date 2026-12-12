@@ -1844,3 +1844,13 @@ pub fn boss_satisfaction_change(quality: f64, on_time: bool, difficulty: f64) ->
 pub fn boss_satisfaction_after(current: f64, change: f64) -> f64 {
     crate::boss_evaluation::satisfaction_after(current, change)
 }
+
+#[wasm_bindgen(js_name = bossDifficulty)]
+pub fn boss_difficulty(demand_level: f64) -> f64 {
+    crate::boss_difficulty::difficulty(demand_level)
+}
+
+#[wasm_bindgen(js_name = bossDeadlineDays)]
+pub fn boss_deadline_days(demand_level: f64, task_frequency: f64, competition: f64) -> f64 {
+    crate::boss_difficulty::deadline_days(demand_level, task_frequency, competition)
+}
