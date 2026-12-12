@@ -1633,3 +1633,18 @@ test('Portfolio profit percent runs through the Rust/WASM rule', async ({ page }
     expect(r).toEqual({ margin: 25, thirds: 33.33, none: 0 });
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('IDE project cooldown runs through the Rust/WASM rule', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return { mid: core.ideCooldownRemaining(10, 7, 12), done: core.ideCooldownRemaining(10, 7, 30) };
+    });
+    expect(r).toEqual({ mid: 5, done: 0 });
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});
