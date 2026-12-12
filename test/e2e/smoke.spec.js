@@ -1292,3 +1292,23 @@ test('Task difficulty by rank and potential reward run through the Rust/WASM rul
     expect(r).toEqual({ rank0: 1, rank6: 9.7, rank9: 9.7, reward: 200 });
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('Boss feedback after a chart task runs through the Rust/WASM rule', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return {
+            great: Array.from(core.workBossAfterTask(5, 50, 20)),
+            poor: Array.from(core.workBossAfterTask(2, 50, 20)),
+            middling: Array.from(core.workBossAfterTask(3, 50, 20)),
+            capped: Array.from(core.workBossAfterTask(5, 99, 99))
+        };
+    });
+    expect(r).toEqual({ great: [53, 30], poor: [49, 20], middling: [50, 20], capped: [100, 100] });
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});

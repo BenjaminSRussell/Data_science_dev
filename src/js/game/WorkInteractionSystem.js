@@ -5,6 +5,7 @@
 
 import { pickState, applyState } from '../utils/StateSerializer.js';
 import { BOSSES } from '../data/bosses.js';
+import { workBossAfterTask } from '../wasm/core.js';
 
 export class WorkInteractionSystem {
     constructor(gameState) {
@@ -354,14 +355,16 @@ export class WorkInteractionSystem {
      * readiness and relationship gates (#1542, #1809).
      */
     recordTaskResult(stars) {
-        const s = Number(stars) || 0;
-        if (s >= 4) {
-            this.increasePromotionReadiness((s - 3) * 5);
-            this.boss.relationship += s - 2;
-        } else if (s > 0 && s <= 2) {
-            this.boss.relationship -= 1;
-        }
-        this.clampBoss();
+        // Rust: great work (4+ stars) raises readiness and goodwill, poor work
+        // (1-2 stars) costs goodwill; both end clamped to 0..100. JS keeps the
+        // Number() coercions and the boss record.
+        const [relationship, readiness] = workBossAfterTask(
+            Number(stars),
+            Number(this.boss.relationship),
+            Number(this.boss.promotionReadiness)
+        );
+        this.boss.relationship = relationship;
+        this.boss.promotionReadiness = readiness;
     }
 
     /** Tasks the boss has seen you finish: chart tasks plus JobSystem tasks */
