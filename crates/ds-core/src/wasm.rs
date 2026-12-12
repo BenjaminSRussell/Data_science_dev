@@ -2342,3 +2342,13 @@ pub fn stock_bribe_works_wasm(draw: f64) -> bool {
 pub fn stock_bribe_terms_wasm() -> Vec<f64> {
     vec![crate::stock_helpers::BRIBE_COST, crate::stock_helpers::BRIBE_FAIL_DAYS]
 }
+
+#[wasm_bindgen(js_name = dialogueStageForLevel)]
+pub fn dialogue_stage_for_level_wasm(level: f64) -> String {
+    crate::dialogue_thresholds::dialogue_stage_for_level(level).to_string()
+}
+
+#[wasm_bindgen(js_name = npcAgeGroup)]
+pub fn npc_age_group_wasm(age: f64) -> String {
+    crate::dialogue_thresholds::age_group(age).to_string()
+}
