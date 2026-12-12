@@ -1699,6 +1699,11 @@ pub fn romance_clamp_score(value: f64) -> f64 {
     crate::romance::clamp_score(value)
 }
 
+#[wasm_bindgen(js_name = dialogueCompare)]
+pub fn dialogue_compare(op: &str, value: f64, limit: f64) -> bool {
+    crate::dialogue_compare::compare(op, value, limit)
+}
+
 #[wasm_bindgen(js_name = breakdownTriggers)]
 pub fn breakdown_triggers(input: JsValue) -> Result<JsValue, JsValue> {
     let i: crate::breakdown_triggers::TriggerInput = serde_wasm_bindgen::from_value(input)?;

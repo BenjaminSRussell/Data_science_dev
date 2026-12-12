@@ -1191,3 +1191,23 @@ test('Breakdown triggers run through the Rust/WASM breakdown rule', async ({ pag
     expect(r.none).toEqual([]);
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('Dialogue comparisons run through the Rust/WASM comparison rule', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return {
+            gt: core.dialogueCompare('>', 41, 40),
+            gtEq: core.dialogueCompare('>=', 40, 40),
+            lt: core.dialogueCompare('<', 40, 40),
+            eq: core.dialogueCompare('==', 3, 3)
+        };
+    });
+    expect(r).toEqual({ gt: true, gtEq: true, lt: false, eq: true });
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});
