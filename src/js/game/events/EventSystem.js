@@ -5,7 +5,7 @@
 
 import { pickState, applyState } from '../../utils/StateSerializer.js';
 import { relationshipFeature } from '../settings/GameplaySettings.js';
-import { eventAbsoluteDay, eventDayOfYearToDate, eventNextRecurringDay, eventNpcAvailable } from '../../wasm/core.js';
+import { eventAbsoluteDay, eventDayOfYearToDate, eventNextRecurringDay, eventNpcAvailable, eventNpcAvailabilityMerge } from '../../wasm/core.js';
 
 export class EventSystem {
     constructor(gameState) {
@@ -209,7 +209,7 @@ export class EventSystem {
         for (const [k, v] of Object.entries(effects)) {
             if (k === 'npcAvailability') {
                 const prev = this.todayEffects.npcAvailability;
-                this.todayEffects.npcAvailability = prev === undefined ? v : Math.min(prev, v);
+                this.todayEffects.npcAvailability = prev === undefined ? v : eventNpcAvailabilityMerge(Number(prev), Number(v));
             } else {
                 this.todayEffects[k] = v;
             }
