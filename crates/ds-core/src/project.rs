@@ -116,6 +116,64 @@ pub fn data_points(difficulty: f64, stage_count: f64) -> f64 {
     js_math::max(1.0, d * 5.0 + js_math::or_zero(stage_count) * 2.0)
 }
 
+/// Inputs to one project work tick. JS reads the AI, creativity, hardware and
+/// library values (they need game state) and passes them in. `roll` is NaN when
+/// no rng was passed, so the bug never fires.
+#[derive(Debug, Clone, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TickInput {
+    pub work_power: f64,
+    pub ai_bonus: f64,
+    pub creativity_work: f64,
+    pub intelligence_work: f64,
+    pub hardware_multiplier: f64,
+    pub library_multiplier: f64,
+    pub is_cleaning_stage: bool,
+    pub roll: f64,
+    pub bug_chance: f64,
+    pub stage_progress: f64,
+    pub total_progress: f64,
+    pub max_progress: f64,
+}
+
+/// Result of one tick: the work credited, whether it was bugged, the new
+/// stage and total progress, and whether the stage is now complete
+#[derive(Debug, Clone, PartialEq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TickOutput {
+    pub effective_work: f64,
+    pub bugged: bool,
+    pub stage_progress: f64,
+    pub total_progress: f64,
+    pub stage_complete: bool,
+}
+
+/// ProjectSystem.workOnProject after the inputs are read: stage work, the
+/// cleaning-bug roll (cleaning stages only), progress totals, and the stage
+/// completion check. Sums run in the same order as the JS did.
+pub fn work_tick(input: &TickInput) -> TickOutput {
+    let work = stage_work(
+        input.work_power,
+        input.ai_bonus,
+        input.creativity_work,
+        input.intelligence_work,
+        input.hardware_multiplier,
+        input.library_multiplier,
+    );
+    let bugged = input.is_cleaning_stage && input.roll < input.bug_chance;
+    let effective_work = bugged_work(work, bugged);
+    let stage_progress = input.stage_progress + effective_work;
+    // (totalProgress || 0) + work, as the JS did
+    let total_progress = js_math::or_zero(input.total_progress) + effective_work;
+    TickOutput {
+        effective_work,
+        bugged,
+        stage_progress,
+        total_progress,
+        stage_complete: stage_progress >= input.max_progress,
+    }
+}
+
 /// Work left after a cleaning bug (the caller has already rolled the bug)
 pub fn bugged_work(effective: f64, bugged: bool) -> f64 {
     if bugged {
