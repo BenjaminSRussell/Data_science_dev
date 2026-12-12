@@ -589,6 +589,14 @@
     color: var(--color-text-secondary);
 }
 
+/* At phone widths the 4rem bars overflow their box and widen the page (472px at 360px). */
+@media (max-width: 480px) {
+    .jail-bars {
+        font-size: 2.5rem;
+        letter-spacing: 0.2em;
+    }
+}
+
 /* ---- Library screen (#2486) ---- */
 .library-categories {
     display: flex;
