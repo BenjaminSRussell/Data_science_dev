@@ -1501,3 +1501,13 @@ pub fn project_bug_chance(base: f64, error_cut: f64) -> f64 {
 pub fn project_bugged_work(effective: f64, bugged: bool) -> f64 {
     project::bugged_work(effective, bugged)
 }
+
+#[wasm_bindgen(js_name = projectStageCarry)]
+pub fn project_stage_carry(progress: f64, max_progress: f64, next_max_progress: f64) -> f64 {
+    project::stage_carry(progress, max_progress, next_max_progress)
+}
+
+#[wasm_bindgen(js_name = projectRequirementMet)]
+pub fn project_requirement_met(has_requirement: bool, required: f64, actual: f64) -> bool {
+    project::requirement_met(has_requirement, required, actual)
+}

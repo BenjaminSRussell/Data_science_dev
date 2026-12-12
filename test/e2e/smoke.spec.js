@@ -525,9 +525,13 @@ test('project idle reminders and work ticks run through the Rust/WASM project ru
             fallback: core.projectIdleCheck(20, NaN, 15, NaN).idleDays,
             work: core.projectStageWork(2, 1, 0, 0, 2, 1.5),
             bugged: core.projectBuggedWork(10, true),
-            bugChance: core.projectBugChance(0.3, 0.5)
+            bugChance: core.projectBugChance(0.3, 0.5),
+            carry: core.projectStageCarry(12, 10, 100),
+            meets: [core.projectRequirementMet(true, 5, 5), core.projectRequirementMet(true, 5, 4)]
         };
     });
+    expect(r.carry).toBe(2);
+    expect(r.meets).toEqual([true, false]);
     expect(r.remind).toBe(true);
     expect(r.quiet).toBe(false);
     expect(r.fallback).toBe(5);
