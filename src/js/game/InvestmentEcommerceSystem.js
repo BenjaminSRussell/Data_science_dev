@@ -5,7 +5,7 @@
 
 import { pickState, applyState } from '../utils/StateSerializer.js';
 import { ValidationUtils } from '../utils/ValidationUtils.js';
-import { ecommerceWeek } from '../wasm/core.js';
+import { ecommerceWeek, portfolioProfitPercent } from '../wasm/core.js';
 
 // isNonNegative treats Infinity as in range; a money amount must also be finite.
 const isAmount = (v) => ValidationUtils.isNonNegative(v) && Number.isFinite(v);
@@ -255,15 +255,12 @@ export class InvestmentEcommerceSystem {
     getPortfolioSummary() {
         this.updatePortfolioValue();
         const profit = this.portfolio.totalValue - this.portfolio.initialInvestment;
-        const profitPercent = this.portfolio.initialInvestment > 0 
-            ? (profit / this.portfolio.initialInvestment) * 100 
-            : 0;
 
         return {
             ...this.portfolio,
             profit,
             // A number like profitMargin, rounded to 2 places (#1982)
-            profitPercent: Math.round(profitPercent * 100) / 100
+            profitPercent: portfolioProfitPercent(Number(profit), Number(this.portfolio.initialInvestment))
         };
     }
 

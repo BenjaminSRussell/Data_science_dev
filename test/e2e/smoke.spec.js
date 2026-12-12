@@ -1618,3 +1618,18 @@ test('Rank progress runs through the Rust/WASM rule', async ({ page }) => {
     expect(r).toEqual({ mid: 25, below: 0, above: 100 });
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('Portfolio profit percent runs through the Rust/WASM rule', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return { margin: core.portfolioProfitPercent(25, 100), thirds: core.portfolioProfitPercent(1, 3), none: core.portfolioProfitPercent(50, 0) };
+    });
+    expect(r).toEqual({ margin: 25, thirds: 33.33, none: 0 });
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});
