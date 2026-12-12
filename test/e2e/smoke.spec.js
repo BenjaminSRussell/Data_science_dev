@@ -223,3 +223,31 @@ test('licenses, lawyers and audits run through the Rust/WASM legal rules', async
     expect(r.audit).toEqual({ audited: true, fine: 1000, legalTrouble: 20 });
     expect(r.money).toBe(0);
 });
+
+test('buying a home and collecting rent run through the Rust/WASM housing rules', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+    await page.evaluate(async () => { await window.game.startNewGame(); });
+    await page.waitForFunction(() => window.game.gameState?.timeManager, null, { timeout: 30_000 });
+    const r = await page.evaluate(() => {
+        const game = window.game;
+        const gs = game.gameState;
+        gs.money = 60000;
+        gs.housingLevel = 'apartment';
+        gs.lastHousingRentWeek = null;
+        const spent = Number(gs.totalSpent) || 0;
+        game.handleLocationAction('buy_property');
+        const afterBuy = { level: gs.housingLevel, money: gs.money, spent: gs.totalSpent - spent };
+        game.handleLocationAction('buy_property'); // a House costs 200,000: refused
+        const afterRefusal = { level: gs.housingLevel, money: gs.money };
+        game.handleLocationAction('collect_rent');
+        const afterRent = gs.money;
+        game.handleLocationAction('collect_rent'); // same week: refused
+        return { afterBuy, afterRefusal, afterRent, again: gs.money, week: gs.lastHousingRentWeek };
+    });
+    expect(r.afterBuy).toEqual({ level: 'condo', money: 10000, spent: 50000 });
+    expect(r.afterRefusal).toEqual({ level: 'condo', money: 10000 });
+    expect(r.afterRent).toBe(10250);
+    expect(r.again).toBe(10250);
+    expect(Number.isInteger(r.week)).toBe(true);
+});
