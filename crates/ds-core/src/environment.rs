@@ -72,6 +72,12 @@ pub fn event_index(input: &EventPickInput) -> usize {
     }
 }
 
+/// Energy after a mood boost, capped at the maximum: min(max, energy + boost)
+/// (EnvironmentManager.applyEventEffect, mood_boost).
+pub fn energy_after_boost(energy: f64, max: f64, boost: f64) -> f64 {
+    crate::js_math::min(max, energy + boost)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

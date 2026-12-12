@@ -4,7 +4,7 @@
 
 import { OFFICE_LOCATIONS, TIME_OF_DAY, WEATHER_EFFECTS, OFFICE_EVENTS, DESK_ITEMS } from '../data/locations.js';
 import { slotStartHour } from './TimeManager.js';
-import { environmentTimeSlot, environmentWeightedIndex, environmentEventPasses, environmentEventIndex } from '../wasm/core.js';
+import { environmentTimeSlot, environmentWeightedIndex, environmentEventPasses, environmentEventIndex, environmentEnergyAfterBoost } from '../wasm/core.js';
 
 export class EnvironmentManager {
     static DAILY_EVENT_CHANCE = 0.25;
@@ -476,7 +476,7 @@ export class EnvironmentManager {
                 const tm = gs.timeManager;
                 if (!tm) return null;
                 const max = Number(tm.maxEnergy) || 100;
-                tm.energy = Math.min(max, (Number(tm.energy) || 0) + EnvironmentManager.EVENT_ENERGY);
+                tm.energy = environmentEnergyAfterBoost(Number(tm.energy) || 0, max, EnvironmentManager.EVENT_ENERGY);
                 return `+${EnvironmentManager.EVENT_ENERGY} energy`;
             }
             case 'time_pressure':

@@ -1994,3 +1994,8 @@ pub fn portfolio_profit_percent(profit: f64, initial_investment: f64) -> f64 {
 pub fn ide_cooldown_remaining(last_day: f64, cooldown: f64, today: f64) -> f64 {
     crate::ide_payout::cooldown_remaining(last_day, cooldown, today)
 }
+
+#[wasm_bindgen(js_name = environmentEnergyAfterBoost)]
+pub fn environment_energy_after_boost(energy: f64, max: f64, boost: f64) -> f64 {
+    crate::environment::energy_after_boost(energy, max, boost)
+}
