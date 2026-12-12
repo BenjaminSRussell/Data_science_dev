@@ -28,6 +28,7 @@ pub mod news;
 pub mod numeric_utils;
 pub mod portfolio;
 pub mod project;
+pub mod relationship;
 pub mod scorer;
 pub mod std_random;
 pub mod stock;
