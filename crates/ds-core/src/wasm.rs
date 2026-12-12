@@ -2,8 +2,8 @@
 //! the pure modules.
 
 use crate::{
-    achievements, bank, crime, data_format, economy_system, education, housing, jobs, legal_system, portfolio, time,
-    work_rewards,
+    achievements, bank, character, crime, data_format, economy_system, education, housing, jobs, legal_system,
+    portfolio, time, work_rewards,
 };
 use wasm_bindgen::prelude::*;
 
@@ -1401,4 +1401,54 @@ pub fn time_action_status(remaining_slots: f64, time_slots: f64, energy: f64, en
 pub fn time_load(input: JsValue) -> Result<JsValue, JsValue> {
     let i: time::LoadInput = serde_wasm_bindgen::from_value(input)?;
     to_js(&time::load(&i))
+}
+
+#[wasm_bindgen(js_name = characterXpForNextLevel)]
+pub fn character_xp_for_next_level(xp_per_level: f64, level: f64) -> f64 {
+    character::xp_for_next_level(xp_per_level, level)
+}
+
+#[wasm_bindgen(js_name = characterAlignment)]
+pub fn character_alignment(ethics: f64) -> String {
+    character::alignment(ethics).to_string()
+}
+
+#[wasm_bindgen(js_name = characterModifyEthics)]
+pub fn character_modify_ethics(ethics: f64, amount: f64) -> f64 {
+    character::modify_ethics(ethics, amount)
+}
+
+#[wasm_bindgen(js_name = characterAddExperience)]
+pub fn character_add_experience(
+    xp: f64,
+    level: f64,
+    max_level: f64,
+    xp_per_level: f64,
+    amount: f64,
+) -> Result<JsValue, JsValue> {
+    to_js(&character::add_experience(xp, level, max_level, xp_per_level, amount))
+}
+
+#[wasm_bindgen(js_name = characterTotalBonuses)]
+pub fn character_total_bonuses(
+    intelligence: f64,
+    analytics: f64,
+    focus: f64,
+    stamina: f64,
+    charisma: f64,
+    luck: f64,
+) -> Result<JsValue, JsValue> {
+    to_js(&character::total_bonuses(
+        intelligence,
+        analytics,
+        focus,
+        stamina,
+        charisma,
+        luck,
+    ))
+}
+
+#[wasm_bindgen(js_name = characterStartingStat)]
+pub fn character_starting_stat(value: f64, max: f64) -> f64 {
+    character::starting_stat(value, max)
 }

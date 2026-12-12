@@ -471,3 +471,33 @@ test('calendar, energy and save loading run through the Rust/WASM time rules', a
     expect(r.status).toBe('time');
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('character XP, ethics and bonuses run through the Rust/WASM stat rules', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return {
+            next: core.characterXpForNextLevel(100, 1),
+            align: [core.characterAlignment(31), core.characterAlignment(0), core.characterAlignment(-31)],
+            ethics: core.characterModifyEthics(95, 20),
+            xp: core.characterAddExperience(0, 10, 100, 100, 1000),
+            capped: core.characterAddExperience(0, 2, 2, 100, 1e6),
+            bonuses: core.characterTotalBonuses(10, 10, 10, 10, 10, 10),
+            start: core.characterStartingStat(7.5, 100)
+        };
+    });
+    expect(r.next).toBe(110);
+    expect(r.align).toEqual(['good', 'neutral', 'evil']);
+    expect(r.ethics).toBe(100);
+    expect(r.xp.leveled).toBe(true);
+    expect(r.capped.level).toBe(2);
+    expect(r.bonuses.workSlots).toBe(6);
+    expect(r.bonuses.maxEnergy).toBe(110);
+    expect(r.start).toBe(8);
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});
