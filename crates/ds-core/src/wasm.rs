@@ -2049,3 +2049,8 @@ pub fn map_slots_for_route_wasm(path_len: f64, tiles: f64) -> f64 {
 pub fn npc_week_index_wasm(total_days: f64) -> f64 {
     crate::npc_week::week_index(total_days)
 }
+
+#[wasm_bindgen(js_name = timeRemainingSlots)]
+pub fn time_remaining_slots_wasm(time_slot: f64) -> f64 {
+    crate::remaining_slots::remaining_slots(time_slot)
+}
