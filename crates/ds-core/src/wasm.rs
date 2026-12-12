@@ -1879,3 +1879,13 @@ pub fn company_task_progress(total_days: f64, assigned: f64, difficulty: f64, pr
 pub fn company_effective_productivity(productivity: f64, satisfaction: f64) -> f64 {
     crate::company_productivity::effective_productivity(productivity, satisfaction)
 }
+
+#[wasm_bindgen(js_name = companySatisfactionStep)]
+pub fn company_satisfaction_step(current: f64, delta: f64) -> f64 {
+    crate::company_week::satisfaction_step(current, delta)
+}
+
+#[wasm_bindgen(js_name = companyRetainerRevenue)]
+pub fn company_retainer_revenue(budget: f64, satisfaction: f64) -> f64 {
+    crate::company_week::retainer_revenue(budget, satisfaction)
+}
