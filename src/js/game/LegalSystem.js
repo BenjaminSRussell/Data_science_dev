@@ -1,30 +1,30 @@
 /**
  * LegalSystem.js
- * Manages the player's legal status and licenses.
+ * Manages the player's legal status and licenses. The rules (catalogs,
+ * purchase checks, the weekly audit, issue severity) run in Rust
+ * (crates/ds-core/src/legal_system.rs); this class keeps the game-state
+ * plumbing, messages and save/load.
  */
+import {
+    legalLicenses, legalLawyerTiers, legalLawyerReduction, legalAcquireLicense,
+    legalHireLawyer, legalProcessWeek, legalIssue
+} from '../wasm/core.js';
 
 /**
  * License catalog. getLicenseById() used to read gameState.licensePacks, which
  * nothing ever defines, so every City Hall purchase threw a TypeError.
  */
-export const LICENSES = [
-    { id: 'drivers_license', name: "Driver's License", cost: 200 },
-    { id: 'llc_registration', name: 'LLC Registration', cost: 500 },
-    { id: 'business_license', name: 'Business License', cost: 2000 },
-    { id: 'series_7', name: 'Series 7 License', cost: 1500 },
-    { id: 'series_63', name: 'Series 63 License', cost: 1000 }
-];
+export const LICENSES = legalLicenses();
 
 /** Lawyer retainers, cheapest first; the index is the tier's rank */
-export const LAWYER_TIERS = [
-    { id: 'cheap', name: 'Budget Lawyer', cost: 500, reduction: 0.2 },
-    { id: 'average', name: 'Solid Lawyer', cost: 2500, reduction: 0.4 },
-    { id: 'expensive', name: 'Top-Tier Lawyer', cost: 10000, reduction: 0.6 }
-];
+export const LAWYER_TIERS = legalLawyerTiers();
+
+/** Rust takes the tier as a string; anything else matches no tier */
+const tierId = t => (typeof t === 'string' ? t : undefined);
 
 /** How much a retained lawyer cuts fines and sentences (0 without one) */
 export function getLawyerReduction(tier) {
-    return LAWYER_TIERS.find(t => t.id === tier)?.reduction || 0;
+    return legalLawyerReduction(tierId(tier));
 }
 
 export class LegalSystem {
@@ -44,20 +44,17 @@ export class LegalSystem {
      */
     acquireLicense(licenseId) {
         const license = this.getLicenseById(licenseId);
+        const r = legalAcquireLicense(
+            license ? Number(license.cost) : undefined,
+            Boolean(license && this.licenses[licenseId]),
+            // ?. so a missing gameState fails at the write below, like the original
+            Number(this.gameState?.money)
+        );
+        if (r.error === 'unknown') return { success: false, message: "Unknown license." };
+        if (r.error === 'owned') return { success: false, message: "You already have this license." };
+        if (r.error === 'funds') return { success: false, message: "Insufficient funds." };
 
-        if (!license) {
-            return { success: false, message: "Unknown license." };
-        }
-
-        if (this.licenses[licenseId]) {
-            return { success: false, message: "You already have this license." };
-        }
-
-        if (this.gameState.money < license.cost) {
-            return { success: false, message: "Insufficient funds." };
-        }
-
-        this.gameState.money -= license.cost;
+        this.gameState.money = r.value;
         this.licenses[licenseId] = true;
         return { success: true, message: `Acquired ${license.name}!` };
     }
@@ -82,20 +79,13 @@ export class LegalSystem {
      * Invalid tiers must not touch money (#12).
      */
     hireLawyer(tier) {
-        const rank = LAWYER_TIERS.findIndex(t => t.id === tier);
-        if (rank === -1) {
-            return { success: false, message: "Unknown lawyer tier." };
-        }
+        const r = legalHireLawyer(tierId(tier), tierId(this.lawyer), Number(this.gameState?.money));
+        if (r.error === 'unknown') return { success: false, message: "Unknown lawyer tier." };
         // Re-buying the same (or a worse) retainer would just burn money
-        const currentRank = LAWYER_TIERS.findIndex(t => t.id === this.lawyer);
-        if (currentRank >= rank) {
-            return { success: false, message: "You already retain an equal or better lawyer." };
-        }
-        const cost = LAWYER_TIERS[rank].cost;
-        if (this.gameState.money < cost) {
-            return { success: false, message: "Cannot afford retainer." };
-        }
-        this.gameState.money -= cost;
+        if (r.error === 'retained') return { success: false, message: "You already retain an equal or better lawyer." };
+        if (r.error === 'funds') return { success: false, message: "Cannot afford retainer." };
+        const cost = r.value;
+        this.gameState.money = Number(this.gameState.money) - cost;
         this.lawyer = tier;
         return { success: true, message: `Hired ${tier} lawyer for $${cost}.` };
     }
@@ -107,22 +97,10 @@ export class LegalSystem {
      * @returns {{audited: boolean, fine: number, legalTrouble: number}}
      */
     processWeek(rng = Math.random) {
-        const trouble = Number(this.legalTrouble) || 0;
-        if (trouble <= 0) return { audited: false, fine: 0, legalTrouble: 0 };
-
-        const reduction = getLawyerReduction(this.lawyer);
-        // Up to a 50% weekly audit chance at maximum trouble
-        if (rng() < trouble / 200) {
-            const fullFine = Math.round(trouble * 100 * (1 - reduction));
-            const fine = Math.max(0, Math.min(fullFine, Math.floor(Number(this.gameState?.money) || 0)));
-            this.gameState.money = (Number(this.gameState.money) || 0) - fine;
-            this.legalTrouble = Math.floor(trouble / 2);
-            return { audited: true, fine, legalTrouble: this.legalTrouble };
-        }
-
-        // A lawyer makes trouble go away faster
-        this.legalTrouble = Math.max(0, trouble - (5 + Math.round(reduction * 10)));
-        return { audited: false, fine: 0, legalTrouble: this.legalTrouble };
+        const w = legalProcessWeek(Number(this.legalTrouble), Number(this.gameState?.money), tierId(this.lawyer), rng);
+        if (w.money !== null) this.gameState.money = w.money;
+        if (w.storedTrouble !== null) this.legalTrouble = w.storedTrouble;
+        return { audited: w.audited, fine: w.fine, legalTrouble: w.legalTrouble };
     }
 
     getLicenseById(licenseId) {
@@ -136,7 +114,7 @@ export class LegalSystem {
      * @param {{type: string, severity?: number, description?: string}} issue
      */
     addLegalIssue(issue = {}) {
-        const severity = Math.max(0, Number(issue.severity) || 0);
+        const [severity, legalTrouble, heat] = legalIssue(Number(issue.severity), Number(this.legalTrouble || 0));
         const entry = {
             type: issue.type || 'unknown',
             severity,
@@ -145,8 +123,8 @@ export class LegalSystem {
         };
         this.legalIssues.push(entry);
         if (this.legalIssues.length > 50) this.legalIssues.shift();
-        this.legalTrouble = Math.min(100, (this.legalTrouble || 0) + severity);
-        this.gameState?.crimeSystem?.addHeat?.(Math.ceil(severity / 2));
+        this.legalTrouble = legalTrouble;
+        this.gameState?.crimeSystem?.addHeat?.(heat);
         return entry;
     }
 

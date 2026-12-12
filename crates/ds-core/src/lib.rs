@@ -11,6 +11,7 @@ pub mod economy;
 pub mod economy_system;
 pub mod game_state;
 pub mod js_math;
+pub mod legal_system;
 pub mod scorer;
 pub mod std_random;
 mod wasm;
