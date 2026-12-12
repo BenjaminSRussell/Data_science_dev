@@ -2044,6 +2044,13 @@ a:hover {
 }
 
 @media (max-width: 480px) {
+    /* Phone widths: the header is in normal flow (not fixed), so its right-hand buttons can wrap
+       to a second line instead of running about 20px past a 360px screen and widening the page */
+    #top-bar .top-bar-right {
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+
     .menu-container {
         padding: clamp(1rem, 3vw, 2rem) clamp(0.875rem, 2.5vw, 1.5rem);
         gap: clamp(1rem, 3.5vw, 2rem);
