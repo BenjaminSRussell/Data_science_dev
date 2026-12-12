@@ -2795,3 +2795,18 @@ pub fn npc_payout_stripped_wasm(has_flag: bool, flag_set: bool, recorded_day: Op
 pub fn npc_history_should_trim_wasm(len: f64) -> bool {
     crate::npc_history::history_should_trim(len)
 }
+
+#[wasm_bindgen(js_name = locationSlotsAtLeastOne)]
+pub fn location_slots_at_least_one_wasm(value: f64, fallback: f64) -> f64 {
+    crate::location_detail::slots_at_least_one(value, fallback)
+}
+
+#[wasm_bindgen(js_name = locationEnergyCost)]
+pub fn location_energy_cost_wasm(value: f64, fallback: f64) -> f64 {
+    crate::location_detail::energy_cost_of(value, fallback)
+}
+
+#[wasm_bindgen(js_name = locationMoneyDebit)]
+pub fn location_money_debit_wasm(feature_cost: f64, effect_money: f64) -> f64 {
+    crate::location_detail::money_debit(feature_cost, effect_money)
+}

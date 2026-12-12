@@ -53,6 +53,7 @@ pub mod library;
 pub mod library_rank;
 pub mod map_block;
 pub mod map_building;
+pub mod location_detail;
 pub mod map_feature_count;
 pub mod map_grid;
 pub mod map_unlocks;
