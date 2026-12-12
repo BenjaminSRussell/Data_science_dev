@@ -2034,3 +2034,8 @@ pub fn stage_percent_wasm(progress: f64, max_progress: f64) -> f64 {
 pub fn library_rank_met_wasm(rank_index: f64, req_level: f64) -> bool {
     crate::library_rank::rank_met(rank_index, req_level)
 }
+
+#[wasm_bindgen(js_name = mapFeatureCount)]
+pub fn map_feature_count_wasm(span_x: f64, span_y: f64, divisor: f64) -> f64 {
+    crate::map_feature_count::feature_count(span_x, span_y, divisor)
+}
