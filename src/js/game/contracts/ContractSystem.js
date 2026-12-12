@@ -5,12 +5,12 @@
  */
 
 import { grantWorkReward } from '../work/workRewards.js';
-import { libraryRequirementMet, stageWorkMultiplier, cleaningBugChance, CLEANING_BUG_WASTE } from '../LibraryEffects.js';
+import { libraryRequirementMet, stageWorkMultiplier, cleaningBugChance } from '../LibraryEffects.js';
 import {
     contractWorkStep, contractWorkFinished, contractCompletionPercent,
     contractDaysEarly, contractEarlyBonus, contractReputationReward,
     contractNotBelow, contractMeets, contractPerfectQuality, contractAcceptDeadline,
-    contractMultiplierInRange, contractPayout
+    contractMultiplierInRange, contractPayout, contractWorkAmount
 } from '../../wasm/core.js';
 
 /**
@@ -596,14 +596,15 @@ export class ContractSystem {
         if (!contract) return null;
 
         // Pandas speeds data-cleaning work. A passed rng can waste a buggy tick (#2418).
-        let amount = Math.max(0, Number(workAmount) || 0);
-        if (contract.category === 'DATA_CLEANING') {
-            amount *= stageWorkMultiplier(this.gameState, { type: 'cleaning' });
-            if (typeof options.rng === 'function' && options.rng() < cleaningBugChance(this.gameState)) {
-                amount *= CLEANING_BUG_WASTE;
-                contract.cleaningBugs = (contract.cleaningBugs || 0) + 1;
-            }
-        }
+        // The amount rule runs in Rust (contractWorkAmount)
+        const isCleaning = contract.category === 'DATA_CLEANING';
+        const hasRng = isCleaning && typeof options.rng === 'function';
+        const stageMultiplier = isCleaning ? stageWorkMultiplier(this.gameState, { type: 'cleaning' }) : 1;
+        const bugChance = hasRng ? cleaningBugChance(this.gameState) : 0;
+        const roll = hasRng ? options.rng() : NaN;
+        const work = contractWorkAmount(Number(workAmount), isCleaning, stageMultiplier, bugChance, roll);
+        if (work.bugged) contract.cleaningBugs = (contract.cleaningBugs || 0) + 1;
+        const amount = work.amount;
         // Progress step and completion gate run in Rust (contractWorkStep)
         const step = contractWorkStep(Number(contract.progress), amount, Number(contract.timeRequired));
         contract.progress = step.progress;

@@ -132,6 +132,30 @@ pub fn payout(base_pay: f64, multipliers: &[f64], met: &[u8], early_bonus: f64) 
     Payout { bonus_amounts, total }
 }
 
+/// Work credited for one contract tick (ContractSystem.workOnContract). Work is
+/// clamped to >= 0; data-cleaning work is scaled by the stage multiplier and,
+/// when the roll lands under the bug chance, wasted by CLEANING_BUG_WASTE
+#[derive(Debug, Clone, PartialEq, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WorkAmount {
+    pub amount: f64,
+    pub bugged: bool,
+}
+
+/// `roll` is NaN when no rng was passed, so the bug check never fires
+pub fn work_amount(work: f64, is_cleaning: bool, stage_multiplier: f64, bug_chance: f64, roll: f64) -> WorkAmount {
+    let mut amount = js_math::max(0.0, js_math::or_zero(work));
+    let mut bugged = false;
+    if is_cleaning {
+        amount *= stage_multiplier;
+        if roll < bug_chance {
+            amount *= crate::project::CLEANING_BUG_WASTE;
+            bugged = true;
+        }
+    }
+    WorkAmount { amount, bugged }
+}
+
 /// Reputation granted on completion: floor(difficulty * 10), 0 when missing
 pub fn reputation_reward(difficulty: f64) -> f64 {
     (js_math::or_zero(difficulty) * 10.0).floor()
