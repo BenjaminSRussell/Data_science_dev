@@ -1429,3 +1429,19 @@ test('Event calendar absolute day runs through the Rust/WASM rule', async ({ pag
     expect(r).toEqual({ first: 1, mid: 465, floor: 1 });
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('Event day of year splits into month and day through the Rust/WASM rule', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        const split = d => Array.from(core.eventDayOfYearToDate(d));
+        return { start: split(0), monthOne: split(42), wrap: split(365), clamp: split(-5) };
+    });
+    expect(r).toEqual({ start: [0, 1], monthOne: [1, 13], wrap: [0, 6], clamp: [0, 1] });
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});
