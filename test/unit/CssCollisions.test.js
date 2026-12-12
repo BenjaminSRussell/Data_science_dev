@@ -11,7 +11,9 @@ const html = fs.readFileSync('index.html', 'utf8');
 const sheets = [...html.matchAll(/href="\/(src\/styles\/[^"]+\.css)"/g)].map(m => m[1]);
 
 // Identical utility rules or deliberate overrides (see the review)
-const ALLOWED = new Set(['hidden', 'stat-card']);
+// .menu-stats-dashboard: main.css only repeats it inside media queries to change its columns
+// on phones and tablets (the base rule is in game-panels.css), so that is a deliberate override.
+const ALLOWED = new Set(['hidden', 'stat-card', 'menu-stats-dashboard']);
 
 function bareClasses(css) {
     const out = new Set();
