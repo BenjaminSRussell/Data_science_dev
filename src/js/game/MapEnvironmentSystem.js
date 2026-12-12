@@ -4,6 +4,7 @@
  */
 
 import { logger } from '../utils/Logger.js';
+import { mapFeatureCount } from '../wasm/core.js';
 
 const PLACEMENT_RETRY_RADIUS = 3;
 
@@ -110,7 +111,7 @@ export class MapEnvironmentSystem {
      */
     addParkElements(zone) {
         const bounds = zone.bounds;
-        const treeCount = Math.floor((bounds.maxX - bounds.minX + 1) * (bounds.maxY - bounds.minY + 1) / 4);
+        const treeCount = mapFeatureCount(bounds.maxX - bounds.minX + 1, bounds.maxY - bounds.minY + 1, 4);
         let placed = 0;
         
         for (let i = 0; i < treeCount; i++) {
@@ -183,7 +184,7 @@ export class MapEnvironmentSystem {
      */
     addCommercialDecorations(zone) {
         const bounds = zone.bounds;
-        const decorationCount = Math.floor((bounds.maxX - bounds.minX + 1) * (bounds.maxY - bounds.minY + 1) / 8);
+        const decorationCount = mapFeatureCount(bounds.maxX - bounds.minX + 1, bounds.maxY - bounds.minY + 1, 8);
         let placed = 0;
         
         for (let i = 0; i < decorationCount; i++) {
