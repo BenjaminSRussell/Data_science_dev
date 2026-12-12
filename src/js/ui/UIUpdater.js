@@ -20,7 +20,7 @@ import { renderTaskPanel, bossPreferenceText } from './taskPanel.js';
 import { logger } from '../utils/Logger.js';
 import { NEWS_CATEGORIES } from '../game/NewsManager.js';
 import { housingActivityLabel } from '../game/Housing.js';
-import { heatDisplay } from '../wasm/core.js';
+import { heatDisplay, creditAvailableFormula } from '../wasm/core.js';
 
 // Moved to taskPanel.js with the rest of the task panel (#1133)
 export { bossPreferenceText };
@@ -922,8 +922,7 @@ export class UIUpdater {
         if (bankSystem?.getAvailableCredit) {
             available = bankSystem.getAvailableCredit();
         } else {
-            const limit = 1000 + ((this.gameState.reputation || 0) * 100);
-            available = Math.max(0, Math.floor(limit * (creditScore / 500)) - loan);
+            available = creditAvailableFormula(Number(this.gameState.reputation || 0), Number(creditScore), Number(loan));
         }
 
         const netWorth = (this.gameState.money || 0) + savings - loan;

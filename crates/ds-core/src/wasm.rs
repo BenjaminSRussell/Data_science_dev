@@ -2019,3 +2019,8 @@ pub fn gift_gain_rounded(gain: f64) -> f64 {
 pub fn heat_display_wasm(heat: f64) -> f64 {
     crate::heat_meter::heat_display(heat)
 }
+
+#[wasm_bindgen(js_name = creditAvailableFormula)]
+pub fn credit_available_formula(reputation: f64, credit_score: f64, loan: f64) -> f64 {
+    crate::bank_credit::available_credit(reputation, credit_score, loan)
+}
