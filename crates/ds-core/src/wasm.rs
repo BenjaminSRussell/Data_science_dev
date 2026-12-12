@@ -2139,3 +2139,8 @@ pub fn map_block_center_wasm(min: f64, size: f64) -> f64 {
 pub fn map_block_fits_wasm(width: f64, height: f64, min_width: f64, min_height: f64) -> bool {
     crate::map_block::block_fits(width, height, min_width, min_height)
 }
+
+#[wasm_bindgen(js_name = mapBuildingStart)]
+pub fn map_building_start_wasm(origin: f64, block: f64, building: f64) -> f64 {
+    crate::map_building::building_start(origin, block, building)
+}
