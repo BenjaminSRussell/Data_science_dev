@@ -2089,3 +2089,18 @@ pub fn dirty_data_caught_reputation_delta_wasm(delta: f64) -> f64 {
 pub fn dirty_data_reputation_after_wasm(current: f64, delta: f64) -> f64 {
     crate::dirty_data::reputation_after(current, delta)
 }
+
+#[wasm_bindgen(js_name = workReputationForTask)]
+pub fn work_reputation_for_task_wasm(explicit: f64, difficulty: f64) -> f64 {
+    crate::work_catalog::reputation_for_task(explicit, difficulty)
+}
+
+#[wasm_bindgen(js_name = workExperienceTotal)]
+pub fn work_experience_total_wasm(total: f64) -> f64 {
+    crate::work_catalog::experience_total(total)
+}
+
+#[wasm_bindgen(js_name = workExperienceShare)]
+pub fn work_experience_share_wasm(total: f64, count: f64, index: f64) -> f64 {
+    crate::work_catalog::experience_share(total, count, index)
+}

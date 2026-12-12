@@ -73,6 +73,7 @@ pub mod stock;
 pub mod task_difficulty;
 pub mod time;
 mod wasm;
+pub mod work_catalog;
 pub mod work_feedback;
 pub mod work_rewards;
 pub mod world_event_timing;
