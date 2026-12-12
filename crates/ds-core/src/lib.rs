@@ -31,6 +31,7 @@ pub mod numeric_utils;
 pub mod portfolio;
 pub mod project;
 pub mod relationship;
+pub mod relationship_stage;
 pub mod rent_split;
 pub mod romance;
 pub mod romance_date;
