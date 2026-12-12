@@ -1331,3 +1331,22 @@ test('Company task progress runs through the Rust/WASM rule', async ({ page }) =
     expect(r).toEqual({ partial: 15, capped: 100, notStarted: 0 });
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('Effective company productivity runs through the Rust/WASM rule', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return {
+            neutral: core.companyEffectiveProductivity(40, 50),
+            unhappy: core.companyEffectiveProductivity(40, 0),
+            happy: core.companyEffectiveProductivity(40, 100)
+        };
+    });
+    expect(r).toEqual({ neutral: 40, unhappy: 20, happy: 60 });
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});
