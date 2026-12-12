@@ -4,6 +4,7 @@
  */
 
 import { trainingXpMultiplier, creativityBonus } from './LibraryEffects.js';
+import { aiProcessingPower, aiStageModifiers, aiTrain } from '../../../src/js/wasm/core.js';
 
 /** Cleaning-bug chance removed per intelligenceRating point (#1806). */
 export const INTELLIGENCE_ERROR_CUT = 0.02;
@@ -40,7 +41,7 @@ export class AISystem {
      */
     get processingPower() {
         const hardwareBonus = this.hardware.reduce((sum, item) => sum + item.multiplier, 0);
-        return (this.speed * 1.5) + (hardwareBonus * 2);
+        return aiProcessingPower(Number(this.speed), hardwareBonus);
     }
 
     /**
@@ -59,15 +60,12 @@ export class AISystem {
      * scraping / game_dev: none — those are speed and creativity.
      */
     modifiersForStage(stage) {
-        const rating = Number(this.intelligenceRating);
-        const safe = Number.isFinite(rating) && rating > 0 ? rating : 0;
-        if (stage?.type === 'cleaning') {
-            return { work: safe, errorCut: safe * INTELLIGENCE_ERROR_CUT };
-        }
-        if (stage?.type === 'modeling') {
-            return { work: safe * MODELING_INTELLIGENCE_FACTOR, errorCut: 0 };
-        }
-        return { work: 0, errorCut: 0 };
+        // Rust: aiStageModifiers (non-finite or non-positive rating counts as 0)
+        return aiStageModifiers({
+            rating: Number(this.intelligenceRating),
+            isCleaning: stage?.type === 'cleaning',
+            isModeling: stage?.type === 'modeling'
+        });
     }
 
     /**
@@ -86,11 +84,26 @@ export class AISystem {
     train(dataPoints) {
         // TensorFlow makes the same data worth 50% more XP (#2418)
         const points = Math.max(0, Number(dataPoints) || 0);
-        const xpGained = Math.floor(points * 10 * trainingXpMultiplier(this.gameState));
-        this.xp += xpGained;
-        let levelsGained = 0;
-        while (this.checkLevelUp()) levelsGained++;
-        return { success: true, xpGained, leveledUp: levelsGained > 0, levelsGained };
+        // XP and level-ups run in Rust (aiTrain). Each level gained then draws one
+        // random stat roll, in order, as checkLevelUp did.
+        const progression = aiTrain({
+            dataPoints: points,
+            trainingMultiplier: trainingXpMultiplier(this.gameState),
+            xp: Number(this.xp),
+            level: Number(this.level),
+            xpToNextLevel: Number(this.xpToNextLevel)
+        });
+        this.xp = progression.xp;
+        this.level = progression.level;
+        this.xpToNextLevel = progression.xpToNextLevel;
+        for (let i = 0; i < progression.levelsGained; i++) {
+            const roll = Math.random();
+            if (roll < 0.4) this.intelligence++;
+            else if (roll < 0.8) this.speed++;
+            else this.creativity++;
+        }
+        const levelsGained = progression.levelsGained;
+        return { success: true, xpGained: progression.xpGained, leveledUp: levelsGained > 0, levelsGained };
     }
 
     checkLevelUp() {
