@@ -2277,3 +2277,13 @@ pub fn ending_track_marks_wasm(
 pub fn ending_company_staff_target_wasm() -> f64 {
     crate::game_ending::COMPANY_STAFF_TARGET
 }
+
+#[wasm_bindgen(js_name = worldEventExpiryDay)]
+pub fn world_event_expiry_day_wasm(day: f64, duration: f64) -> f64 {
+    crate::world_event_timing::expiry_day(day, duration)
+}
+
+#[wasm_bindgen(js_name = worldEventStillRunning)]
+pub fn world_event_still_running_wasm(today: f64, expiry: f64) -> bool {
+    crate::world_event_timing::still_running(today, expiry)
+}

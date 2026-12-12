@@ -76,5 +76,6 @@ mod wasm;
 pub mod weekly_news;
 pub mod work_feedback;
 pub mod work_rewards;
+pub mod world_event_timing;
 pub mod world_evolution;
 pub mod zone_bounds;
