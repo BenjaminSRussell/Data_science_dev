@@ -6,7 +6,7 @@
 
 import { pickState, applyState } from '../../utils/StateSerializer.js';
 import { readGameplayFlag } from '../settings/GameplaySettings.js';
-import { romanceProjectBonus } from '../../wasm/core.js';
+import { romanceProjectBonus, romanceMilestones } from '../../wasm/core.js';
 
 // What each bias means; used for the advice text (#123)
 export const PARTNER_BIASES = {
@@ -322,8 +322,14 @@ export class RomanceProgressionSystem {
         // Dating and proposing stay player choices; this unlocks them and
         // reports what just became possible.
         const wasProposable = !!this.canPropose;
-        this.canStartDating = this.relationshipStage === 'none' && this.relationshipPoints >= DATING_POINTS;
-        this.canPropose = this.relationshipStage === 'dating' && this.relationshipPoints >= PROPOSE_POINTS;
+        // Rust: romanceMilestones (dating from 'none' at 50 points, propose from 'dating' at 100)
+        const m = romanceMilestones({
+            points: this.relationshipPoints,
+            stage: String(this.relationshipStage ?? ''),
+            wasProposable
+        });
+        this.canStartDating = m.canStartDating;
+        this.canPropose = m.canPropose;
         this.syncPartner();
 
         return {
@@ -331,7 +337,7 @@ export class RomanceProgressionSystem {
             stage: this.relationshipStage,
             canStartDating: this.canStartDating,
             canPropose: this.canPropose,
-            proposeUnlocked: this.canPropose && !wasProposable
+            proposeUnlocked: m.proposeUnlocked
         };
     }
 
