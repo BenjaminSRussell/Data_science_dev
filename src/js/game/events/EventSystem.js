@@ -5,7 +5,7 @@
 
 import { pickState, applyState } from '../../utils/StateSerializer.js';
 import { relationshipFeature } from '../settings/GameplaySettings.js';
-import { eventAbsoluteDay } from '../../wasm/core.js';
+import { eventAbsoluteDay, eventDayOfYearToDate } from '../../wasm/core.js';
 
 export class EventSystem {
     constructor(gameState) {
@@ -132,9 +132,9 @@ export class EventSystem {
      * @returns {{month: number, day: number}}
      */
     static dayOfYearToDate(dayOfYear) {
-        const DAYS_PER_MONTH = 30;
-        const d = Math.max(0, Math.floor(Number(dayOfYear) || 0)) % (DAYS_PER_MONTH * 12);
-        return { month: Math.floor(d / DAYS_PER_MONTH), day: (d % DAYS_PER_MONTH) + 1 };
+        // JS keeps the Number() || 0 of the input; Rust floors, wraps and splits it
+        const [month, day] = eventDayOfYearToDate(Number(dayOfYear) || 0);
+        return { month, day };
     }
 
     /**
