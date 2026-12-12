@@ -2534,3 +2534,48 @@ pub fn map_block_center_wasm(min: f64, size: f64) -> f64 {
 pub fn map_block_fits_wasm(width: f64, height: f64, min_width: f64, min_height: f64) -> bool {
     crate::map_block::block_fits(width, height, min_width, min_height)
 }
+
+#[wasm_bindgen(js_name = storyAct)]
+pub fn story_act_wasm(days: f64, reputation: f64) -> u32 {
+    crate::storyline::act(days, reputation)
+}
+
+#[wasm_bindgen(js_name = storyDecisionWeek)]
+pub fn story_decision_week_wasm(days: f64) -> f64 {
+    crate::storyline::decision_week(days)
+}
+
+#[wasm_bindgen(js_name = storyProgressAfter)]
+pub fn story_progress_after_wasm(progress: f64, gained: f64) -> f64 {
+    crate::storyline::progress_after(progress, gained)
+}
+
+#[wasm_bindgen(js_name = storyGambleWon)]
+pub fn story_gamble_won_wasm(draw: f64, chance: f64) -> bool {
+    crate::storyline::gamble_won(draw, chance)
+}
+
+#[wasm_bindgen(js_name = storyDemotedRank)]
+pub fn story_demoted_rank_wasm(rank: f64) -> f64 {
+    crate::storyline::demoted_rank(rank)
+}
+
+#[wasm_bindgen(js_name = storyInvestmentOpen)]
+pub fn story_investment_open_wasm(money: f64) -> bool {
+    crate::storyline::investment_open(money)
+}
+
+#[wasm_bindgen(js_name = storyCriminalOpen)]
+pub fn story_criminal_open_wasm(ethics: f64) -> bool {
+    crate::storyline::criminal_open(ethics)
+}
+
+#[wasm_bindgen(js_name = storyCheckDue)]
+pub fn story_check_due_wasm(now: f64, last: f64, cooldown: f64) -> bool {
+    crate::storyline::check_due(now, last, cooldown)
+}
+
+#[wasm_bindgen(js_name = storyDecisionCooldown)]
+pub fn story_decision_cooldown_wasm() -> f64 {
+    crate::storyline::DECISION_COOLDOWN_MS
+}

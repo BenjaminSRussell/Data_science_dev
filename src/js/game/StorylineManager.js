@@ -5,6 +5,13 @@
 
 import { pickState, applyState } from '../utils/StateSerializer.js';
 import { ethicsBand } from '../data/ethics.js';
+import {
+    storyAct, storyDecisionWeek, storyProgressAfter, storyGambleWon, storyDemotedRank, storyInvestmentOpen,
+    storyCriminalOpen, storyCheckDue, storyDecisionCooldown,
+} from '../wasm/core.js';
+
+// Act, decision week, progress, gamble outcome, demotion, decision gates and the check cooldown
+// come from Rust/WASM (crates/ds-core/src/storyline.rs); this file keeps the decisions and texts.
 
 /**
  * Whether any decision in `manager.majorDecisions` was made in `phase`.
@@ -36,7 +43,7 @@ export class StorylineManager {
         this.storylineProgress = 0; // 0-100
         this.currentArc = null;
         this.lastDecisionCheck = 0; // Timestamp of last decision check
-        this.decisionCooldown = 30000; // 30 seconds between decision checks
+        this.decisionCooldown = storyDecisionCooldown(); // 30 seconds between decision checks
         // When each act began, for the journal (#2151, #1772)
         this.phaseHistory = [];
         // Injectable for tests; used by gamble outcomes (#1762)
@@ -83,9 +90,7 @@ export class StorylineManager {
         // Time sets the baseline; a strong reputation moves the story on
         // sooner (#1420)
         const PHASES = ['early', 'mid', 'late', 'endgame'];
-        const byDays = days < 30 ? 0 : days < 90 ? 1 : days < 180 ? 2 : 3;
-        const byReputation = reputation >= 5000 ? 2 : reputation >= 1000 ? 1 : 0;
-        return PHASES[Math.max(byDays, byReputation)];
+        return PHASES[storyAct(Number(days), Number(reputation))];
     }
 
     /**
@@ -151,12 +156,12 @@ export class StorylineManager {
             phase: decision.phase || this.storylinePhase,
             timestamp: Date.now(),
             day: this.gameState.timeManager?.totalDays || 0,
-            week: Math.floor((this.gameState.timeManager?.totalDays || 0) / 7),
+            week: storyDecisionWeek(Number(this.gameState.timeManager?.totalDays || 0)),
             ...(result.outcome ? { outcome: result.outcome } : {})
         });
 
         // Update storyline progress
-        this.storylineProgress = Math.min(100, this.storylineProgress + (result.progress || 0));
+        this.storylineProgress = storyProgressAfter(Number(this.storylineProgress), Number(result.progress || 0));
 
         // Check for phase transitions
         this.checkPhaseTransition();
@@ -180,7 +185,7 @@ export class StorylineManager {
     resolveOutcome(choice) {
         const o = choice?.outcomes;
         if (!o || !o.win || !o.lose) return choice;
-        const won = this.random() < (Number(o.chance) || 0);
+        const won = storyGambleWon(this.random(), Number(o.chance) || 0);
         const branch = won ? o.win : o.lose;
         return { ...choice, ...branch, outcome: won ? 'win' : 'lose' };
     }
@@ -308,7 +313,7 @@ export class StorylineManager {
             }
             // [NEW] Investment Decision
             const hasInvestmentDecision = this.majorDecisions.some(d => d.decisionId === 'startup_investment');
-            if (includeAll || (!hasInvestmentDecision && this.gameState.money > 20000)) {
+            if (includeAll || (!hasInvestmentDecision && storyInvestmentOpen(Number(this.gameState.money)))) {
                 decisions.push({
                     id: 'startup_investment',
                     title: 'Risky Investment',
@@ -350,7 +355,7 @@ export class StorylineManager {
         }
 
         // Ethics-based decisions
-        if (includeAll || ethics < -20) {
+        if (includeAll || storyCriminalOpen(Number(ethics))) {
             const hasCriminalDecision = this.majorDecisions.some(d => d.decisionId === 'criminal_opportunity');
             if (includeAll || !hasCriminalDecision) {
                 decisions.push({
@@ -464,7 +469,7 @@ export class StorylineManager {
         if (consequences.fired) {
             // Fired: back down one rank (#1504)
             const rank = Number(this.gameState.rankIndex) || 0;
-            this.gameState.rankIndex = Math.max(0, rank - 1);
+            this.gameState.rankIndex = storyDemotedRank(rank);
         }
         if (consequences.risk === 'arrest') {
             // Trigger arrest event
@@ -546,7 +551,7 @@ export class StorylineManager {
         const now = Date.now();
 
         // Cooldown check - don't check too frequently
-        if (now - this.lastDecisionCheck < this.decisionCooldown) {
+        if (!storyCheckDue(now, Number(this.lastDecisionCheck), Number(this.decisionCooldown))) {
             return false;
         }
 
