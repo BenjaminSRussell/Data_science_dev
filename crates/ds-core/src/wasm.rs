@@ -1688,6 +1688,12 @@ pub fn jealousy_reduce(input: JsValue) -> Result<JsValue, JsValue> {
     to_js(&crate::jealousy::reduce(&i))
 }
 
+#[wasm_bindgen(js_name = roommateRentSplit)]
+pub fn roommate_rent_split(input: JsValue) -> Result<JsValue, JsValue> {
+    let i: crate::rent_split::SplitInput = serde_wasm_bindgen::from_value(input)?;
+    to_js(&crate::rent_split::split(&i))
+}
+
 #[wasm_bindgen(js_name = relationshipChange)]
 pub fn relationship_change(input: JsValue) -> Result<JsValue, JsValue> {
     let i: crate::relationship::ChangeInput = serde_wasm_bindgen::from_value(input)?;
