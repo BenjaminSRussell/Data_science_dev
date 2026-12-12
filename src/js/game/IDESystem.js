@@ -4,6 +4,7 @@
  */
 
 import { pickState, applyState } from '../utils/StateSerializer.js';
+import { ideProjectPay, ideXpPerSkill, ideQualityCap } from '../wasm/core.js';
 
 /** Intelligence needed per point of project difficulty (#1738) */
 export const INTELLIGENCE_PER_DIFFICULTY = 10;
@@ -205,14 +206,14 @@ function createDashboard(data) {
         const quality = this.evaluateCode(code, project);
         
         // Calculate pay based on quality
-        const pay = Math.floor(project.basePay * quality);
+        const pay = ideProjectPay(Number(project.basePay), quality);
         this.gameState.money = (Number(this.gameState.money) || 0) + pay;
 
         // XP rewards
         // The XP pool is split across the project's skills so multi-skill
         // projects don't pay double (#1737)
         if (Array.isArray(project.skills) && project.skills.length > 0) {
-            const xpPerSkill = Math.floor(project.difficulty * 10 * quality / project.skills.length);
+            const xpPerSkill = ideXpPerSkill(Number(project.difficulty), quality, project.skills.length);
             project.skills.forEach(skill => {
                 this.gameState.characterStats?.addExperience(skill, xpPerSkill);
             });
@@ -280,7 +281,7 @@ function createDashboard(data) {
 
         // Modified code scores 0.6-1.0; MIN_QUALITY is reserved for the
         // untouched template above, so only the upper bound needs clamping (#1392)
-        return Math.min(1.0, quality);
+        return ideQualityCap(quality);
     }
 
     /**
