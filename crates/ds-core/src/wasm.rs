@@ -1452,3 +1452,18 @@ pub fn character_total_bonuses(
 pub fn character_starting_stat(value: f64, max: f64) -> f64 {
     character::starting_stat(value, max)
 }
+
+#[wasm_bindgen(js_name = characterEffectValue)]
+pub fn character_effect_value(value: f64, level: f64, is_threshold: bool) -> f64 {
+    character::effect_value(value, level, is_threshold)
+}
+
+#[wasm_bindgen(js_name = characterThresholdMet)]
+pub fn character_threshold_met(threshold: f64, level: f64) -> bool {
+    character::threshold_met(threshold, level)
+}
+
+#[wasm_bindgen(js_name = characterTrainingGain)]
+pub fn character_training_gain(xp_gain: f64, luck: f64) -> f64 {
+    character::training_gain(xp_gain, luck)
+}
