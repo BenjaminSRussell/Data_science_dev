@@ -1582,6 +1582,12 @@ pub fn contract_bonus_amount(base_pay: f64, multiplier: f64) -> f64 {
     contract::bonus_amount(base_pay, multiplier)
 }
 
+#[wasm_bindgen(js_name = contractBonusConditionMet)]
+pub fn contract_bonus_condition_met(input: JsValue) -> Result<bool, JsValue> {
+    let i: contract::BonusInput = serde_wasm_bindgen::from_value(input)?;
+    Ok(contract::bonus_condition_met(&i))
+}
+
 #[wasm_bindgen(js_name = contractWorkAmount)]
 pub fn contract_work_amount(
     work: f64,
