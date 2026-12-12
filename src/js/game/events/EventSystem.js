@@ -5,6 +5,7 @@
 
 import { pickState, applyState } from '../../utils/StateSerializer.js';
 import { relationshipFeature } from '../settings/GameplaySettings.js';
+import { eventAbsoluteDay } from '../../wasm/core.js';
 
 export class EventSystem {
     constructor(gameState) {
@@ -20,8 +21,8 @@ export class EventSystem {
 
     /** Absolute game day (TimeManager.totalDays numbering) for a year/month/day */
     static absoluteDay(year, month, day) {
-        return (Math.max(1, Number(year) || 1) - 1) * EventSystem.DAYS_PER_YEAR
-            + (Number(month) || 0) * 30 + (Number(day) || 1);
+        // JS keeps the defaults for missing parts (year 1, month 0, day 1); Rust sums them
+        return eventAbsoluteDay(Number(year) || 1, Number(month) || 0, Number(day) || 1);
     }
     
     /**
