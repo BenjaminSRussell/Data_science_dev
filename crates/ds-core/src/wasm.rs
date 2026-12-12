@@ -1577,6 +1577,11 @@ pub fn contract_multiplier_in_range(n: f64) -> bool {
     contract::multiplier_in_range(n)
 }
 
+#[wasm_bindgen(js_name = contractBonusAmount)]
+pub fn contract_bonus_amount(base_pay: f64, multiplier: f64) -> f64 {
+    contract::bonus_amount(base_pay, multiplier)
+}
+
 #[wasm_bindgen(js_name = utilsClamp)]
 pub fn utils_clamp(value: f64, min: f64, max: f64) -> f64 {
     crate::numeric_utils::clamp(value, min, max)

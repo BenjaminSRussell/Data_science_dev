@@ -10,7 +10,7 @@ import {
     contractWorkStep, contractWorkFinished, contractCompletionPercent,
     contractDaysEarly, contractEarlyBonus, contractReputationReward,
     contractNotBelow, contractMeets, contractPerfectQuality, contractAcceptDeadline,
-    contractMultiplierInRange
+    contractMultiplierInRange, contractBonusAmount
 } from '../../wasm/core.js';
 
 /**
@@ -648,7 +648,7 @@ export class ContractSystem {
             const multiplier = ContractSystem.validMultiplier(condition?.multiplier);
             if (multiplier === null) return; // malformed: ignore, never NaN (#1625)
             if (this.checkBonusCondition(condition, context)) {
-                const bonus = basePay * multiplier;
+                const bonus = contractBonusAmount(basePay, multiplier);
                 pay += bonus;
                 bonuses.push({ type: condition.type, amount: bonus });
             }
