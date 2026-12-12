@@ -1934,3 +1934,8 @@ pub fn event_crash_severity(r: f64) -> f64 {
 pub fn event_bull_boost(r: f64) -> f64 {
     crate::event_market::bull_boost(r)
 }
+
+#[wasm_bindgen(js_name = eventRandomDay)]
+pub fn event_random_day(r: f64) -> f64 {
+    crate::event_market::random_day(r)
+}
