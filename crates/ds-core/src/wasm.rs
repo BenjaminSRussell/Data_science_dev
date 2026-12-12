@@ -2144,3 +2144,8 @@ pub fn map_block_fits_wasm(width: f64, height: f64, min_width: f64, min_height: 
 pub fn map_building_start_wasm(origin: f64, block: f64, building: f64) -> f64 {
     crate::map_building::building_start(origin, block, building)
 }
+
+#[wasm_bindgen(js_name = gameplayClampSetting)]
+pub fn gameplay_clamp_setting_wasm(value: f64, min: f64, max: f64) -> f64 {
+    crate::gameplay_settings::clamp_setting(value, min, max)
+}
