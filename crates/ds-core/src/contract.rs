@@ -85,6 +85,12 @@ pub fn acceptance_deadline(accepted_day: f64, time_required: f64) -> f64 {
     accepted_day + js_math::or_zero(time_required)
 }
 
+/// Bonus multiplier range check (ContractSystem.validMultiplier): a finite
+/// number from 0 to 5. JS keeps the null, undefined and empty-string cases.
+pub fn multiplier_in_range(n: f64) -> bool {
+    n.is_finite() && (0.0..=5.0).contains(&n)
+}
+
 /// Reputation granted on completion: floor(difficulty * 10), 0 when missing
 pub fn reputation_reward(difficulty: f64) -> f64 {
     (js_math::or_zero(difficulty) * 10.0).floor()

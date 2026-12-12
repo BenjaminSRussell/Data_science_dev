@@ -9,7 +9,8 @@ import { libraryRequirementMet, stageWorkMultiplier, cleaningBugChance, CLEANING
 import {
     contractWorkStep, contractWorkFinished, contractCompletionPercent,
     contractDaysEarly, contractEarlyBonus, contractReputationReward,
-    contractNotBelow, contractMeets, contractPerfectQuality, contractAcceptDeadline
+    contractNotBelow, contractMeets, contractPerfectQuality, contractAcceptDeadline,
+    contractMultiplierInRange
 } from '../../wasm/core.js';
 
 /**
@@ -741,10 +742,10 @@ export class ContractSystem {
      * returns null and the bonus is skipped (#1625)
      */
     static validMultiplier(value) {
+        // null, undefined and empty values are never a multiplier; the range check is Rust
+        if (value === null || value === undefined || value === '') return null;
         const n = Number(value);
-        if (value === null || value === undefined || value === '' || !Number.isFinite(n)) return null;
-        if (n < 0 || n > 5) return null;
-        return n;
+        return contractMultiplierInRange(n) ? n : null;
     }
     
     /**
