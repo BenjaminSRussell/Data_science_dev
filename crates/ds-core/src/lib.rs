@@ -56,6 +56,7 @@ pub mod player_age;
 pub mod portfolio;
 pub mod portfolio_profit;
 pub mod project;
+pub mod project_helpers;
 pub mod rank_progress;
 pub mod recent_drop;
 pub mod relationship;

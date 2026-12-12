@@ -2334,3 +2334,54 @@ pub fn research_paper_due_wasm(
 pub fn research_read_xp_wasm(breakthrough: bool) -> f64 {
     crate::research_notify::read_xp(breakthrough)
 }
+
+#[wasm_bindgen(js_name = projectTickAdvancesTime)]
+pub fn project_tick_advances_time_wasm(tick: f64) -> bool {
+    crate::project_helpers::tick_advances_time(tick)
+}
+
+#[wasm_bindgen(js_name = projectBugFound)]
+pub fn project_bug_found_wasm(draw: f64) -> bool {
+    crate::project_helpers::bug_found(draw)
+}
+
+#[wasm_bindgen(js_name = projectTickPower)]
+pub fn project_tick_power_wasm(has_stats: bool, intelligence: f64, task_speed: f64) -> f64 {
+    crate::project_helpers::tick_power(has_stats, intelligence, task_speed)
+}
+
+#[wasm_bindgen(js_name = projectCanPayTraining)]
+pub fn project_can_pay_training_wasm(money: f64) -> bool {
+    crate::project_helpers::can_pay_training(money)
+}
+
+#[wasm_bindgen(js_name = projectOfficeUpgrade)]
+pub fn project_office_upgrade_wasm(current: f64, office_count: f64, next_price: f64, money: f64) -> u32 {
+    crate::project_helpers::office_upgrade(current, office_count, next_price, money)
+}
+
+#[wasm_bindgen(js_name = projectAiXpPercent)]
+pub fn project_ai_xp_percent_wasm(xp: f64, to_next: f64) -> f64 {
+    crate::project_helpers::ai_xp_percent(xp, to_next)
+}
+
+#[wasm_bindgen(js_name = projectStatPercent)]
+pub fn project_stat_percent_wasm(value: f64, max_level: f64) -> f64 {
+    crate::project_helpers::stat_percent(value, max_level)
+}
+
+#[wasm_bindgen(js_name = projectSessionClock)]
+pub fn project_session_clock_wasm(tick: f64) -> Vec<f64> {
+    crate::project_helpers::session_clock(tick).to_vec()
+}
+
+#[wasm_bindgen(js_name = projectTrainingPoints)]
+pub fn project_training_points_wasm(banked: f64) -> Vec<f64> {
+    crate::project_helpers::training_points(banked).to_vec()
+}
+
+#[wasm_bindgen(js_name = projectTerms)]
+pub fn project_terms_wasm() -> Vec<f64> {
+    use crate::project_helpers::*;
+    vec![WORK_ENERGY, WORK_HOURS, TICKS_PER_HOUR, TRAIN_ENERGY, TRAIN_COST]
+}
