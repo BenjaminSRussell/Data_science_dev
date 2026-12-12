@@ -2024,3 +2024,8 @@ pub fn heat_display_wasm(heat: f64) -> f64 {
 pub fn credit_available_formula(reputation: f64, credit_score: f64, loan: f64) -> f64 {
     crate::bank_credit::available_credit(reputation, credit_score, loan)
 }
+
+#[wasm_bindgen(js_name = stagePercent)]
+pub fn stage_percent_wasm(progress: f64, max_progress: f64) -> f64 {
+    crate::stage_percent::stage_percent(progress, max_progress)
+}
