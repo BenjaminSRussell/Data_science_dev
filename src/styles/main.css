@@ -2430,6 +2430,8 @@ html.quality-no-animations *::after {
 .university-courses .location-actions-label {
     flex-basis: 100%;
     font-weight: 600;
+}
+
 /* Gameplay settings. Classes are only present when a toggle leaves its default (#2276). */
 .gameplay-settings-heading {
     margin: var(--space-3) 0 var(--space-2);
@@ -2484,4 +2486,14 @@ html.gp-no-details #menu-particles-canvas {
 html.gp-smooth canvas,
 html.gp-smooth img {
     image-rendering: auto;
+}
+
+/* Touch screens (any width, including tablets): the header's grey buttons were 21px tall,
+   far below the 44px touch target, so the inbox, map, bank, options, sound, theme and radio
+   buttons were hard to tap. Only coarse pointers get the larger target. */
+@media (pointer: coarse) {
+    #top-bar .top-bar-right .btn-grey {
+        min-height: 44px;
+        min-width: 44px;
+    }
 }
