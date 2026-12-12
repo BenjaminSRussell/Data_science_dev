@@ -156,3 +156,39 @@ test('the ported C++ core API works in the browser', async ({ page }) => {
     expect(r.score).toBeGreaterThanOrEqual(85);
     expect(r.stars).toBeGreaterThanOrEqual(4);
 });
+
+test('chart grading and pay run through the Rust/WASM economy rules', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+    await page.evaluate(async () => { await window.game.startNewGame(); });
+    await page.waitForFunction(() => window.game.gameState?.economySystem, null, { timeout: 30_000 });
+    const r = await page.evaluate(() => {
+        const gs = window.game.gameState;
+        const eco = gs.economySystem;
+        const before = { totalRatings: gs.totalRatings || 0, ratingSum: gs.ratingSum || 0 };
+        const task = {
+            name: 'Quarterly sales review', difficulty: 2, potentialReward: 200, timeLimit: 0,
+            optimalChartTypes: ['bar'], template: { dataType: 'quarterly_sales' }, boss: { strictness: 1 }
+        };
+        const good = eco.evaluateChart(task, { type: 'bar', title: 'Q3 sales', showLegend: true, showGrid: true });
+        const bad = eco.evaluateChart(task, { type: 'pie', title: '', showLegend: false, showGrid: false });
+        const topTier = eco.constructor.topTierAccuracy(
+            { name: 'Customer churn', optimalChartTypes: ['pie'] },
+            { type: 'pie', title: 'Churn by region', showDataLabels: true, showLegend: true });
+        return {
+            good, bad, topTier,
+            tax: eco.calculateTax(2000),
+            daily: eco.getDailyExpenses(),
+            ratingsAdded: (gs.totalRatings || 0) - before.totalRatings,
+            sumAdded: (gs.ratingSum || 0) - before.ratingSum
+        };
+    });
+    expect(r.good.stars).toBeGreaterThanOrEqual(4);
+    expect(r.good.moneyEarned).toBeGreaterThanOrEqual(200);
+    expect(r.bad.stars).toBeLessThan(r.good.stars);
+    expect(r.ratingsAdded).toBe(2);
+    expect(r.sumAdded).toBe(r.good.stars + r.bad.stars);
+    expect(r.topTier).toEqual({ score: 100, breakdown: { chartType: 40, readingAid: 20, title: 25, legend: 15 } });
+    expect(r.tax).toBe(292);
+    expect(r.daily).toBeGreaterThanOrEqual(20);
+});

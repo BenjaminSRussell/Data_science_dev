@@ -8,6 +8,7 @@ pub mod bank;
 pub mod data_format;
 pub mod data_generator;
 pub mod economy;
+pub mod economy_system;
 pub mod game_state;
 pub mod js_math;
 pub mod scorer;
