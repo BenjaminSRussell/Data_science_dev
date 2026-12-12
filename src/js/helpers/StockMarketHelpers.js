@@ -384,7 +384,7 @@ export function handleArrest(game, reason) {
 
     game.gameState.jailSentence = sentence;
     game.screenManager.showScreen('screen-jail');
-    document.getElementById('jail-time-left').textContent = `${game.gameState.jailSentence} days`;
+    document.getElementById('jail-time-left').textContent = `${game.gameState.jailSentence} ${game.gameState.jailSentence === 1 ? "day" : "days"}`;
     game.uiUpdater?.updateHeatMeter?.();
 
     // An arrest halves reputation; a lawyer softens the hit. This used to be
@@ -419,7 +419,7 @@ export function handleServeJailTime(game) {
     game.handleTimeAdvance(6);
     game.gameState.jailSentence--;
     game.gameState.crimeSystem?.serveJailDay?.();
-    document.getElementById('jail-time-left').textContent = `${game.gameState.jailSentence} days`;
+    document.getElementById('jail-time-left').textContent = `${game.gameState.jailSentence} ${game.gameState.jailSentence === 1 ? "day" : "days"}`;
 
     if (game.gameState.jailSentence <= 0) {
         game.showToast("You served your time.", 'info');
@@ -453,7 +453,7 @@ export function handleBribeGuard(game) {
     } else {
         game.gameState.jailSentence += 7;
         game.showToast("Bribe failed! Sentence extended.", 'error');
-        document.getElementById('jail-time-left').textContent = `${game.gameState.jailSentence} days`;
+        document.getElementById('jail-time-left').textContent = `${game.gameState.jailSentence} ${game.gameState.jailSentence === 1 ? "day" : "days"}`;
     }
     game.uiUpdater.updateAllUI();
 }
