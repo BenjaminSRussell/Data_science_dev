@@ -676,3 +676,20 @@ test('ValidationUtils number predicates run through the Rust/WASM utils rules', 
     expect(r).toEqual([true, false, true, true, false]);
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('contract payout sums base, met bonuses and early bonus through the Rust/WASM rules', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        const p = core.contractPayout(100, new Float64Array([0.5, 1]), new Uint8Array([1, 0]), 10);
+        return { total: p.total, amounts: Array.from(p.bonusAmounts) };
+    });
+    expect(r.total).toBe(160);
+    expect(r.amounts).toEqual([50, 0]);
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});
