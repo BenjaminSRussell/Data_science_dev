@@ -10,7 +10,7 @@ import {
     contractWorkStep, contractWorkFinished, contractCompletionPercent,
     contractDaysEarly, contractEarlyBonus, contractReputationReward,
     contractNotBelow, contractMeets, contractPerfectQuality, contractAcceptDeadline,
-    contractMultiplierInRange, contractBonusAmount
+    contractMultiplierInRange, contractPayout
 } from '../../wasm/core.js';
 
 /**
@@ -640,28 +640,38 @@ export class ContractSystem {
         // that already included earlier bonuses (#1622)
         const basePay = Number(contract.basePay) || 0;
         let pay = basePay;
-        let bonuses = [];
+        const multipliers = [];
+        const met = [];
+        const metTypes = [];
         const context = { quality: options.quality };
         
         // Check bonus conditions
         (contract.bonusConditions || []).forEach(condition => {
             const multiplier = ContractSystem.validMultiplier(condition?.multiplier);
             if (multiplier === null) return; // malformed: ignore, never NaN (#1625)
-            if (this.checkBonusCondition(condition, context)) {
-                const bonus = contractBonusAmount(basePay, multiplier);
-                pay += bonus;
-                bonuses.push({ type: condition.type, amount: bonus });
-            }
+            multipliers.push(multiplier);
+            met.push(this.checkBonusCondition(condition, context) ? 1 : 0);
+            metTypes.push(condition.type);
         });
         
         // Early completion bonus, in in-game days (#2113). Old saves with only a
         // wall-clock deadline get no early bonus rather than a real-time one.
+        let earlyBonus = 0;
+        let hasEarly = false;
         const daysEarly = contractDaysEarly(Number(contract.deadlineDay), this.getCurrentDay());
         if (daysEarly > 0 && required > 0) {
-            const earlyBonus = contractEarlyBonus(basePay, daysEarly, required);
-            pay += earlyBonus;
-            bonuses.push({ type: 'early_completion', amount: earlyBonus });
+            earlyBonus = contractEarlyBonus(basePay, daysEarly, required);
+            hasEarly = true;
         }
+
+        // Rust sums basePay, the met bonuses in order, then the early bonus
+        const payout = contractPayout(basePay, new Float64Array(multipliers), new Uint8Array(met), earlyBonus);
+        pay = payout.total;
+        const bonuses = [];
+        metTypes.forEach((type, i) => {
+            if (met[i]) bonuses.push({ type, amount: payout.bonusAmounts[i] });
+        });
+        if (hasEarly) bonuses.push({ type: 'early_completion', amount: earlyBonus });
         
         // Move to completed
         this.activeContracts = this.activeContracts.filter(c => c.id !== contractId);
