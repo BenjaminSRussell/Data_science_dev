@@ -1528,3 +1528,18 @@ test('Stock event day pick runs through the Rust/WASM rule', async ({ page }) =>
     expect(r).toEqual({ start: 0, half: 182, last: 364 });
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('Paper gain rounding runs through the Rust/WASM rule', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return { gain: core.crimePaperGain(10, 12.5, 4), loss: core.crimePaperGain(20, 15, 2), cents: core.crimePaperGain(1, 1.0051, 1) };
+    });
+    expect(r).toEqual({ gain: 10, loss: -10, cents: 0.01 });
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});

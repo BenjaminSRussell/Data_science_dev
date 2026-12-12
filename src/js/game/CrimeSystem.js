@@ -7,7 +7,8 @@
  */
 import {
     crimeSpec, crimeConstants, crimeSituationalRisk, crimeRisk, crimeRollFails, crimeTriggerInvestigation,
-    crimeRecordArrest, crimeAddHeat, crimeHeatEvents, crimeDecayHeat, crimeProcessDay, crimeAfter, crimeRatholeHide
+    crimeRecordArrest, crimeAddHeat, crimeHeatEvents, crimeDecayHeat, crimeProcessDay, crimeAfter, crimeRatholeHide,
+    crimePaperGain
 } from '../wasm/core.js';
 
 const [FABRICATE_MONEY, FABRICATE_REPUTATION, RATHOLE_SAVING] = crimeConstants();
@@ -123,7 +124,7 @@ export class CrimeSystem {
         market.manipulateStock(stockId, type, magnitude);
         const owned = market.portfolio?.getQuantity?.(stockId) || 0;
         if (!stock || !owned) return 0;
-        return Math.round((stock.price - before) * owned * 100) / 100;
+        return crimePaperGain(Number(before), Number(stock.price), Number(owned));
     }
 
     executeRathole(amount, risk, luck, focus) {
