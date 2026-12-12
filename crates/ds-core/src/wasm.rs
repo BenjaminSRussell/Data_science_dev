@@ -1561,3 +1561,13 @@ pub fn contract_perfect_quality(quality: f64, bar: f64) -> bool {
 pub fn contract_accept_deadline(accepted_day: f64, time_required: f64) -> f64 {
     contract::acceptance_deadline(accepted_day, time_required)
 }
+
+#[wasm_bindgen(js_name = projectReputationChange)]
+pub fn project_reputation_change(difficulty: f64, ethics: f64) -> f64 {
+    project::reputation_change(difficulty, ethics)
+}
+
+#[wasm_bindgen(js_name = projectDataPoints)]
+pub fn project_data_points(difficulty: f64, stage_count: f64) -> f64 {
+    project::data_points(difficulty, stage_count)
+}
