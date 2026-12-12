@@ -19,6 +19,12 @@ pub fn quality_cap(quality: f64) -> f64 {
     crate::js_math::min(1.0, quality)
 }
 
+/// Days left before a project can be repeated: max(0, last_day + cooldown - today)
+/// (IDESystem.getCooldownRemaining). The caller handles a missing or non-finite day.
+pub fn cooldown_remaining(last_day: f64, cooldown: f64, today: f64) -> f64 {
+    crate::js_math::max(0.0, last_day + cooldown - today)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -33,6 +39,12 @@ mod tests {
     fn xp_splits_the_pool_across_skills() {
         assert_eq!(xp_per_skill(3.0, 0.8, 2.0), 12.0);
         assert_eq!(xp_per_skill(3.0, 0.8, 3.0), 8.0);
+    }
+
+    #[test]
+    fn cooldown_counts_down_to_zero() {
+        assert_eq!(cooldown_remaining(10.0, 7.0, 12.0), 5.0);
+        assert_eq!(cooldown_remaining(10.0, 7.0, 30.0), 0.0);
     }
 
     #[test]
