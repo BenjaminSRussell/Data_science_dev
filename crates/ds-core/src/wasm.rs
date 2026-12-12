@@ -2014,3 +2014,8 @@ pub fn player_age_wasm(start_age: f64, days: f64) -> f64 {
 pub fn gift_gain_rounded(gain: f64) -> f64 {
     crate::gift_gain::round_tenth(gain)
 }
+
+#[wasm_bindgen(js_name = heatDisplay)]
+pub fn heat_display_wasm(heat: f64) -> f64 {
+    crate::heat_meter::heat_display(heat)
+}

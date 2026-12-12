@@ -1708,3 +1708,18 @@ test('Gift gain rounding runs through the Rust/WASM rule', async ({ page }) => {
     expect(r).toEqual({ quarter: 2.3, negative: -1, whole: 3 });
     expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
 });
+
+test('Heat meter clamp runs through the Rust/WASM rule', async ({ page }) => {
+    const pageErrors = [];
+    page.on('pageerror', e => pageErrors.push(e.message));
+
+    await page.goto('/');
+    await page.waitForFunction(() => window.game && window.game.taskSystem, null, { timeout: 30_000 });
+
+    const r = await page.evaluate(() => {
+        const core = window.__DS_CORE__;
+        return { floored: core.heatDisplay(42.9), low: core.heatDisplay(-3), high: core.heatDisplay(250) };
+    });
+    expect(r).toEqual({ floored: 42, low: 0, high: 100 });
+    expect(pageErrors.filter(m => /wasm|ds_core|RuntimeError/i.test(m))).toEqual([]);
+});
