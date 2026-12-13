@@ -5,6 +5,7 @@
  */
 
 import { WORLD_GRID_SIZE } from '../config/mapGrid.js';
+import { positioningIsGrid } from '../wasm/core.js';
 
 export class PositioningHelper {
     /**
@@ -18,9 +19,9 @@ export class PositioningHelper {
      */
     static detectCoordinateSystem(position, gridSize = WORLD_GRID_SIZE) {
         const { x, y } = position || {};
-        if (Number.isFinite(x) && Number.isFinite(y) && x <= gridSize && y <= gridSize) {
-            return 'grid';
-        }
-        return 'pixel';
+        // Rust/WASM rule (crates/ds-core/src/positioning.rs). Non-numbers go in as NaN, which
+        // Number.isFinite rejects in the original; gridSize is only coerced when it is compared.
+        if (!Number.isFinite(x) || !Number.isFinite(y)) return 'pixel';
+        return positioningIsGrid(x, y, Number(gridSize)) ? 'grid' : 'pixel';
     }
 }
