@@ -2060,6 +2060,8 @@ pub fn zone_point_in_bounds_wasm(x: f64, y: f64, min_x: f64, max_x: f64, min_y: 
     crate::zone_bounds::point_in_bounds(x, y, min_x, max_x, min_y, max_y)
 }
 
+// Flat f64 arguments mirror the JS call site in MapZoneSystem.getZonesInRect; wasm-bindgen has no cheap struct arg.
+#[allow(clippy::too_many_arguments)]
 #[wasm_bindgen(js_name = zoneRectsOverlap)]
 pub fn zone_rects_overlap_wasm(
     a_min_x: f64,
@@ -2071,7 +2073,21 @@ pub fn zone_rects_overlap_wasm(
     min_y: f64,
     max_y: f64,
 ) -> bool {
-    crate::zone_bounds::rects_overlap(a_min_x, a_max_x, a_min_y, a_max_y, min_x, max_x, min_y, max_y)
+    use crate::zone_bounds::{Bounds, rects_overlap};
+    rects_overlap(
+        Bounds {
+            min_x: a_min_x,
+            max_x: a_max_x,
+            min_y: a_min_y,
+            max_y: a_max_y,
+        },
+        Bounds {
+            min_x,
+            max_x,
+            min_y,
+            max_y,
+        },
+    )
 }
 
 #[wasm_bindgen(js_name = newsWeekIndex)]
@@ -2767,7 +2783,14 @@ pub fn map_mid_unlock_met_wasm(days: f64, reputation: f64, req_days: f64, req_re
 }
 
 #[wasm_bindgen(js_name = mapEndUnlockMet)]
-pub fn map_end_unlock_met_wasm(days: f64, reputation: f64, money: f64, req_days: f64, req_reputation: f64, req_money: f64) -> bool {
+pub fn map_end_unlock_met_wasm(
+    days: f64,
+    reputation: f64,
+    money: f64,
+    req_days: f64,
+    req_reputation: f64,
+    req_money: f64,
+) -> bool {
     crate::map_unlocks::end_unlock_met(days, reputation, money, req_days, req_reputation, req_money)
 }
 

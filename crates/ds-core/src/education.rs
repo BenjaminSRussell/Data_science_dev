@@ -318,7 +318,8 @@ pub fn required_correct(total: f64) -> f64 {
 /// Exam percentage as finishExam shows it: Math.round((score / total) * 100), or 0 for an empty exam.
 /// Math.round rounds halves up, so the result is `floor(x)` plus one when the fraction is at least 0.5.
 pub fn exam_percent(score: f64, total: f64) -> f64 {
-    if !(total > 0.0) {
+    // Same as `!(total > 0.0)`: NaN totals take the empty-exam branch.
+    if total.is_nan() || total <= 0.0 {
         return 0.0;
     }
     let x = (score / total) * 100.0;

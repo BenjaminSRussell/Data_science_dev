@@ -2,21 +2,25 @@
 //! test on numbers the game already has, and getNextBeat orders pending beats by a small rank.
 //! JS keeps the state reads, the `||` defaults, the storyline lookup and the beat catalogue.
 
+use std::cmp::Ordering;
+
 /// `rank_increase` trigger: both bounds apply when set (#1971). With neither bound set the beat
 /// never triggers; `from` needs the rank strictly above it, `to` needs it at or above.
 pub fn rank_increase_met(current: f64, from: Option<f64>, to: Option<f64>) -> bool {
     if from.is_none() && to.is_none() {
         return false;
     }
-    if let Some(f) = from {
-        if !(current > f) {
-            return false;
-        }
+    // partial_cmp is None when either side is NaN, so NaN fails both bounds exactly as
+    // `!(current > f)` and `!(current >= t)` did.
+    if let Some(f) = from
+        && current.partial_cmp(&f) != Some(Ordering::Greater)
+    {
+        return false;
     }
-    if let Some(t) = to {
-        if !(current >= t) {
-            return false;
-        }
+    if let Some(t) = to
+        && !matches!(current.partial_cmp(&t), Some(Ordering::Greater | Ordering::Equal))
+    {
+        return false;
     }
     true
 }

@@ -7,24 +7,32 @@ pub fn point_in_bounds(x: f64, y: f64, min_x: f64, max_x: f64, min_y: f64, max_y
     x >= min_x && x <= max_x && y >= min_y && y <= max_y
 }
 
-/// Whether the inclusive rectangles [a_min_x..a_max_x] x [a_min_y..a_max_y] and
-/// [min_x..max_x] x [min_y..max_y] overlap. Written as the negated JS test.
-pub fn rects_overlap(
-    a_min_x: f64,
-    a_max_x: f64,
-    a_min_y: f64,
-    a_max_y: f64,
-    min_x: f64,
-    max_x: f64,
-    min_y: f64,
-    max_y: f64,
-) -> bool {
-    !(a_max_x < min_x || a_min_x > max_x || a_max_y < min_y || a_min_y > max_y)
+/// Inclusive grid-cell bounds [min_x..max_x] x [min_y..max_y].
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Bounds {
+    pub min_x: f64,
+    pub max_x: f64,
+    pub min_y: f64,
+    pub max_y: f64,
+}
+
+/// Whether the inclusive rectangles `a` and `b` overlap. Written as the negated JS test.
+pub fn rects_overlap(a: Bounds, b: Bounds) -> bool {
+    !(a.max_x < b.min_x || a.min_x > b.max_x || a.max_y < b.min_y || a.min_y > b.max_y)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn b(min_x: f64, max_x: f64, min_y: f64, max_y: f64) -> Bounds {
+        Bounds {
+            min_x,
+            max_x,
+            min_y,
+            max_y,
+        }
+    }
 
     #[test]
     fn point_inside_and_on_edges() {
@@ -41,12 +49,12 @@ mod tests {
 
     #[test]
     fn touching_rectangles_overlap_and_apart_do_not() {
-        assert!(rects_overlap(0.0, 4.0, 0.0, 4.0, 4.0, 8.0, 0.0, 4.0));
-        assert!(!rects_overlap(0.0, 3.0, 0.0, 4.0, 4.0, 8.0, 0.0, 4.0));
+        assert!(rects_overlap(b(0.0, 4.0, 0.0, 4.0), b(4.0, 8.0, 0.0, 4.0)));
+        assert!(!rects_overlap(b(0.0, 3.0, 0.0, 4.0), b(4.0, 8.0, 0.0, 4.0)));
     }
 
     #[test]
     fn nan_rectangle_is_not_excluded() {
-        assert!(rects_overlap(f64::NAN, f64::NAN, 0.0, 4.0, 0.0, 4.0, 0.0, 4.0));
+        assert!(rects_overlap(b(f64::NAN, f64::NAN, 0.0, 4.0), b(0.0, 4.0, 0.0, 4.0)));
     }
 }
