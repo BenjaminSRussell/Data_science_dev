@@ -9,7 +9,14 @@ pub fn mid_unlock_met(days: f64, reputation: f64, req_days: f64, req_reputation:
 }
 
 /// `checkMapUnlocks`, end-game: days, reputation and money.
-pub fn end_unlock_met(days: f64, reputation: f64, money: f64, req_days: f64, req_reputation: f64, req_money: f64) -> bool {
+pub fn end_unlock_met(
+    days: f64,
+    reputation: f64,
+    money: f64,
+    req_days: f64,
+    req_reputation: f64,
+    req_money: f64,
+) -> bool {
     days >= req_days && reputation >= req_reputation && money >= req_money
 }
 

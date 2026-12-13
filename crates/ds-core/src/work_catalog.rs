@@ -28,7 +28,8 @@ pub fn experience_total(total: f64) -> f64 {
 /// share, plus one point for each of the first `remainder` skills.
 pub fn experience_share(total: f64, count: f64, index: f64) -> f64 {
     let amount = experience_total(total);
-    if !(count > 0.0) || !(amount > 0.0) {
+    // Same as `!(count > 0.0) || !(amount > 0.0)`: NaN in either returns 0.
+    if count.is_nan() || count <= 0.0 || amount.is_nan() || amount <= 0.0 {
         return 0.0;
     }
     let per = (amount / count).floor();
