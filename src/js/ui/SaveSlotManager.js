@@ -475,6 +475,8 @@ export class SaveSlotManager {
 
         const lastPlayedText = formatLastPlayed(lastPlayed);
 
+        // Every save-derived value is escaped: imported save files are untrusted
+        // and their state fields are not type-checked on import.
         return `
             <div class="slot-item-content">
                 <div class="slot-item-header">
@@ -483,15 +485,15 @@ export class SaveSlotManager {
                 </div>
                 <div class="slot-item-title">${escapeHTML(slotName)}</div>
                 <div class="slot-item-stats">
-                    <span>$${money.toLocaleString()}</span>
+                    <span>$${escapeHTML(money.toLocaleString())}</span>
                     <span>•</span>
-                    <span>${reputation} Rep</span>
+                    <span>${escapeHTML(reputation)} Rep</span>
                     <span>•</span>
-                    <span>Day ${daysPlayed}</span>
+                    <span>Day ${escapeHTML(daysPlayed)}</span>
                 </div>
                 <div class="slot-item-footer">
                     <span class="slot-item-last-played">${escapeHTML(lastPlayedText)}</span>
-                    <span class="slot-item-completion" title="Career completion">${completion}% complete</span>
+                    <span class="slot-item-completion" title="Career completion">${escapeHTML(completion)}% complete</span>
                 </div>
             </div>
         `;
