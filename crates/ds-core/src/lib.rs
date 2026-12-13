@@ -66,6 +66,7 @@ pub mod npc_choice;
 pub mod npc_gift;
 pub mod npc_greetings;
 pub mod npc_history;
+pub mod npc_image;
 pub mod npc_payouts;
 pub mod npc_relationship;
 pub mod npc_unlock;

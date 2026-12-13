@@ -5,6 +5,7 @@
  */
 
 import { isAssetMissing } from '../assets/MissingAssetBlocklist.js';
+import { npcImageVariant, npcPlaceholderColor } from '../wasm/core.js';
 
 // Base path for NPC images
 const NPC_IMAGE_BASE = '/assets/npcs/';
@@ -55,9 +56,7 @@ function generateSVGPlaceholder(npc) {
     ).slice(0, 2).join('').toUpperCase()
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     // Deterministic color
-    const colors = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#6366f1'];
-    const hash = simpleHash(npc.name);
-    const color = colors[hash % colors.length];
+    const color = npcPlaceholderColor(codeUnits(npc.name));
 
     // Simple SVG data URI
     const svg = `
@@ -75,8 +74,6 @@ function generateSVGPlaceholder(npc) {
  * Uses a deterministic hash to ensure consistency
  */
 function generateImagePath(npc) {
-    // Create a hash from NPC properties
-    const hash = simpleHash(npc.id + npc.type + npc.personality);
 
     // Map to image category based on type
     const typeMap = {
@@ -94,26 +91,22 @@ function generateImagePath(npc) {
 
     const category = typeMap[npc.type] || 'friend';
 
-    // Use hash to select variant (0-9)
-    const variant = hash % 10;
+    // Deterministic variant (0-9) from a hash of the NPC's properties (Rust/WASM)
+    const variant = npcImageVariant(codeUnits(npc.id + npc.type + npc.personality));
 
     // Format: /assets/npcs/{category}_{variant}.png
     return NPC_IMAGE_BASE + `${category}_${variant}.png`;
 }
 
 /**
- * Simple hash function for deterministic image selection
+ * The UTF-16 code units of a string, for the Rust hash (crates/ds-core/src/npc_image.rs).
+ * Names and ids can be missing; they hash as empty strings instead of throwing.
  */
-function simpleHash(str) {
-    // Names and ids can be missing; hash them as empty strings instead of throwing
+function codeUnits(str) {
     str = String(str ?? '');
-    let hash = 0;
-    for (let i = 0; i < str.length; i++) {
-        const char = str.charCodeAt(i);
-        hash = ((hash << 5) - hash) + char;
-        hash = hash & hash; // Convert to 32bit integer
-    }
-    return Math.abs(hash);
+    const units = new Uint16Array(str.length);
+    for (let i = 0; i < str.length; i++) units[i] = str.charCodeAt(i);
+    return units;
 }
 
 
