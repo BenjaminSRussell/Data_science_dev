@@ -1,11 +1,23 @@
+"""Build _ASSET_WORKBENCH/<Category>/ from the asset manifest.
+
+Run from the repo root. Each `## N. Category (` header becomes a folder; each
+table row `| Preview | Name | Path | Status | ...` copies its source file there
+(EXISTS/PENDING) or the TODO placeholder (MISSING, or a source that is not on
+disk). Paths in the manifest are repo-root relative.
+"""
 import os
 import re
 import shutil
-import markdown
+from collections import Counter
 
-# Constants
-ASSET_MANIFEST_PATH = "_ASSET_WORKBENCH/ASSET_MANIFEST.md"
-WORKBENCH_DIR = "_ASSET_WORKBENCH/NPC_Images"
+# Config
+MANIFEST_PATH = '_ASSET_WORKBENCH/ASSET_MANIFEST.md'
+WORKBENCH_DIR = '_ASSET_WORKBENCH'
+TODO_PLACEHOLDER_SOURCE = 'downloaded_assets/ui/elements/generated_low_poly_star_0279.png'  # the star stands for "TODO"
+
+HEADER_RE = re.compile(r'^## \d+\. (.+) \(')
+PATH_RE = re.compile(r'`([^`]+)`')
+
 
 def sanitize_filename(filename):
     """Sanitize a name into a safe, predictable file-name stem.
@@ -21,57 +33,75 @@ def sanitize_filename(filename):
     text = text.strip('._')
     return text or 'unnamed'
 
+
+def _parse_rows(lines):
+    """Yield (category, name, source_path or None, status) for each table row."""
+    category = "Uncategorized"
+    for line in lines:
+        line = line.strip()
+        header = HEADER_RE.match(line)
+        if header:
+            category = header.group(1).replace(' ', '_')
+            yield category, None, None, None
+            continue
+        if not line.startswith('|') or '---' in line or 'Preview' in line:
+            continue
+        # | Preview | Name | Path | Status | ...  -> parts[0] is the empty cell before the first '|'
+        parts = [p.strip() for p in line.split('|')]
+        if len(parts) < 5:
+            continue
+        name = parts[2].replace('**', '')
+        path_match = PATH_RE.search(parts[3])
+        yield category, name, (path_match.group(1) if path_match else None), parts[4]
+
+
 def parse_manifest_and_create_workbench():
-    with open(ASSET_MANIFEST_PATH, 'r', encoding='utf-8') as file:
-        md_content = file.read()
+    os.makedirs(WORKBENCH_DIR, exist_ok=True)
 
-    # Parse the markdown table
-    html = markdown.markdown(md_content)
-    table_start = html.find('<table')
-    table_end = html.find('</table') + len('</table')
-    table_html = html[table_start:table_end]
-    
-    # Extract rows
-    rows = table_html.split('<tr>')
-    rows = [row for row in rows if '<td>' in row]  # Filter out header rows
+    print(f"Parsing {MANIFEST_PATH}...")
+    with open(MANIFEST_PATH, 'r', encoding='utf-8') as f:
+        rows = list(_parse_rows(f.readlines()))
 
-    # Create workbench directory if it doesn't exist
-    if not os.path.exists(WORKBENCH_DIR):
-        os.makedirs(WORKBENCH_DIR)
+    if not os.path.exists(TODO_PLACEHOLDER_SOURCE):
+        print(f"Warning: TODO source {TODO_PLACEHOLDER_SOURCE} not found. Creating a blank one.")
+        os.makedirs(os.path.dirname(TODO_PLACEHOLDER_SOURCE) or '.', exist_ok=True)
+        with open(TODO_PLACEHOLDER_SOURCE, 'wb') as f:
+            f.write(b'')
 
-    # Process each row
-    for row in rows:
-        cols = row.split('<td>')
-        cols = [col.strip() for col in cols if col.strip()]
+    # #541: several rows may reuse one source (a stand-in portrait). Naming the
+    # copy after the source alone made those rows overwrite each other, so a
+    # shared source is prefixed with the row's own name; unique sources keep
+    # their file name.
+    shared = Counter((c, s) for c, n, s, _ in rows if n is not None and s)
 
-        if len(cols) < 5:
-            continue  # Skip rows that don't have enough columns
+    for category, name, source_path, status in rows:
+        category_dir = os.path.join(WORKBENCH_DIR, category)
+        if name is None:
+            print(f"Processing Category: {category}")
+            os.makedirs(category_dir, exist_ok=True)
+            continue
+        os.makedirs(category_dir, exist_ok=True)
 
-        name = cols[0]
-        npc_name = cols[1]
-        source_path = cols[3]
-
-        # Sanitize and create destination path
-        if source_path.startswith('/'):
-            source_path = source_path[1:]
-        
-        # Check if source_path is a placeholder
-        if source_path == 'assets/characters/bosses/anderson.png' or \
-           source_path == 'assets/characters/bosses/chen.png' or \
-           source_path == 'assets/characters/bosses/johnson.png' or \
-           source_path == 'assets/characters/bosses/kim.png' or \
-           source_path == 'assets/characters/bosses/martinez.png' or \
-           source_path == 'assets/characters/bosses/williams.png':
-            # Incorporate the sanitized name into the filename
-            filename = f"{sanitize_filename(npc_name)}_{os.path.basename(source_path)}"
-        else:
+        if source_path:
             filename = os.path.basename(source_path)
-        
-        dest_path = os.path.join(WORKBENCH_DIR, filename)
-        
-        # Copy the file
-        real_source = os.path.join(os.path.dirname(ASSET_MANIFEST_PATH), source_path)
-        shutil.copy2(real_source, dest_path)
+            if shared[(category, source_path)] > 1:
+                filename = f"{sanitize_filename(name)}_{filename}"
+        else:
+            filename = f"{sanitize_filename(name)}.png"
+        dest_path = os.path.join(category_dir, filename)
+
+        if "EXISTS" in status or "PENDING" in status:
+            real_source = source_path.lstrip('/') if source_path else None
+            if real_source and os.path.exists(real_source):
+                shutil.copy2(real_source, dest_path)
+            else:
+                print(f"MISSING FILE FOR EXISTING ENTRY: {source_path}")
+                shutil.copy2(TODO_PLACEHOLDER_SOURCE, dest_path)
+        elif "MISSING" in status:
+            shutil.copy2(TODO_PLACEHOLDER_SOURCE, dest_path)
+
+    print(f"\nSuccess! Asset Workbench created at {WORKBENCH_DIR}")
+
 
 if __name__ == "__main__":
     parse_manifest_and_create_workbench()
