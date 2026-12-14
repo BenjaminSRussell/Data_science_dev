@@ -11,6 +11,7 @@ use wasm_bindgen::JsValue;
 pub mod ai_hardware;
 pub mod bosses;
 pub mod chart_types;
+pub mod comprehensive_tasks;
 pub mod dataset_catalog;
 pub mod deep_character_stories;
 pub mod ethics;
