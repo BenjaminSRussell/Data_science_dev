@@ -12,6 +12,9 @@
 import { createStore } from 'zustand/vanilla';
 import { persist } from 'zustand/middleware';
 import { RANKS } from '../data/ranks.js';
+// The clamps and the software multipliers are Rust/WASM (game_store.rs, rank_progress.rs).
+// JS keeps the store plumbing, persistence, lookups and argument coercion.
+import { rankProgress, storeSubtractMoney, storeNextRankIndex, storeSoftwareMultipliers } from '../wasm/core.js';
 
 /**
  * Derived values, recomputed as plain fields on every state change. They used
@@ -25,8 +28,10 @@ export function deriveState(state) {
     let progressToNextRank = 100;
     if (nextRank) {
         const span = nextRank.repRequired - currentRank.repRequired;
-        const progress = span > 0 ? ((state.reputation - currentRank.repRequired) / span) * 100 : 100;
-        progressToNextRank = Math.min(100, Math.max(0, progress));
+        // Unary + keeps the ToNumber of `reputation - repRequired` (a BigInt still throws)
+        progressToNextRank = span > 0
+            ? rankProgress(+state.reputation, +currentRank.repRequired, +nextRank.repRequired)
+            : 100;
     }
     const averageRating = state.totalRatings > 0
         ? (state.ratingSum / state.totalRatings).toFixed(1)
@@ -111,13 +116,14 @@ const storeConfig = (set, get) => ({
     // Actions
     setMoney: (amount) => set({ money: amount }),
     addMoney: (amount) => set((state) => ({ money: state.money + amount })),
-    subtractMoney: (amount) => set((state) => ({ money: Math.max(0, state.money - amount) })),
+    subtractMoney: (amount) => set((state) => ({ money: storeSubtractMoney(+state.money, +amount) })),
 
     setReputation: (amount) => set({ reputation: amount }),
     addReputation: (amount) => set((state) => ({ reputation: state.reputation + amount })),
 
     setRankIndex: (index) => set({ rankIndex: index }),
-    incrementRank: () => set((state) => ({ rankIndex: Math.min(state.rankIndex + 1, RANKS.length - 1) })),
+    // `rankIndex + 1` stays JS: a string index concatenates, as before
+    incrementRank: () => set((state) => ({ rankIndex: storeNextRankIndex(+(state.rankIndex + 1), RANKS.length - 1) })),
 
     setCurrentTask: (task) => set({ currentTask: task }),
     setCurrentLocation: (location) => set({ currentLocation: location }),
@@ -210,36 +216,15 @@ const storeConfig = (set, get) => ({
     // Get software quality multiplier
     getSoftwareQualityMultiplier: () => {
         const state = get();
-        const multipliers = {
-            visualClarity: 1.0,
-            dataAccuracy: 1.0,
-            chartAppropriateness: 1.0,
-            speedBonus: 0
-        };
-
-        if (state.purchasedItems.includes('soft_ide_pro')) {
-            multipliers.visualClarity += 0.05;
-            multipliers.dataAccuracy += 0.03;
-        }
-        if (state.purchasedItems.includes('soft_automl')) {
-            multipliers.speedBonus += 0.10;
-            multipliers.chartAppropriateness += 0.03;
-        }
-        if (state.purchasedItems.includes('soft_cloud_basic')) {
-            multipliers.dataAccuracy += 0.05;
-            multipliers.speedBonus += 0.05;
-        }
-        if (state.purchasedItems.includes('soft_enterprise_db')) {
-            multipliers.dataAccuracy += 0.08;
-            multipliers.chartAppropriateness += 0.02;
-        }
-        if (state.purchasedItems.includes('soft_neural_arch')) {
-            multipliers.visualClarity += 0.10;
-            multipliers.chartAppropriateness += 0.08;
-            multipliers.dataAccuracy += 0.05;
-        }
-
-        return multipliers;
+        const owns = (id) => state.purchasedItems.includes(id);
+        const [visualClarity, dataAccuracy, chartAppropriateness, speedBonus] = storeSoftwareMultipliers(
+            owns('soft_ide_pro'),
+            owns('soft_automl'),
+            owns('soft_cloud_basic'),
+            owns('soft_enterprise_db'),
+            owns('soft_neural_arch')
+        );
+        return { visualClarity, dataAccuracy, chartAppropriateness, speedBonus };
     },
 
     // Reset game state
