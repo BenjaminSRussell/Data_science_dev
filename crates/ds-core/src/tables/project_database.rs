@@ -130,7 +130,12 @@ pub const CONTRACTS: [Contract; 9] = [
                 site: Some("dynamic"),
                 ..stage(SCRAPING, "Data Collection", "Collect tweets mentioning $BTC.", 100)
             },
-            stage(CLEANING, "Remove Bot Spam", "Filter out tweets containing scam links.", 100),
+            stage(
+                CLEANING,
+                "Remove Bot Spam",
+                "Filter out tweets containing scam links.",
+                100,
+            ),
         ],
     },
     Contract {
@@ -153,11 +158,21 @@ pub const CONTRACTS: [Contract; 9] = [
         requires_library: None,
         stages: &[
             // Long task
-            stage(CLEANING, "Image Pre-processing", "Resize and normalize 50GB of images.", 200),
+            stage(
+                CLEANING,
+                "Image Pre-processing",
+                "Resize and normalize 50GB of images.",
+                200,
+            ),
             Stage {
                 // Entry-level CUDA; id must exist in HARDWARE_PARTS
                 hardware_req: Some("gpu_gtx1650"),
-                ..stage(MODELING, "Train CNN Model", "Train a Convolutional Neural Network.", 300)
+                ..stage(
+                    MODELING,
+                    "Train CNN Model",
+                    "Train a Convolutional Neural Network.",
+                    300,
+                )
             },
         ],
     },
@@ -179,7 +194,12 @@ pub const CONTRACTS: [Contract; 9] = [
                 "Remove PII (Personally Identifiable Information) to stay \"legal\".",
                 150,
             ),
-            stage(MODELING, "Train Risk Model", "xgboost model for default probability.", 250),
+            stage(
+                MODELING,
+                "Train Risk Model",
+                "xgboost model for default probability.",
+                250,
+            ),
         ],
     },
     Contract {
@@ -224,7 +244,12 @@ pub const CONTRACTS: [Contract; 9] = [
                     140,
                 )
             },
-            stage(CLEANING, "Normalize Product Rows", "Clean prices and drop empty listings.", 80),
+            stage(
+                CLEANING,
+                "Normalize Product Rows",
+                "Clean prices and drop empty listings.",
+                80,
+            ),
         ],
     },
     Contract {
@@ -239,7 +264,12 @@ pub const CONTRACTS: [Contract; 9] = [
         requirements: None,
         requires_library: Some("lib_sklearn"),
         stages: &[
-            stage(CLEANING, "Prepare Features", "Clean the training table before the fit.", 80),
+            stage(
+                CLEANING,
+                "Prepare Features",
+                "Clean the training table before the fit.",
+                80,
+            ),
             stage(MODELING, "Fit Regression", "Train a linear regression.", 120),
         ],
     },
@@ -272,7 +302,12 @@ pub const CONTRACTS: [Contract; 9] = [
         requires_library: None,
         stages: &[Stage {
             creative: Some(true),
-            ..stage(GAME_DEV, "Sketch the Toy", "Prototype a tiny interactive data toy.", 120)
+            ..stage(
+                GAME_DEV,
+                "Sketch the Toy",
+                "Prototype a tiny interactive data toy.",
+                120,
+            )
         }],
     },
     Contract {
