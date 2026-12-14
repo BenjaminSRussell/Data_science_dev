@@ -1165,7 +1165,11 @@ mod tests {
     #[test]
     fn counts_and_unique_ids() {
         assert_eq!(STORYLINE_CHARACTER_STORIES.0.len(), 26);
-        let reveals: usize = STORYLINE_CHARACTER_STORIES.0.iter().map(|(_, s)| s.story_reveals.len()).sum();
+        let reveals: usize = STORYLINE_CHARACTER_STORIES
+            .0
+            .iter()
+            .map(|(_, s)| s.story_reveals.len())
+            .sum();
         assert_eq!(reveals, 130);
         let mut ids: Vec<&str> = STORYLINE_CHARACTER_STORIES.0.iter().map(|(id, _)| *id).collect();
         ids.sort_unstable();
