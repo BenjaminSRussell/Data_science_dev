@@ -98,6 +98,7 @@ pub mod story_beats;
 pub mod storyline;
 pub mod task_difficulty;
 pub mod time;
+pub mod unified_map;
 pub mod visual_progression;
 mod wasm;
 pub mod weekly_news;
