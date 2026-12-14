@@ -4,7 +4,7 @@
  * Changes map appearance based on time
  */
 
-import { dayPhaseForSlot } from './TimeManager.js';
+import { dayNightLookForSlot } from '../wasm/core.js';
 
 export class DayNightCycle {
     constructor(gameState) {
@@ -13,6 +13,7 @@ export class DayNightCycle {
         this.currentTimeOfDay = null;
     }
 
+    // Kept for callers and tests; the lookup itself is Rust (day_night.rs)
     static PHASE_TO_LOOK = { morning: 'morning', afternoon: 'noon', evening: 'night', night: 'night' };
 
     /**
@@ -24,9 +25,8 @@ export class DayNightCycle {
         }
 
         // The map only themes three looks; fold the shared four-phase mapping
-        // from TimeManager.js into them (#924)
-        const phase = dayPhaseForSlot(this.gameState.timeManager?.timeSlot) ?? 'morning';
-        return DayNightCycle.PHASE_TO_LOOK[phase];
+        // from TimeManager.js into them (#924). Rust: day_night::look_for_slot
+        return dayNightLookForSlot(Number(this.gameState.timeManager?.timeSlot));
     }
 
     /**
