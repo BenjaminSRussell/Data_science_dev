@@ -14,11 +14,7 @@ pub fn weekly_pay(base: f64, freelance: bool, factor: f64) -> f64 {
     if base == 0.0 || base.is_nan() {
         return 0.0;
     }
-    if freelance {
-        js_math::round(base * factor)
-    } else {
-        base
-    }
+    if freelance { js_math::round(base * factor) } else { base }
 }
 
 /// Intro video volume from a finite sound volume: `Math.max(0, Math.min(1, vol))`.
