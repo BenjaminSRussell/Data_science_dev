@@ -1,7 +1,13 @@
 /**
  * Task brief: the comprehensive-task metadata (domain, tools, skills,
  * deliverable, real-world context) shown under the task description (#2430).
+ *
+ * The row markup and HTML escaping run in Rust/WASM (taskBriefRowsHtml,
+ * crates/ds-core/src/task_brief.rs). The row building below stays JS: it
+ * relies on `??` fallbacks, truthiness, Array.isArray and String() coercion.
  */
+
+import { taskBriefRowsHtml } from '../wasm/core.js';
 
 const escapeHtml = (value) => String(value)
     .replace(/&/g, '&amp;')
@@ -32,11 +38,21 @@ export function taskBriefRows(task) {
     return rows.filter(row => row.value);
 }
 
+// A lone UTF-16 surrogate would become U+FFFD on its way into Rust, so such
+// strings keep the JS escaping to stay byte-for-byte the same.
+const LONE_SURROGATE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
+
+const rowHtml = (label, value) =>
+    `<div class="task-brief-row"><span class="task-brief-label">${label}</span> ${escapeHtml(value)}</div>`;
+
 export function taskBriefHTML(task) {
-    return taskBriefRows(task)
-        .map(({ label, value }) =>
-            `<div class="task-brief-row"><span class="task-brief-label">${label}</span> ${escapeHtml(value)}</div>`)
-        .join('');
+    const rows = taskBriefRows(task);
+    const labels = rows.map(row => row.label);
+    const values = rows.map(row => String(row.value));
+    if (values.some(v => LONE_SURROGATE.test(v))) {
+        return labels.map((label, i) => rowHtml(label, values[i])).join('');
+    }
+    return taskBriefRowsHtml(labels, values);
 }
 
 /**
