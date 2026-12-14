@@ -44,6 +44,7 @@ pub mod hardware;
 pub mod heat_meter;
 pub mod housing;
 pub mod ide_payout;
+pub mod intro;
 pub mod issue_xp;
 pub mod jealousy;
 pub mod jobs;
