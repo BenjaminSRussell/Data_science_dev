@@ -51,6 +51,7 @@ pub mod js_math;
 pub mod legal_system;
 pub mod library;
 pub mod library_rank;
+pub mod location_background;
 pub mod location_detail;
 pub mod map_block;
 pub mod map_building;
