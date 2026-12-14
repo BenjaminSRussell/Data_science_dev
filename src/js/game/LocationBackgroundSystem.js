@@ -1,9 +1,16 @@
 /**
  * LocationBackgroundSystem.js
  * Dynamic backgrounds that change based on location and time
+ * The selection rules (type categories, housing and office variants, and the
+ * variant precedence per location) run in Rust
+ * (crates/ds-core/src/location_background.rs); the gradient table and the
+ * JS property lookups stay here.
  */
 
 import { dayPhaseForSlot } from './TimeManager.js';
+import {
+    locationBackgroundPlan, locationTypeCategory, locationHomeVariant, locationOfficeVariant
+} from '../wasm/core.js';
 
 import { isAssetMissing } from '../assets/MissingAssetBlocklist.js';
 
@@ -98,19 +105,21 @@ export class LocationBackgroundSystem {
             return this.getDefaultBackground();
         }
 
-        // Select specific background based on context
-        if (locationId === 'home') {
-            return this.getHomeBackground(playerState.housingLevel);
-        } else if (locationId === 'coffee_shop') {
-            return backgroundCategory[timeOfDay] || backgroundCategory.morning;
-        } else if (locationId === 'office') {
-            return this.getOfficeBackground(playerState.officeLevel);
-        } else if (locationId === 'downtown') {
-            const weather = this.getWeather();
-            return backgroundCategory[weather] || backgroundCategory[timeOfDay] || backgroundCategory.day;
-        } else {
-            return backgroundCategory[timeOfDay] || backgroundCategory.default || Object.values(backgroundCategory)[0];
+        // Select specific background based on context. Rust gives the variants
+        // to try in order (first truthy wins, the last is returned as is, like
+        // `a || b || c`); the lookups stay JS property reads
+        const plan = locationBackgroundPlan(typeof locationId === 'string' ? locationId : undefined);
+        let value;
+        for (const step of plan) {
+            if (step === '@housing') value = this.getHomeBackground(playerState.housingLevel);
+            else if (step === '@office') value = this.getOfficeBackground(playerState.officeLevel);
+            else if (step === '@time') value = backgroundCategory[timeOfDay];
+            else if (step === '@weather') value = backgroundCategory[this.getWeather()];
+            else if (step === '@first') value = Object.values(backgroundCategory)[0];
+            else value = backgroundCategory[step];
+            if (value) return value;
         }
+        return value;
     }
 
     /**
@@ -159,12 +168,8 @@ export class LocationBackgroundSystem {
      */
     getHomeBackground(housingLevel) {
         const backgrounds = this.backgrounds.home;
-        switch(housingLevel) {
-            case 'mansion': return backgrounds.mansion;
-            case 'house': return backgrounds.house;
-            case 'condo': return backgrounds.condo;
-            default: return backgrounds.apartment;
-        }
+        // Rust: location_background::home_variant (non-strings are the apartment)
+        return backgrounds[locationHomeVariant(typeof housingLevel === 'string' ? housingLevel : undefined)];
     }
 
     /**
@@ -172,33 +177,20 @@ export class LocationBackgroundSystem {
      */
     getOfficeBackground(officeLevel) {
         const backgrounds = this.backgrounds.office;
-        switch(officeLevel) {
-            case 'executive': return backgrounds.executive;
-            case 'large': return backgrounds.large;
-            case 'medium': return backgrounds.medium;
-            default: return backgrounds.small;
-        }
+        // Rust: location_background::office_variant (non-strings are small)
+        return backgrounds[locationOfficeVariant(typeof officeLevel === 'string' ? officeLevel : undefined)];
     }
 
     /**
      * Get background by location type
      */
     getBackgroundByType(type) {
-        const typeMap = {
-            'residence': this.backgrounds.home,
-            'work': this.backgrounds.office,
-            'social': this.backgrounds.coffee_shop,
-            'education': this.backgrounds.library,
-            'training': this.backgrounds.gym,
-            'shop': this.backgrounds.shop,
-            'finance': this.backgrounds.finance,
-            'government': this.backgrounds.government,
-            'shopping': this.backgrounds.shopping,
-            'business': this.backgrounds.downtown,
-            'elite': this.backgrounds.luxury_district,
-            'investment': this.backgrounds.investment
-        };
-        return typeMap[type];
+        // Rust: location_background::type_category. A type that is not one of
+        // its keys reads a plain object literal, as the old type map did, so
+        // prototype names such as 'constructor' behave as before
+        const key = typeof type === 'symbol' ? type : String(type);
+        const category = typeof key === 'string' ? locationTypeCategory(key) : undefined;
+        return category !== undefined ? this.backgrounds[category] : ({})[key];
     }
 
     /**
