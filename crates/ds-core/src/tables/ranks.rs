@@ -91,7 +91,9 @@ mod tests {
         for (i, r) in RANKS.iter().enumerate() {
             assert_eq!(r.id as usize, i + 1);
         }
-        assert!(RANKS.windows(2).all(|w| w[0].rep_required < w[1].rep_required));
+        for w in RANKS.windows(2) {
+            assert!(w[0].rep_required < w[1].rep_required);
+        }
     }
 
     #[test]

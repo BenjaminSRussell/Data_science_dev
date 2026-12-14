@@ -16,11 +16,36 @@ pub struct RelationshipStage {
 
 /// `RELATIONSHIP_STAGES`, lowest floor first.
 pub const RELATIONSHIP_STAGES: [RelationshipStage; 5] = [
-    RelationshipStage { tier: "stranger", label: "Stranger", min: 0, color: "#888" },
-    RelationshipStage { tier: "friendly", label: "Friendly", min: 20, color: "#4ecdc4" },
-    RelationshipStage { tier: "acquaintance", label: "Acquaintance", min: 40, color: "#6bcb77" },
-    RelationshipStage { tier: "friend", label: "Friend", min: 60, color: "#a855f7" },
-    RelationshipStage { tier: "close_friend", label: "Close Friend", min: 80, color: "#ffd93d" },
+    RelationshipStage {
+        tier: "stranger",
+        label: "Stranger",
+        min: 0,
+        color: "#888",
+    },
+    RelationshipStage {
+        tier: "friendly",
+        label: "Friendly",
+        min: 20,
+        color: "#4ecdc4",
+    },
+    RelationshipStage {
+        tier: "acquaintance",
+        label: "Acquaintance",
+        min: 40,
+        color: "#6bcb77",
+    },
+    RelationshipStage {
+        tier: "friend",
+        label: "Friend",
+        min: 60,
+        color: "#a855f7",
+    },
+    RelationshipStage {
+        tier: "close_friend",
+        label: "Close Friend",
+        min: 80,
+        color: "#ffd93d",
+    },
 ];
 
 /// `RELATIONSHIP_STAGES` as a plain (unfrozen) JS array; the JS module freezes it.
@@ -37,7 +62,9 @@ mod tests {
     fn five_stages_unique_tiers_rising_floors() {
         assert_eq!(RELATIONSHIP_STAGES.len(), 5);
         assert_eq!(RELATIONSHIP_STAGES[0].min, 0);
-        assert!(RELATIONSHIP_STAGES.windows(2).all(|w| w[0].min < w[1].min));
+        for w in RELATIONSHIP_STAGES.windows(2) {
+            assert!(w[0].min < w[1].min);
+        }
         for (i, a) in RELATIONSHIP_STAGES.iter().enumerate() {
             for b in &RELATIONSHIP_STAGES[i + 1..] {
                 assert_ne!(a.tier, b.tier);
@@ -48,6 +75,9 @@ mod tests {
     #[test]
     fn known_row() {
         let s = &RELATIONSHIP_STAGES[4];
-        assert_eq!((s.tier, s.label, s.min, s.color), ("close_friend", "Close Friend", 80, "#ffd93d"));
+        assert_eq!(
+            (s.tier, s.label, s.min, s.color),
+            ("close_friend", "Close Friend", 80, "#ffd93d")
+        );
     }
 }
