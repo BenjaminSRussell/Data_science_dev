@@ -151,7 +151,7 @@ use wasm_bindgen::prelude::*;
 /// Flat `[x0, y0, x1, y1, ...]` from a JS `Float64Array`-like value.
 fn pairs(v: &JsValue) -> Vec<(f64, f64)> {
     let flat = js_sys::Float64Array::new(v).to_vec();
-    flat.chunks_exact(2).map(|c| (c[0], c[1])).collect()
+    flat.as_chunks::<2>().0.iter().map(|&[x, y]| (x, y)).collect()
 }
 
 /// A* search. `neighbors(x, y)` returns a flat `Float64Array` of neighbour
