@@ -21,7 +21,7 @@ describe('mapZones.js tables built in Rust', () => {
     });
 
     it('ZONE_DEFINITIONS matches the original literal', () => {
-        expect(countLeaves(ref.ZONE_DEFINITIONS)).toBe(121);
+        expect(countLeaves(ref.ZONE_DEFINITIONS)).toBe(122);
         expect(live.ZONE_DEFINITIONS.length).toBeGreaterThan(0);
         expect(tableDiffs(live.ZONE_DEFINITIONS, ref.ZONE_DEFINITIONS)).toEqual([]);
     });

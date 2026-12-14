@@ -8,13 +8,13 @@ import * as live from '../../src/js/data/locations.js';
 import * as ref from './reference/locations.js';
 import { tableDiffs, countLeaves } from './tableParity.js';
 
-// Leaf counts of the original literals (non-vacuity guard).
+// Leaf counts of the original literals (non-vacuity guard; countLeaves also counts each array length).
 const LEAVES = {
-    OFFICE_LOCATIONS: 107,
-    TIME_OF_DAY: 44,
-    WEATHER_EFFECTS: 20,
-    DESK_ITEMS: 32,
-    OFFICE_EVENTS: 24
+    OFFICE_LOCATIONS: 118,
+    TIME_OF_DAY: 49,
+    WEATHER_EFFECTS: 21,
+    DESK_ITEMS: 33,
+    OFFICE_EVENTS: 25
 };
 
 describe('locations.js tables built in Rust', () => {
