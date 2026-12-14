@@ -2,7 +2,14 @@
  * MapNavigationSystem.js
  * Map navigation system with pathfinding using roads
  * Calculates travel time and shows visual path indicators
+ *
+ * The A* search, heuristic, step cost and travel-time rule run in Rust/WASM
+ * (crates/ds-core/src/map_navigation.rs). This class keeps the grid and road
+ * lookups (passed to the search as callbacks), the path cache and the pixel
+ * segments.
  */
+
+import { mapNavAStar, mapNavHeuristic, mapNavStepCost, mapNavTravelTime } from '../wasm/core.js';
 
 export class MapNavigationSystem {
     static OFF_ROAD_COST = 2;
@@ -33,63 +40,25 @@ export class MapNavigationSystem {
      * A* pathfinding algorithm
      */
     aStarPathfinding(startX, startY, endX, endY) {
-        const startH = this.heuristic(startX, startY, endX, endY);
-        const openSet = [{ x: startX, y: startY, g: 0, h: startH, f: startH, parent: null }];
-        const closedSet = new Set();
-        const openMap = new Map();
-        openMap.set(`${startX},${startY}`, openSet[0]);
-        
-        while (openSet.length > 0) {
-            // Get node with lowest f score
-            openSet.sort((a, b) => (a.f ?? (a.g + a.h)) - (b.f ?? (b.g + b.h)));
-            const current = openSet.shift();
-            openMap.delete(`${current.x},${current.y}`);
-            
-            // Check if reached goal
-            if (current.x === endX && current.y === endY) {
-                // Reconstruct path
-                const path = [];
-                let node = current;
-                while (node) {
-                    path.unshift({ x: node.x, y: node.y });
-                    node = node.parent;
-                }
-                return path;
-            }
-            
-            closedSet.add(`${current.x},${current.y}`);
-            
-            // Check neighbors
-            const neighbors = this.getNeighbors(current.x, current.y);
-            for (const neighbor of neighbors) {
-                const key = `${neighbor.x},${neighbor.y}`;
-                
-                if (closedSet.has(key)) continue;
-                
-                // Roads are cheaper than the road-side tiles the walker may
-                // also use, so equal-length routes prefer staying on road (#1943)
-                const g = current.g + this.stepCost(neighbor.x, neighbor.y);
-                const h = this.heuristic(neighbor.x, neighbor.y, endX, endY);
-                const f = g + h;
-                
-                const existing = openMap.get(key);
-                if (existing) {
-                    if (g < existing.g) {
-                        existing.g = g;
-                        existing.h = h;
-                        existing.f = f;
-                        existing.parent = current;
-                    }
-                } else {
-                    const newNode = { x: neighbor.x, y: neighbor.y, g, h, f, parent: current };
-                    openSet.push(newNode);
-                    openMap.set(key, newNode);
-                }
-            }
+        // Non-number coordinates make the JS keys and `x + dx` coerce
+        // (string concatenation); only plain numbers go to Rust.
+        if (typeof startX !== 'number' || typeof startY !== 'number' ||
+            typeof endX !== 'number' || typeof endY !== 'number') {
+            return legacyAStar(this, startX, startY, endX, endY);
         }
-        
-        // No path found
-        return [];
+        const flat = mapNavAStar(
+            startX, startY, endX, endY,
+            (x, y) => {
+                const neighbors = this.getNeighbors(x, y);
+                const out = new Float64Array(neighbors.length * 2);
+                neighbors.forEach((n, i) => { out[2 * i] = n.x; out[2 * i + 1] = n.y; });
+                return out;
+            },
+            (x, y) => this.stepCost(x, y)
+        );
+        const path = [];
+        for (let i = 0; i < flat.length; i += 2) path.push({ x: flat[i], y: flat[i + 1] });
+        return path;
     }
 
     /**
@@ -126,7 +95,7 @@ export class MapNavigationSystem {
      * The Manhattan heuristic stays admissible because every step costs >= 1.
      */
     stepCost(x, y) {
-        return this.roadSystem.isRoad(x, y) ? 1 : MapNavigationSystem.OFF_ROAD_COST;
+        return mapNavStepCost(!!this.roadSystem.isRoad(x, y));
     }
 
     /**
@@ -143,7 +112,7 @@ export class MapNavigationSystem {
      * Heuristic function (Manhattan distance)
      */
     heuristic(x1, y1, x2, y2) {
-        return Math.abs(x1 - x2) + Math.abs(y1 - y2);
+        return mapNavHeuristic(+x1, +y1, +x2, +y2);
     }
 
     /**
@@ -154,13 +123,8 @@ export class MapNavigationSystem {
         // A zero/negative/invalid speed would give Infinity or a negative time
         if (!(Number(vehicleSpeed) > 0)) vehicleSpeed = 1;
         
-        // Base time is path length
-        const baseTime = path.length;
-        
-        // Adjust for vehicle speed (higher speed = less time)
-        const adjustedTime = Math.max(1, Math.ceil(baseTime / vehicleSpeed));
-        
-        return adjustedTime;
+        // Path length over speed, rounded up, at least 1
+        return mapNavTravelTime(path.length, +vehicleSpeed);
     }
 
     /**
@@ -189,4 +153,52 @@ export class MapNavigationSystem {
     clearCache() {
         this.pathCache.clear();
     }
+}
+
+/**
+ * The original JS A* for non-number coordinates, whose keys and neighbour
+ * sums follow JS coercion that the Rust search does not model.
+ */
+function legacyAStar(nav, startX, startY, endX, endY) {
+    const startH = nav.heuristic(startX, startY, endX, endY);
+    const openSet = [{ x: startX, y: startY, g: 0, h: startH, f: startH, parent: null }];
+    const closedSet = new Set();
+    const openMap = new Map();
+    openMap.set(`${startX},${startY}`, openSet[0]);
+    while (openSet.length > 0) {
+        openSet.sort((a, b) => (a.f ?? (a.g + a.h)) - (b.f ?? (b.g + b.h)));
+        const current = openSet.shift();
+        openMap.delete(`${current.x},${current.y}`);
+        if (current.x === endX && current.y === endY) {
+            const path = [];
+            let node = current;
+            while (node) {
+                path.unshift({ x: node.x, y: node.y });
+                node = node.parent;
+            }
+            return path;
+        }
+        closedSet.add(`${current.x},${current.y}`);
+        for (const neighbor of nav.getNeighbors(current.x, current.y)) {
+            const key = `${neighbor.x},${neighbor.y}`;
+            if (closedSet.has(key)) continue;
+            const g = current.g + nav.stepCost(neighbor.x, neighbor.y);
+            const h = nav.heuristic(neighbor.x, neighbor.y, endX, endY);
+            const f = g + h;
+            const existing = openMap.get(key);
+            if (existing) {
+                if (g < existing.g) {
+                    existing.g = g;
+                    existing.h = h;
+                    existing.f = f;
+                    existing.parent = current;
+                }
+            } else {
+                const newNode = { x: neighbor.x, y: neighbor.y, g, h, f, parent: current };
+                openSet.push(newNode);
+                openMap.set(key, newNode);
+            }
+        }
+    }
+    return [];
 }
