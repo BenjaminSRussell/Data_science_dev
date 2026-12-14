@@ -32,7 +32,10 @@ const rawNumber = (r, scale) => oneOf(r, [
     () => r() * scale,
     () => 0, () => -0, () => NaN, () => undefined, () => null, () => Infinity, () => -Infinity,
     () => String(Math.floor(r() * scale)), () => 'lots', () => '', () => true, () => false,
-    () => ({ valueOf: () => Math.floor(r() * scale) }), () => [Math.floor(r() * scale)], () => [],
+    // valueOf returns a value fixed at creation: drawing from r() inside it would give the
+    // live and reference classes different numbers for the same object
+    () => { const v = Math.floor(r() * scale); return { valueOf: () => v }; },
+    () => [Math.floor(r() * scale)], () => [],
 ])();
 
 const VEHICLE_IDS = ['walking', 'bus_pass', 'used_car', 'sedan', 'sports_car', 'luxury_car', 'hovercraft'];
