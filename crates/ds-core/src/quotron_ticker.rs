@@ -21,11 +21,7 @@ pub fn change_percent(change_pct: f64) -> f64 {
 /// Scroll position after the wrap check: back to 0 once a full copy of the
 /// items (half of `scroll_width`) has scrolled past.
 pub fn wrap_scroll(position: f64, scroll_width: f64) -> f64 {
-    if position >= scroll_width / 2.0 {
-        0.0
-    } else {
-        position
-    }
+    if position >= scroll_width / 2.0 { 0.0 } else { position }
 }
 
 /// One animation step: advance by one pixel, then wrap.
