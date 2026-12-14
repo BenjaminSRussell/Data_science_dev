@@ -171,11 +171,7 @@ pub fn map_nav_a_star_js(
         start_y,
         end_x,
         end_y,
-        |x, y| {
-            neighbors
-                .call2(&JsValue::NULL, &x.into(), &y.into())
-                .map(|v| pairs(&v))
-        },
+        |x, y| neighbors.call2(&JsValue::NULL, &x.into(), &y.into()).map(|v| pairs(&v)),
         |x, y| {
             step_cost
                 .call2(&JsValue::NULL, &x.into(), &y.into())
@@ -206,13 +202,7 @@ mod tests {
     use std::convert::Infallible;
 
     /// A grid `w` x `h` with roads given as a set; walkable = road or beside one.
-    fn search(
-        roads: &[(i32, i32)],
-        w: i32,
-        h: i32,
-        start: (f64, f64),
-        end: (f64, f64),
-    ) -> Vec<(f64, f64)> {
+    fn search(roads: &[(i32, i32)], w: i32, h: i32, start: (f64, f64), end: (f64, f64)) -> Vec<(f64, f64)> {
         let road: HashSet<(i32, i32)> = roads.iter().copied().collect();
         let is_road = |x: f64, y: f64| road.contains(&(x as i32, y as i32));
         let neighbors = |x: f64, y: f64| -> Result<Vec<(f64, f64)>, Infallible> {
@@ -222,10 +212,8 @@ mod tests {
                 if nx < 0.0 || ny < 0.0 || nx >= w as f64 || ny >= h as f64 {
                     continue;
                 }
-                let adj = is_road(nx - 1.0, ny)
-                    || is_road(nx + 1.0, ny)
-                    || is_road(nx, ny - 1.0)
-                    || is_road(nx, ny + 1.0);
+                let adj =
+                    is_road(nx - 1.0, ny) || is_road(nx + 1.0, ny) || is_road(nx, ny - 1.0) || is_road(nx, ny + 1.0);
                 if is_road(nx, ny) || adj {
                     out.push((nx, ny));
                 }
@@ -296,8 +284,7 @@ mod tests {
 
     #[test]
     fn callback_error_stops_the_search() {
-        let r: Result<Vec<(f64, f64)>, &str> =
-            a_star(0.0, 0.0, 1.0, 0.0, |_, _| Err("boom"), |_, _| Ok(1.0));
+        let r: Result<Vec<(f64, f64)>, &str> = a_star(0.0, 0.0, 1.0, 0.0, |_, _| Err("boom"), |_, _| Ok(1.0));
         assert_eq!(r, Err("boom"));
     }
 }
