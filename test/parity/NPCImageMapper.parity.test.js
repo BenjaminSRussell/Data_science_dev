@@ -62,27 +62,46 @@ function npc(r) {
     return o;
 }
 
+// A lone surrogate in a placeholder's initials makes encodeURIComponent throw URIError, in
+// the original too (kept on purpose). Parity then means both throw the same error.
+function outcome(fn) {
+    try {
+        return fn();
+    } catch (e) {
+        return `throws ${e.name}: ${e.message}`;
+    }
+}
+
 describe('NPCImageMapper parity', () => {
     it('getNPCImage matches the frozen JS over seeded NPCs', () => {
         const r = prng(1765);
         let placeholders = 0;
         let generated = 0;
+        let throws = 0;
         for (let i = 0; i < 5000; i++) {
             const n = npc(r);
-            const want = refGetNPCImage(n);
-            expect(getNPCImage(n)).toBe(want);
-            if (want.startsWith('data:')) placeholders++;
+            const want = outcome(() => refGetNPCImage(n));
+            expect(outcome(() => getNPCImage(n))).toBe(want);
+            if (want.startsWith('throws')) throws++;
+            else if (want.startsWith('data:')) placeholders++;
             else if (/_[0-9]\.png$/.test(want)) generated++;
         }
         // Both Rust paths must be exercised: the hashed variant and the placeholder colour.
         expect(generated).toBeGreaterThan(500);
         expect(placeholders).toBeGreaterThan(500);
+        // The URIError path is rare (a surrogate must land on a word's first character).
+        expect(throws).toBeLessThan(placeholders);
     });
 
     it('getAllNPCImagePaths matches the frozen JS', () => {
         const r = prng(42);
         const npcs = Array.from({ length: 200 }, () => npc(r));
-        expect(getAllNPCImagePaths(npcs)).toEqual(refGetAllNPCImagePaths(npcs));
+        expect(outcome(() => getAllNPCImagePaths(npcs))).toEqual(outcome(() => refGetAllNPCImagePaths(npcs)));
+        // Without lone surrogates nothing throws, so the whole list is compared.
+        const clean = npcs.map((n) => (n && typeof n.name === 'string'
+            ? { ...n, name: n.name.replace(/[\uD800-\uDFFF]/g, '') } : n));
+        const want = refGetAllNPCImagePaths(clean);
+        expect(getAllNPCImagePaths(clean)).toEqual(want);
     });
 
     it('the real blocklist has no generated NPC path (why the mock above is needed)', async () => {
