@@ -4,7 +4,7 @@
  * Ensures elements are positioned as documented
  */
 
-import { PositioningHelper } from './PositioningHelper.js';
+import { positioningClassifyLocation, positioningFirstOccupants } from '../wasm/core.js';
 
 export class PositioningVerifier {
     constructor() {
@@ -34,23 +34,21 @@ export class PositioningVerifier {
                 return;
             }
 
-            // Detect coordinate system
-            const system = PositioningHelper.detectCoordinateSystem(pos, 30);
-            
-            if (system === 'grid') {
-                // Verify grid bounds
-                if (pos.x < 0 || pos.x >= 30 || pos.y < 0 || pos.y >= 30) {
-                    results.invalidCoordinates.push({
-                        id: location.id,
-                        position: pos,
-                        reason: 'Grid coordinates out of bounds (0-29)'
-                    });
-                } else {
-                    results.gridCoordinates.push({
-                        id: location.id,
-                        position: pos
-                    });
-                }
+            // Grid detection and the 0-29 bounds come from Rust/WASM
+            // (crates/ds-core/src/positioning.rs): 0 grid, 1 grid out of bounds, 2 not grid.
+            const num = (v) => (typeof v === 'number' ? v : NaN);
+            const cls = positioningClassifyLocation(num(pos.x), num(pos.y));
+            if (cls === 0) {
+                results.gridCoordinates.push({
+                    id: location.id,
+                    position: pos
+                });
+            } else if (cls === 1) {
+                results.invalidCoordinates.push({
+                    id: location.id,
+                    position: pos,
+                    reason: 'Grid coordinates out of bounds (0-29)'
+                });
             } else {
                 results.invalidCoordinates.push({
                     id: location.id,
@@ -60,19 +58,20 @@ export class PositioningVerifier {
             }
         });
 
-        // Check for conflicts (same grid cell)
-        const gridPositions = new Map();
-        results.gridCoordinates.forEach(loc => {
-            // Same grid cell, including sub-cell positions within it
-            const key = `${Math.floor(loc.position.x)},${Math.floor(loc.position.y)}`;
-            if (gridPositions.has(key)) {
+        // Conflicts: a later location in the same grid cell (Math.floor of x and y) as an
+        // earlier one. Rust returns each location's first occupant index, or -1.
+        const grid = results.gridCoordinates;
+        const firsts = positioningFirstOccupants(
+            Float64Array.from(grid, loc => loc.position.x),
+            Float64Array.from(grid, loc => loc.position.y)
+        );
+        grid.forEach((loc, i) => {
+            if (firsts[i] >= 0) {
                 results.conflicts.push({
-                    location1: gridPositions.get(key),
+                    location1: grid[firsts[i]].id,
                     location2: loc.id,
                     position: loc.position
                 });
-            } else {
-                gridPositions.set(key, loc.id);
             }
         });
 
