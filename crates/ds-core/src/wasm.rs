@@ -2833,19 +2833,3 @@ pub fn location_energy_cost_wasm(value: f64, fallback: f64) -> f64 {
 pub fn location_money_debit_wasm(feature_cost: f64, effect_money: f64) -> f64 {
     crate::location_detail::money_debit(feature_cost, effect_money)
 }
-
-#[wasm_bindgen(js_name = positioningIsGrid)]
-pub fn positioning_is_grid_wasm(x: f64, y: f64, grid_size: f64) -> bool {
-    crate::positioning::is_grid(x, y, grid_size)
-}
-
-/// 0 in-bounds grid, 1 grid out of bounds, 2 not grid.
-#[wasm_bindgen(js_name = positioningClassifyLocation)]
-pub fn positioning_classify_location_wasm(x: f64, y: f64) -> u8 {
-    crate::positioning::classify_location(x, y) as u8
-}
-
-#[wasm_bindgen(js_name = positioningFirstOccupants)]
-pub fn positioning_first_occupants_wasm(xs: &[f64], ys: &[f64]) -> Vec<i32> {
-    crate::positioning::first_occupants(xs, ys)
-}

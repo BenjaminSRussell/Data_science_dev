@@ -39,6 +39,20 @@ function position(r) {
     return { x: coord(r), y: coord(r) };
 }
 
+// verifyLocations: a few shared cells, so lists often put two locations in one cell
+// (whole and sub-cell values, -0 against 0) and the conflict search really runs.
+const HOT_CELLS = [[0, 0], [5, 7], [29, 29], [12, 3]];
+
+function locationPosition(r) {
+    if (r() < 0.35) {
+        const [cx, cy] = HOT_CELLS[Math.floor(r() * HOT_CELLS.length)];
+        const sub = () => (r() < 0.5 ? 0 : Math.round(r() * 99) / 100);
+        const x = cx === 0 && r() < 0.3 ? -0 : cx + sub();
+        return { x, y: cy + sub() };
+    }
+    return position(r);
+}
+
 const GRID_SIZES = [undefined, 30, 32, 10, 0, -1, NaN, '30', null, 29.5];
 
 describe('Positioning parity', () => {
@@ -60,12 +74,12 @@ describe('Positioning parity', () => {
         let conflicts = 0;
         for (let i = 0; i < 600; i++) {
             const n = Math.floor(r() * 40);
-            const locations = Array.from({ length: n }, (_, k) => ({ id: `loc-${k}`, position: position(r) }));
+            const locations = Array.from({ length: n }, (_, k) => ({ id: `loc-${k}`, position: locationPosition(r) }));
             const want = await ref.verifyLocations(locations);
             expect(await live.verifyLocations(locations)).toEqual(want);
             conflicts += want.conflicts.length;
         }
         // The seeded lists must exercise the conflict search, not only the classification.
-        expect(conflicts).toBeGreaterThan(100);
+        expect(conflicts).toBeGreaterThan(500);
     });
 });

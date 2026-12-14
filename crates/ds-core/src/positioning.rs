@@ -61,6 +61,24 @@ pub fn first_occupants(xs: &[f64], ys: &[f64]) -> Vec<i32> {
         .collect()
 }
 
+use wasm_bindgen::prelude::*;
+
+#[wasm_bindgen(js_name = positioningIsGrid)]
+pub fn positioning_is_grid_wasm(x: f64, y: f64, grid_size: f64) -> bool {
+    is_grid(x, y, grid_size)
+}
+
+/// 0 in-bounds grid, 1 grid out of bounds, 2 not grid.
+#[wasm_bindgen(js_name = positioningClassifyLocation)]
+pub fn positioning_classify_location_wasm(x: f64, y: f64) -> u8 {
+    classify_location(x, y) as u8
+}
+
+#[wasm_bindgen(js_name = positioningFirstOccupants)]
+pub fn positioning_first_occupants_wasm(xs: &[f64], ys: &[f64]) -> Vec<i32> {
+    first_occupants(xs, ys)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -36,7 +36,6 @@ lint, production build, Playwright smoke test, full vitest suite with parity.
 | `game/CharacterStats.js` | 537 lines | Rust `character` (XP curve and level-up loop with max-level cap, ethics clamp and alignment, derived bonuses, starter stat clamp, effect values and unlock thresholds, training XP gain); JS keeps the stat catalog, visuals, training activities, effect tables and save-load copy | **Ported** (PR 14 and 15, partial) |
 | `game/EducationSystem.js` | 256 lines | Rust `education` (course + question catalog, degrees, pass marks, enrollment checks, course/degree rewards, degree progress, save normalisation); JS keeps progress, stats/news/toast side effects and messages | **Ported** (PR 8) |
 | `utils/` (CommonUtils, ValidationUtils, StateSerializer, Positioning*) | ~1.3k lines | pure helpers → Rust; DOMUtils/Logger stay JS | next |
-| `utils/PositioningHelper.js`, `utils/PositioningVerifier.js` | 276 lines | Rust `positioning` (grid detection, 0-29 location bounds, same-cell conflict search); JS keeps the DOM style checks, report assembly and `isPositioningCorrect` (short-circuit reads). `StateSerializer` stays JS: it copies fields between live JS objects, with no rule to port | **Ported** (utils PR 1) |
 | `helpers/` (Education, Map, NPC, Project, StockMarket) | ~2.6k lines | logic → Rust | planned |
 | `data/` (tasks, ranks, shop, locations, ...) | ~41.6k lines | static tables → Rust (serde) | planned |
 | `game/` systems (economy, jobs, crime, education, ...) | ~36.8k lines, 121 files | rules/state → Rust, one system per PR | planned |
