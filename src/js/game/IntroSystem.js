@@ -5,6 +5,7 @@
  */
 
 import { logger } from '../utils/Logger.js';
+import { introWeeklyPay, introVideoVolume } from '../wasm/core.js';
 
 export class IntroSystem {
     constructor(game) {
@@ -19,9 +20,11 @@ export class IntroSystem {
      */
     static weeklyPay(job, rand = Math.random) {
         const base = Math.max(0, Number(job?.salary) || 0);
-        if (!base) return 0;
-        if (job?.id === 'freelance') return Math.round(base * (0.5 + rand()));
-        return base;
+        const freelance = job?.id === 'freelance';
+        // rand() runs only for a paid freelance job, as before; unary + keeps
+        // the coercion `base * (0.5 + rand())` did. The rule is Rust (intro.rs).
+        const factor = base && freelance ? +(0.5 + rand()) : 0;
+        return introWeeklyPay(base, freelance, factor);
     }
 
     /**
@@ -45,7 +48,7 @@ export class IntroSystem {
         if (audio) {
             video.muted = audio.soundEnabled === false;
             const vol = Number(audio.soundVolume);
-            if (Number.isFinite(vol)) video.volume = Math.max(0, Math.min(1, vol));
+            if (Number.isFinite(vol)) video.volume = introVideoVolume(vol);
         }
 
         let finished = false;
