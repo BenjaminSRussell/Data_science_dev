@@ -106,4 +106,5 @@ pub mod work_feedback;
 pub mod work_rewards;
 pub mod world_event_timing;
 pub mod world_evolution;
+pub mod world_map;
 pub mod zone_bounds;

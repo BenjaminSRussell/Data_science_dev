@@ -5,6 +5,51 @@
  */
 
 import { MapManager } from './MapManager.js';
+import {
+    worldMapVehicleGateOk,
+    worldMapStatGateOk,
+    worldMapMeetsMinimum,
+    worldMapFallbackSlots,
+    worldMapVehicleUpgrade,
+    worldMapSalePrice,
+    worldMapSafeFileId
+} from '../wasm/core.js';
+
+// Operands Number() converts exactly as a JS relational comparison would. Objects, BigInts,
+// symbols and functions keep the plain JS comparison.
+const isPlainOperand = (v) => v === null || ['number', 'string', 'boolean', 'undefined'].includes(typeof v);
+
+/** Vehicle gate (Rust): `requiresVehicle` of bus/car/luxury_car needs access level 1/2/3. */
+function vehicleGateOk(requiresVehicle, accessLevel) {
+    return worldMapVehicleGateOk(typeof requiresVehicle === 'string' ? requiresVehicle : '', accessLevel);
+}
+
+/** Stat gate: fails when statVal < required. Two strings compare as strings, so JS keeps those. */
+function statGateOk(statVal, required) {
+    if (isPlainOperand(statVal) && isPlainOperand(required)
+        && !(typeof statVal === 'string' && typeof required === 'string')) {
+        return worldMapStatGateOk(Number(statVal), Number(required));
+    }
+    return !(statVal < required);
+}
+
+/**
+ * Buying switches vehicles unless it is a downgrade (#2169). Rust handles numeric stats; any
+ * other type keeps the JS expression, whose === and string ordering Number() would change.
+ */
+function vehicleUpgrade(vehicle, current) {
+    const a = vehicle.travelSpeed, b = vehicle.accessLevel, c = current.travelSpeed, d = current.accessLevel;
+    if (typeof a === 'number' && typeof b === 'number' && typeof c === 'number' && typeof d === 'number') {
+        return worldMapVehicleUpgrade(a, b, c, d);
+    }
+    return a > c || (a === c && b >= d);
+}
+
+/** Reputation/money gate: (Number(raw) || 0) >= required; missing or NaN fails closed (#1430). */
+function meetsMinimum(raw, required) {
+    if (isPlainOperand(required)) return worldMapMeetsMinimum(Number(raw), Number(required));
+    return (Number(raw) || 0) >= required;
+}
 
 // Location data - indexed by ID for O(1) access
 export const LOCATIONS_MAP = new Map();
@@ -405,7 +450,7 @@ export class WorldMap {
         const name = typeof partial.name === 'string' && partial.name
             ? partial.name
             : partial.id.split('_').filter(Boolean).map(part => part.charAt(0).toUpperCase() + part.slice(1)).join(' ');
-        const safeFile = /^[a-z0-9_]+$/.test(partial.id) ? partial.id : 'downtown';
+        const safeFile = worldMapSafeFileId(partial.id) ? partial.id : 'downtown';
         const location = {
             id: partial.id,
             name,
@@ -517,22 +562,7 @@ export class WorldMap {
 
         // Single pass through locations - O(n)
         for (const location of LOCATIONS) {
-            // Check vehicle requirement - O(1)
-            if (location.requiresVehicle === 'car' && accessLevel < 2) continue;
-            if (location.requiresVehicle === 'luxury_car' && accessLevel < 3) continue;
-            if (location.requiresVehicle === 'bus' && accessLevel < 1) continue;
-
-            // Unlock check - O(1)
-            if (location.unlockRequirement) {
-                const req = location.unlockRequirement;
-                if (req.stat) {
-                    const statVal = this.gameState.characterStats?.getStat(req.stat) || 0;
-                    if (statVal < req.value) continue;
-                }
-                // Missing/NaN values count as 0 so the gates fail closed (#1430)
-                if (req.reputation && !((Number(this.gameState.reputation) || 0) >= req.reputation)) continue;
-                if (req.money && !((Number(this.gameState.money) || 0) >= req.money)) continue;
-            }
+            if (!this._passesGates(location, accessLevel)) continue;
 
             // Return the event re-skinned version, if any (#1339)
             accessible.push(this.getLocation(location.id));
@@ -541,20 +571,7 @@ export class WorldMap {
         // Pins merged by map progression use the same gates (#2014)
         if (this.addedLocations) {
             for (const location of this.addedLocations.values()) {
-                if (location.requiresVehicle === 'car' && accessLevel < 2) continue;
-                if (location.requiresVehicle === 'luxury_car' && accessLevel < 3) continue;
-                if (location.requiresVehicle === 'bus' && accessLevel < 1) continue;
-
-                if (location.unlockRequirement) {
-                    const req = location.unlockRequirement;
-                    if (req.stat) {
-                        const statVal = this.gameState.characterStats?.getStat(req.stat) || 0;
-                        if (statVal < req.value) continue;
-                    }
-                    if (req.reputation && !((Number(this.gameState.reputation) || 0) >= req.reputation)) continue;
-                    if (req.money && !((Number(this.gameState.money) || 0) >= req.money)) continue;
-                }
-
+                if (!this._passesGates(location, accessLevel)) continue;
                 accessible.push(this.getLocation(location.id));
             }
         }
@@ -566,6 +583,25 @@ export class WorldMap {
         this._cacheInvalid = false;
 
         return accessible;
+    }
+
+    /**
+     * Vehicle and unlock gates for one location, checked in order so the stat lookup only
+     * runs when the vehicle gate passes. The rules are in Rust (world_map.rs).
+     */
+    _passesGates(location, accessLevel) {
+        if (!vehicleGateOk(location.requiresVehicle, accessLevel)) return false;
+        const req = location.unlockRequirement;
+        if (req) {
+            if (req.stat) {
+                const statVal = this.gameState.characterStats?.getStat(req.stat) || 0;
+                if (!statGateOk(statVal, req.value)) return false;
+            }
+            // Missing/NaN values count as 0 so the gates fail closed (#1430)
+            if (req.reputation && !meetsMinimum(this.gameState.reputation, req.reputation)) return false;
+            if (req.money && !meetsMinimum(this.gameState.money, req.money)) return false;
+        }
+        return true;
     }
 
     /**
@@ -612,7 +648,7 @@ export class WorldMap {
             }
         }
         return {
-            slots: Math.max(0, Math.ceil(location.travelTime / speed)),
+            slots: worldMapFallbackSlots(location.travelTime, speed),
             path: [],
             visuals: []
         };
@@ -698,9 +734,7 @@ export class WorldMap {
         this.ownedVehicles.add(vehicleId); // Set.add is O(1)
         // Only switch if the new vehicle isn't a downgrade (#2169)
         const current = this._activeVehicle();
-        const switched = !current
-            || vehicle.travelSpeed > current.travelSpeed
-            || (vehicle.travelSpeed === current.travelSpeed && vehicle.accessLevel >= current.accessLevel);
+        const switched = !current || vehicleUpgrade(vehicle, current);
         if (switched) this.currentVehicle = vehicleId;
 
         // Invalidate cache (vehicle change affects accessibility)
@@ -749,7 +783,7 @@ export class WorldMap {
         }
 
         // Calculate sale price (50% of purchase price)
-        const salePrice = Math.floor(vehicle.price * 0.5);
+        const salePrice = worldMapSalePrice(vehicle.price);
 
         // Remove from owned vehicles
         this.ownedVehicles.delete(vehicleId); // Set.delete is O(1)
