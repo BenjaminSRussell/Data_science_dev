@@ -60,6 +60,7 @@ pub mod map_helpers;
 pub mod map_road;
 pub mod map_route_slots;
 pub mod map_unlocks;
+pub mod menu_theme;
 pub mod narrative_clarity;
 pub mod news;
 pub mod npc_choice;

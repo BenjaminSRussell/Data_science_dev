@@ -2,7 +2,31 @@
  * MenuThemeSystem - Manages background themes for the main menu
  * Themes unlock based on player progression and reflect current game state
  * Version: 2.0 - Fixed initialization issues
+ *
+ * The unlock and auto-select rules (meetsRequirement, getThemeForGameState) come from
+ * Rust/WASM (menuThemeMeetsRequirement, menuThemePick, menu_theme.rs). The JS keeps the
+ * theme data, the priority list, number coercion, DOM painting and localStorage.
  */
+
+import { menuThemeMeetsRequirement, menuThemePick } from '../wasm/core.js';
+
+// Game-state fields a requirement can name, in the order they are checked
+const REQUIREMENT_KEYS = ['rankIndex', 'tasksCompleted', 'reputation', 'money'];
+const NO_REQUIREMENT = REQUIREMENT_KEYS.map(() => -Infinity);
+
+/** The player's value for each requirement field: Number(x) || 0, so never NaN */
+function playerValues(gameState) {
+    return REQUIREMENT_KEYS.map(key => Number(gameState[key]) || 0);
+}
+
+/**
+ * The needed value for each field: -Infinity when the requirement leaves it out (always
+ * met), otherwise Number(req[key]), which is what the JS `>=` compares against (NaN never met)
+ */
+function requiredValues(req) {
+    if (!req) return NO_REQUIREMENT;
+    return REQUIREMENT_KEYS.map(key => (req[key] === undefined ? -Infinity : Number(req[key])));
+}
 
 const FALLBACK_STARTER = {
     id: 'starter',
@@ -138,15 +162,8 @@ export class MenuThemeSystem {
     meetsRequirement(req, gameState) {
         if (!req) return true;
         if (!gameState) return false;
-        const checks = {
-            rankIndex: gameState.rankIndex,
-            tasksCompleted: gameState.tasksCompleted,
-            reputation: gameState.reputation,
-            money: gameState.money
-        };
-        return Object.keys(checks).every(key =>
-            req[key] === undefined || (Number(checks[key]) || 0) >= req[key]
-        );
+        const have = playerValues(gameState);
+        return menuThemeMeetsRequirement(Float64Array.from(have), Float64Array.from(requiredValues(req)));
     }
 
     /**
@@ -159,13 +176,15 @@ export class MenuThemeSystem {
         this.ensureThemes();
         if (!gameState) return this.themes.starter;
 
-        for (const themeId of MenuThemeSystem.THEME_PRIORITY) {
-            const theme = this.themes[themeId];
-            if (theme?.unlocked && this.meetsRequirement(theme.unlockRequirement, gameState)) {
-                return theme;
-            }
-        }
-        return this.themes.starter;
+        const ids = MenuThemeSystem.THEME_PRIORITY;
+        const have = playerValues(gameState);
+        const unlocked = ids.map(themeId => (this.themes[themeId]?.unlocked ? 1 : 0));
+        // Requirements are read only for unlocked themes, as before
+        const needs = ids.flatMap((themeId, i) =>
+            unlocked[i] ? requiredValues(this.themes[themeId].unlockRequirement) : NO_REQUIREMENT
+        );
+        const index = menuThemePick(Uint8Array.from(unlocked), Float64Array.from(have), Float64Array.from(needs));
+        return index >= 0 ? this.themes[ids[index]] : this.themes.starter;
     }
 
     /**
