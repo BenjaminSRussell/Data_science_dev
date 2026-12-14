@@ -96,6 +96,7 @@ pub mod stock;
 pub mod stock_helpers;
 pub mod story_beats;
 pub mod storyline;
+pub mod tables;
 pub mod task_difficulty;
 pub mod time;
 pub mod visual_progression;
