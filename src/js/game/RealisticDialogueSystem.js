@@ -5,7 +5,26 @@
  * Keep (#1596). Fallback flavor text for greetings, generic reactions,
  * farewells, and breakups. Authored NPC dialogue stays canonical.
  * See docs/reviews/realistic-dialogue-system.md.
+ *
+ * The rules (thresholds, which pattern list a line comes from, the emotion a
+ * relationship implies, breakup line choice, random-draw cutoffs) are Rust/WASM
+ * (crates/ds-core/src/realistic_dialogue.rs). The text, the string-to-code
+ * mapping, Number() coercion and the Math.random draws stay here.
  */
+
+import {
+    realisticSituationIsConflict,
+    realisticSituationIsCrisis,
+    realisticUsesRelationship,
+    realisticDialoguePattern,
+    realisticDetermineEmotion,
+    realisticBreakupLine,
+    realisticIsWarm,
+    realisticRandomIndex,
+    realisticFillerFires,
+    realisticFillerIsSuffix,
+    realisticTrailsOff
+} from '../wasm/core.js';
 
 // One set of relationship thresholds for every method (#1598)
 export const RELATIONSHIP = {
@@ -33,15 +52,40 @@ export const SOCIAL_REACTION_ACTIONS = {
 
 const HOSTILE_PERSONALITIES = new Set(['hostile', 'aggressive']);
 
+// Codes shared with realistic_dialogue.rs. Strict equality, as the JS compared.
+const SITUATION_CODE = (s) => (s === 'goodbye' ? 1 : s === 'crisis' ? 2 : s === 'conflict' ? 3 : 0);
+const EMOTION_CODE = (e) => (e === 'neutral' ? 1 : e === 'happy' ? 2 : e === 'angry' ? 3 : e === 'worried' ? 4 : 0);
+const PERSONALITY_CODE = (p) => (p === 'friendly' ? 1 : p === 'professional' ? 2 : 0);
+const EMOTION_NAMES = ['neutral', 'neutral', 'happy', 'angry', 'worried'];
+const BREAKUP_REASON_CODE = (r) => (r === 'ethics' ? 1 : r === 'neglect' ? 2 : r === 'money' ? 3 : r === 'betrayal' ? 4 : 0);
+const PATTERN_KEYS = [
+    ['goodbye', 'emotional'], ['goodbye', 'formal'], ['goodbye', 'casual'],
+    ['concern', 'high'], ['concern', 'low'],
+    ['happiness', 'strong'], ['happiness', 'mild'],
+    ['anger', 'strong'], ['anger', 'mild'],
+    ['greeting', 'friendly'], ['greeting', 'formal'], ['greeting', 'casual']
+];
+const SPEAK_WORRIED = 16;
+const BREAKUP_LINES = [
+    "I can't do this anymore. The person you're becoming... it's not who I fell in love with. I'm sorry.",
+    "This isn't working. We want different things. I think it's best if we go our separate ways.",
+    "You're never around. You're always working, always focused on your career. I need someone who's actually present.",
+    "I can't keep living like this. The stress, the uncertainty... I need stability. I'm leaving.",
+    // (#1552)
+    "I trusted you with everything, and you threw it away. I can't even look at you right now.",
+    "I don't trust you anymore. And without trust, there's nothing left here.",
+    "I think we need to talk. This relationship isn't working for me anymore."
+];
+
 /**
  * Situation for a live greeting: anger and fear change the pool, otherwise casual.
  */
 export function conversationSituation(npc, relationship, emotionalState) {
     const rel = Number(relationship) || 0;
-    if ((emotionalState?.anger >= 40) || (rel < RELATIONSHIP.COLD && HOSTILE_PERSONALITIES.has(npc?.personality))) {
+    if (realisticSituationIsConflict(Number(emotionalState?.anger), rel, HOSTILE_PERSONALITIES.has(npc?.personality))) {
         return 'conflict';
     }
-    if ((Number(emotionalState?.fear) || 0) >= 40) return 'crisis';
+    if (realisticSituationIsCrisis(Number(emotionalState?.fear) || 0)) return 'crisis';
     return 'casual';
 }
 
@@ -162,47 +206,18 @@ export class RealisticDialogueSystem {
             personality = 'friendly'
         } = context;
 
-        let dialogue = "";
-
-        // The situation picks the kind of line first (#112)
-        if (situation === 'goodbye') {
-            const style = relationship > RELATIONSHIP.CLOSE ? 'emotional'
-                : personality === 'professional' ? 'formal' : 'casual';
-            dialogue = this.getRandomPattern('goodbye', style);
-            return this.addNaturalSpeech(dialogue, personality, emotion);
-        }
-        if (situation === 'crisis' && emotion !== 'happy') {
-            dialogue = this.getRandomPattern('concern', relationship > 50 ? 'high' : 'low');
-            return this.addNaturalSpeech(dialogue, personality, emotion === 'neutral' ? 'worried' : emotion);
-        }
-
-        // Base dialogue on emotion and relationship
-        if (emotion === 'happy') {
-            // Same WARM threshold determineEmotion uses; below it, mild happiness (#1598)
-            dialogue = this.getRandomPattern('happiness', relationship > RELATIONSHIP.WARM ? 'strong' : 'mild');
-        } else if (emotion === 'angry') {
-            dialogue = this.getRandomPattern('anger', relationship < RELATIONSHIP.COLD ? 'strong' : 'mild');
-        } else if (situation === 'conflict') {
-            dialogue = this.getRandomPattern('anger', 'mild');
-        } else if (emotion === 'worried') {
-            dialogue = relationship > 50 
-                ? this.getRandomPattern('concern', 'high')
-                : this.getRandomPattern('concern', 'low');
-        } else {
-            // Default based on personality
-            if (personality === 'friendly') {
-                dialogue = this.getRandomPattern('greeting', 'friendly');
-            } else if (personality === 'professional') {
-                dialogue = this.getRandomPattern('greeting', 'formal');
-            } else {
-                dialogue = this.getRandomPattern('greeting', 'casual');
-            }
-        }
+        // The situation picks the kind of line first (#112), then emotion, then
+        // personality. Each branch that reads the relationship compares it once, so
+        // it is coerced once, and only on those branches.
+        const situationCode = SITUATION_CODE(situation);
+        const emotionCode = EMOTION_CODE(emotion);
+        const rel = realisticUsesRelationship(situationCode, emotionCode) ? Number(relationship) : NaN;
+        const code = realisticDialoguePattern(situationCode, emotionCode, PERSONALITY_CODE(personality), rel);
+        const [category, intensity] = PATTERN_KEYS[code & 15];
+        const dialogue = this.getRandomPattern(category, intensity);
 
         // Add filler words and natural speech patterns
-        dialogue = this.addNaturalSpeech(dialogue, personality, emotion);
-
-        return dialogue;
+        return this.addNaturalSpeech(dialogue, personality, code & SPEAK_WORRIED ? 'worried' : emotion);
     }
 
     /**
@@ -210,10 +225,10 @@ export class RealisticDialogueSystem {
      */
     addNaturalSpeech(text, personality, emotion = 'neutral') {
         // Add "um", "like", "you know" based on personality
-        if (personality === 'casual' && Math.random() > 0.7) {
+        if (personality === 'casual' && realisticFillerFires(Math.random())) {
             const fillers = ['um', 'like', 'you know', 'I mean'];
-            const filler = fillers[Math.floor(Math.random() * fillers.length)];
-            if (Math.random() > 0.5) {
+            const filler = fillers[realisticRandomIndex(Math.random(), fillers.length)];
+            if (realisticFillerIsSuffix(Math.random())) {
                 return `${text} ${filler}...`;
             } else {
                 return `${filler}, ${text}`;
@@ -221,7 +236,7 @@ export class RealisticDialogueSystem {
         }
 
         // Trail off only when the speaker is actually uncertain (#1595)
-        if (UNCERTAIN_EMOTIONS.has(emotion) && Math.random() > 0.8) {
+        if (UNCERTAIN_EMOTIONS.has(emotion) && realisticTrailsOff(Math.random())) {
             return `${text}...`;
         }
 
@@ -236,7 +251,7 @@ export class RealisticDialogueSystem {
         if (!patterns || patterns.length === 0) {
             return "Hello.";
         }
-        return patterns[Math.floor(Math.random() * patterns.length)];
+        return patterns[realisticRandomIndex(Math.random(), patterns.length)];
     }
 
     /**
@@ -259,36 +274,17 @@ export class RealisticDialogueSystem {
      * Determine emotion based on relationship and situation
      */
     determineEmotion(relationship, situation) {
-        if (relationship > RELATIONSHIP.WARM) {
-            return situation === 'crisis' ? 'worried' : 'happy';
-        } else if (relationship < RELATIONSHIP.COLD) {
-            return situation === 'conflict' ? 'angry' : 'neutral';
-        }
-        return 'neutral';
+        return EMOTION_NAMES[realisticDetermineEmotion(Number(relationship), SITUATION_CODE(situation))];
     }
 
     /**
      * Generate breakup dialogue (for romantic relationships)
      */
     generateBreakupDialogue(relationship, reason) {
-        if (reason === 'ethics') {
-            if (relationship > 60) {
-                return "I can't do this anymore. The person you're becoming... it's not who I fell in love with. I'm sorry.";
-            } else {
-                return "This isn't working. We want different things. I think it's best if we go our separate ways.";
-            }
-        } else if (reason === 'neglect') {
-            return "You're never around. You're always working, always focused on your career. I need someone who's actually present.";
-        } else if (reason === 'money') {
-            return "I can't keep living like this. The stress, the uncertainty... I need stability. I'm leaving.";
-        } else if (reason === 'betrayal') {
-            // (#1552)
-            return relationship > 60
-                ? "I trusted you with everything, and you threw it away. I can't even look at you right now."
-                : "I don't trust you anymore. And without trust, there's nothing left here.";
-        }
-        
-        return "I think we need to talk. This relationship isn't working for me anymore.";
+        const reasonCode = BREAKUP_REASON_CODE(reason);
+        // Only the ethics and betrayal lines read the relationship
+        const rel = reasonCode === 1 || reasonCode === 4 ? Number(relationship) : NaN;
+        return BREAKUP_LINES[realisticBreakupLine(rel, reasonCode)];
     }
 
     /**
@@ -310,7 +306,7 @@ export class RealisticDialogueSystem {
         const category = { ...(responses[action] || {}), ...(PERSONALITY_STYLE[personality]?.[action] || {}) };
         if (!responses[action]) return "I see.";
 
-        const text = currentRelationship > RELATIONSHIP.WARM
+        const text = realisticIsWarm(Number(currentRelationship))
             ? (category.positive || category.high_relationship || "Okay.")
             : (category.negative || category.low_relationship || "Fine.");
         // Casual speakers still get their fillers (#1597)
