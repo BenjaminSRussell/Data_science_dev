@@ -5,7 +5,7 @@
  * same number of Math.random draws, and throw in the same cases, over seeded inputs including
  * NaN, null, missing fields, strings, booleans, BigInt and Symbol relationships.
  */
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import * as live from '../../src/js/game/RealisticDialogueSystem.js';
 import * as ref from './reference/RealisticDialogueSystem.js';
 
@@ -23,22 +23,26 @@ function prng(seed) {
 // Draws include the exact cutoffs (0.5, 0.7, 0.8) so the strict comparisons are tested.
 const EDGE_DRAWS = [0, 0.5, 0.7, 0.8, 0.7000000000000001, 0.9999999999999999];
 
+// One Math.random spy per test (installed in beforeEach); run() only reseeds its stream.
+// A fresh vi.spyOn per call made this file take about 40 minutes.
+let stream = () => 0;
+let draws = 0;
+
 /** Runs fn with Math.random fed from a fresh seeded stream; returns its outcome and draw count. */
 function run(seed, fn) {
     const r = prng(seed);
-    let draws = 0;
-    vi.spyOn(Math, 'random').mockImplementation(() => {
+    stream = () => {
         draws++;
         const x = r();
         return x < 0.1 ? EDGE_DRAWS[Math.floor(x * 60)] : x;
-    });
+    };
+    draws = 0;
     let out;
     try {
         out = { value: fn() };
     } catch (e) {
         out = { error: e?.constructor?.name };
     }
-    vi.restoreAllMocks();
     return { ...out, draws };
 }
 
@@ -60,6 +64,9 @@ function pickRel(r) {
 const pickOf = (r, list) => list[Math.floor(r() * list.length)];
 
 describe('RealisticDialogueSystem parity', () => {
+    beforeEach(() => {
+        vi.spyOn(Math, 'random').mockImplementation(() => stream());
+    });
     afterEach(() => vi.restoreAllMocks());
 
     it('generateDialogue matches the frozen JS over seeded contexts', () => {
