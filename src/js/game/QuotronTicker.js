@@ -4,6 +4,13 @@
  * Inspired by Bloomberg terminals and financial news tickers
  */
 
+import {
+    quotronChangeStyle,
+    quotronChangePercent,
+    quotronWrapScroll,
+    quotronStepScroll
+} from '../wasm/core.js';
+
 export class QuotronTicker {
     constructor(containerId, stockMarket) {
         this.container = document.getElementById(containerId);
@@ -61,15 +68,16 @@ export class QuotronTicker {
                 const tickerItem = document.createElement('div');
                 tickerItem.className = 'quotron-ticker-item';
                 
-                const changeClass = item.changePct >= 0 ? 'positive' : 'negative';
-                const changeSymbol = item.changePct >= 0 ? '▲' : '▼';
-                const changeColor = item.changePct >= 0 ? '#00ff88' : '#ff4444';
+                // Rust: quotron_ticker (Number() matches the coercion of the
+                // original `changePct >= 0` and `changePct * 100`)
+                const changePct = Number(item.changePct);
+                const [changeClass, changeSymbol, changeColor] = quotronChangeStyle(changePct);
                 
                 tickerItem.innerHTML = `
                     <span class="ticker-ticker">${item.ticker}</span>
                     <span class="ticker-price">$${item.price.toFixed(2)}</span>
                     <span class="ticker-change ${changeClass}" style="color: ${changeColor}">
-                        ${changeSymbol} ${Math.abs(item.changePct * 100).toFixed(2)}%
+                        ${changeSymbol} ${quotronChangePercent(changePct).toFixed(2)}%
                     </span>
                     <span class="ticker-market">${item.market}</span>
                 `;
@@ -82,10 +90,8 @@ export class QuotronTicker {
         createTickerItems(this.tickerItems);
         createTickerItems(this.tickerItems); // Duplicate for seamless loop
         
-        // Reset scroll position if needed
-        if (this.scrollPosition >= this.tickerContent.scrollWidth / 2) {
-            this.scrollPosition = 0;
-        }
+        // Reset scroll position if needed (Rust: quotron_ticker::wrap_scroll)
+        this.scrollPosition = quotronWrapScroll(this.scrollPosition, this.tickerContent.scrollWidth);
     }
     
     /**
@@ -132,12 +138,9 @@ export class QuotronTicker {
             return;
         }
         
-        this.scrollPosition += 1; // Scroll speed
-        
-        // Reset position when we've scrolled through one set of items
-        if (this.scrollPosition >= this.tickerContent.scrollWidth / 2) {
-            this.scrollPosition = 0;
-        }
+        // Scroll one pixel, back to 0 after one set of items
+        // (Rust: quotron_ticker::step_scroll)
+        this.scrollPosition = quotronStepScroll(this.scrollPosition, this.tickerContent.scrollWidth);
         
         this.scrollWrapper.scrollLeft = this.scrollPosition;
         
