@@ -761,7 +761,7 @@ pub static TASKS: [Task; 66] = [
 
 #[wasm_bindgen(js_name = tableTasks)]
 pub fn table_tasks() -> Result<JsValue, JsValue> {
-    super::to_js(&TASKS)
+    super::to_js(&TASKS[..])
 }
 
 #[cfg(test)]
