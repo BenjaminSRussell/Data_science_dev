@@ -1,4 +1,4 @@
-//! Static game tables from `src/js/data/` (the data tier), one module per JS file.
+//! Static game tables (the data tier): `src/js/data/` and the other plain-data JS files, one module per JS file.
 //!
 //! Each module holds its table as Rust data with `#[derive(Serialize)]`, fields in the
 //! JS key order, and exports a `#[wasm_bindgen]` getter that builds the plain JS
@@ -12,12 +12,18 @@ pub mod ai_hardware;
 pub mod bosses;
 pub mod chart_types;
 pub mod dataset_catalog;
+pub mod deep_character_stories;
 pub mod ethics;
+pub mod icon_map;
+pub mod library_database;
 pub mod locations;
 pub mod map_zones;
+pub mod project_database;
 pub mod ranks;
 pub mod relationship_stages;
+pub mod rooms;
 pub mod shop_items;
+pub mod storyline_character_stories;
 pub mod tasks;
 pub mod themes;
 pub mod tycoon;
