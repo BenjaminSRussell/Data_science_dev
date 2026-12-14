@@ -9,6 +9,18 @@
 import * as PIXI from 'pixi.js';
 import { WORLD_GRID_SIZE } from '../config/mapGrid.js';
 import { getAllZones } from '../data/mapZones.js';
+import {
+    mapGridToScreen,
+    mapZoneScreenRect,
+    mapGrassCheckerCells,
+    mapGridLineOffsets,
+    mapSecondaryRoadOffsets
+} from '../wasm/core.js';
+
+// Grid-to-screen scale, (v / gridSize) * extent, in Rust (unified_map.rs). The
+// unary plus is the ToNumber the JS arithmetic applied (it throws on BigInt and
+// Symbol, as the division did).
+const toPx = (v, gridSize, extent) => mapGridToScreen(+v, +gridSize, +extent);
 
 export class UnifiedMapSystem {
     constructor(container, game) {
@@ -181,12 +193,10 @@ export class UnifiedMapSystem {
         
         // Add texture pattern
         grass.beginFill(0x6a9a3a);
-        for (let x = 0; x < width; x += 15) {
-            for (let y = 0; y < height; y += 15) {
-                if ((x + y) % 30 === 0) {
-                    grass.drawRect(x, y, 15, 15);
-                }
-            }
+        // 15 px squares where (x + y) % 30 === 0, x-major (Rust: mapGrassCheckerCells)
+        const cells = mapGrassCheckerCells(+width, +height);
+        for (let i = 0; i < cells.length; i += 2) {
+            grass.drawRect(cells[i], cells[i + 1], 15, 15);
         }
         
         // Radial overlays for variation
@@ -235,10 +245,10 @@ export class UnifiedMapSystem {
             zoneGraphic.beginFill(zone.color, 0.15);
             zoneGraphic.lineStyle(1, 0x000000, 0.1, 1, true); // Dashed line effect
             
-            const x = (zone.bounds.minX / gridSize) * width;
-            const y = (zone.bounds.minY / gridSize) * height;
-            const w = ((zone.bounds.maxX - zone.bounds.minX + 1) / gridSize) * width;
-            const h = ((zone.bounds.maxY - zone.bounds.minY + 1) / gridSize) * height;
+            const b = zone.bounds;
+            const [x, y, w, h] = mapZoneScreenRect(
+                +b.minX, +b.minY, +b.maxX, +b.maxY, +gridSize, +width, +height
+            );
             
             zoneGraphic.drawRect(x, y, w, h);
             zoneGraphic.interactive = false;
@@ -266,8 +276,8 @@ export class UnifiedMapSystem {
                         const tree = new PIXI.Graphics();
                         tree.beginFill(0x2e7d32);
                         tree.drawEllipse(
-                            (x / gridSize) * width,
-                            (y / gridSize) * height,
+                            toPx(x, gridSize, width),
+                            toPx(y, gridSize, height),
                             10,
                             12
                         );
@@ -286,13 +296,13 @@ export class UnifiedMapSystem {
         const gridSize = this.gridSize;
         
         // Main horizontal roads (every 10 tiles)
-        for (let y = 10; y < gridSize; y += 10) {
+        for (const y of mapGridLineOffsets(10, 10, +gridSize)) {
             const road = new PIXI.Graphics();
             road.beginFill(0x3a3a3a);
             road.lineStyle(1, 0xffd700, 0.6);
             
-            const roadY = (y / gridSize) * height;
-            const roadHeight = (3 / gridSize) * height;
+            const roadY = toPx(y, gridSize, height);
+            const roadHeight = toPx(3, gridSize, height);
             
             road.drawRect(0, roadY - roadHeight / 2, width, roadHeight);
             
@@ -305,13 +315,13 @@ export class UnifiedMapSystem {
         }
         
         // Main vertical roads (every 6 tiles)
-        for (let x = 6; x < gridSize; x += 6) {
+        for (const x of mapGridLineOffsets(6, 6, +gridSize)) {
             const road = new PIXI.Graphics();
             road.beginFill(0x3a3a3a);
             road.lineStyle(1, 0xffd700, 0.6);
             
-            const roadX = (x / gridSize) * width;
-            const roadWidth = (3 / gridSize) * width;
+            const roadX = toPx(x, gridSize, width);
+            const roadWidth = toPx(3, gridSize, width);
             
             road.drawRect(roadX - roadWidth / 2, 0, roadWidth, height);
             
@@ -324,26 +334,24 @@ export class UnifiedMapSystem {
         }
         
         // Secondary roads (every 15 tiles)
-        for (let y = 5; y < gridSize; y += 15) {
-            if (y % 10 !== 0) {
-                const road = new PIXI.Graphics();
-                road.beginFill(0x555555);
-                const roadY = (y / gridSize) * height;
-                const roadHeight = (2 / gridSize) * height;
-                road.drawRect(0, roadY - roadHeight / 2, width, roadHeight);
-                this.layers.roads.addChild(road);
-            }
+        // (every 15 tiles from 5, skipping multiples of 10: mapSecondaryRoadOffsets)
+        const secondary = mapSecondaryRoadOffsets(+gridSize);
+        for (const y of secondary) {
+            const road = new PIXI.Graphics();
+            road.beginFill(0x555555);
+            const roadY = toPx(y, gridSize, height);
+            const roadHeight = toPx(2, gridSize, height);
+            road.drawRect(0, roadY - roadHeight / 2, width, roadHeight);
+            this.layers.roads.addChild(road);
         }
         
-        for (let x = 5; x < gridSize; x += 15) {
-            if (x % 10 !== 0) {
-                const road = new PIXI.Graphics();
-                road.beginFill(0x555555);
-                const roadX = (x / gridSize) * width;
-                const roadWidth = (2 / gridSize) * width;
-                road.drawRect(roadX - roadWidth / 2, 0, roadWidth, height);
-                this.layers.roads.addChild(road);
-            }
+        for (const x of secondary) {
+            const road = new PIXI.Graphics();
+            road.beginFill(0x555555);
+            const roadX = toPx(x, gridSize, width);
+            const roadWidth = toPx(2, gridSize, width);
+            road.drawRect(roadX - roadWidth / 2, 0, roadWidth, height);
+            this.layers.roads.addChild(road);
         }
         
         // Curved roads (using SVG paths converted to PixiJS)
@@ -361,8 +369,8 @@ export class UnifiedMapSystem {
         
         // Convert grid coordinates to screen coordinates
         const toScreen = (gridX, gridY) => ({
-            x: (gridX / gridSize) * width,
-            y: (gridY / gridSize) * height
+            x: toPx(gridX, gridSize, width),
+            y: toPx(gridY, gridSize, height)
         });
         
         // Curved road: Starting Town → City Center
@@ -434,8 +442,8 @@ export class UnifiedMapSystem {
             building.beginFill(buildingColors[location.type] || 0x64748b);
             building.lineStyle(isImportant ? 3 : 2, 0x000000, isImportant ? 0.5 : 0.3);
             
-            const x = (location.position.x / gridSize) * width;
-            const y = (location.position.y / gridSize) * height;
+            const x = toPx(location.position.x, gridSize, width);
+            const y = toPx(location.position.y, gridSize, height);
             
             building.drawRoundedRect(
                 x - size.width / 2,
@@ -484,8 +492,8 @@ export class UnifiedMapSystem {
         locations.forEach(location => {
             if (!location.position) return;
             
-            const x = (location.position.x / gridSize) * width;
-            const y = (location.position.y / gridSize) * height;
+            const x = toPx(location.position.x, gridSize, width);
+            const y = toPx(location.position.y, gridSize, height);
             
             // Location icon
             const icon = new PIXI.Graphics();
@@ -589,8 +597,8 @@ export class UnifiedMapSystem {
         const { width, height } = this.app.screen;
         const gridSize = this.gridSize;
         
-        const x = (currentLocation.position.x / gridSize) * width;
-        const y = (currentLocation.position.y / gridSize) * height;
+        const x = toPx(currentLocation.position.x, gridSize, width);
+        const y = toPx(currentLocation.position.y, gridSize, height);
         
         const marker = new PIXI.Graphics();
         marker.beginFill(0x3b82f6);
