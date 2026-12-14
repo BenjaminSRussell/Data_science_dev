@@ -141,11 +141,15 @@ describe('RealisticDialogueSystem parity', () => {
         const L = new live.RealisticDialogueSystem();
         const R = new ref.RealisticDialogueSystem();
         const situations = new Set();
+        let trailed = 0;
+        let filled = 0;
         for (let i = 0; i < 4000; i++) {
             const p = pickOf(r, PERSONALITIES);
             const e = pickOf(r, EMOTIONS);
-            expect(run(i, () => L.addNaturalSpeech('Line.', p, e)))
-                .toEqual(run(i, () => R.addNaturalSpeech('Line.', p, e)));
+            const speech = run(i, () => R.addNaturalSpeech('Line.', p, e));
+            expect(run(i, () => L.addNaturalSpeech('Line.', p, e))).toEqual(speech);
+            if (speech.value === 'Line....') trailed++;
+            else if (speech.value !== 'Line.') filled++;
             const cat = pickOf(r, ['greeting', 'concern', 'anger', 'nope', undefined]);
             const lvl = pickOf(r, ['casual', 'low', 'mild', 'strong', 'high', 'x']);
             expect(run(i, () => L.getRandomPattern(cat, lvl))).toEqual(run(i, () => R.getRandomPattern(cat, lvl)));
@@ -160,6 +164,10 @@ describe('RealisticDialogueSystem parity', () => {
             situations.add(b.value);
         }
         expect([...situations].sort()).toEqual(['casual', 'conflict', 'crisis']);
+        // Non-vacuity: the trail-off and filler branches of addNaturalSpeech both fire often
+        // (expected roughly 290 and 150 of 4000).
+        expect(trailed).toBeGreaterThan(50);
+        expect(filled).toBeGreaterThan(50);
     });
 
     it('patterns with odd lengths index the same way', () => {
