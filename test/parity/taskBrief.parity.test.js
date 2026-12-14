@@ -61,12 +61,32 @@ function makeFields(r, lone) {
     return o;
 }
 
+// A non-empty string, so the field always yields a row (all PIECES are non-empty).
+function makeFilled(r, lone) {
+    return makeString(r, lone) || PIECES[Math.floor(r() * 6)];
+}
+
+// Every field truthy (tools and skills hold at least one truthy item), so all five rows show.
+// Random fields alone reach five rows only ~0.1% of the time.
+function makeFullTask(r, lone) {
+    const task = {
+        domain: makeFilled(r, lone),
+        tools: [makeFilled(r, lone), makeValue(r, lone, 1)],
+        skills: [makeValue(r, lone, 1), makeFilled(r, lone)],
+        deliverable: r() < 0.8 ? makeFilled(r, lone) : 1 + Math.floor(r() * 99),
+        realWorldContext: makeFilled(r, lone),
+    };
+    if (r() < 0.5) task.template = makeFields(r, lone);
+    return task;
+}
+
 function makeTask(r) {
     const k = r();
     if (k < 0.02) return undefined;
     if (k < 0.03) return null;
     if (k < 0.04) return 0;
     const lone = r() < 0.1;
+    if (k < 0.19) return makeFullTask(r, lone);
     const task = makeFields(r, lone);
     const t = r();
     if (t < 0.6) task.template = makeFields(r, lone);
