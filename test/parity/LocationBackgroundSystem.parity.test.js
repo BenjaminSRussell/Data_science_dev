@@ -116,7 +116,19 @@ describe('LocationBackgroundSystem selection parity', () => {
         const live = new LocationBackgroundSystem({});
         for (const level of HOUSING) expect(live.getHomeBackground(level)).toBe(ref.getHomeBackground(level));
         for (const level of OFFICE) expect(live.getOfficeBackground(level)).toBe(ref.getOfficeBackground(level));
-        for (const type of TYPES) expect(Object.is(live.getBackgroundByType(type), ref.getBackgroundByType(type))).toBe(true);
+        // Each instance builds its own backgrounds objects, so a category result
+        // must be the SAME key's object in each instance; anything else (undefined,
+        // prototype members such as Object.prototype.constructor) must be identical
+        let categoryHits = 0;
+        for (const type of TYPES) {
+            const want = ref.getBackgroundByType(type);
+            const got = live.getBackgroundByType(type);
+            const key = Object.keys(ref.backgrounds).find(k => ref.backgrounds[k] === want);
+            if (key !== undefined) categoryHits++;
+            const expected = key !== undefined ? live.backgrounds[key] : want;
+            expect(Object.is(got, expected), String(typeof type === 'symbol' ? type.toString() : type)).toBe(true);
+        }
+        expect(categoryHits).toBeGreaterThan(5);
         expect(live.backgrounds).toEqual(ref.backgrounds);
     });
 });
